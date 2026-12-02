@@ -1,0 +1,82 @@
+# Intégration continue minimale : analyse et tests à chaque PR et à chaque fusion dans main.
+# Le workflow complet (couverture, dépendances, secrets, build web, GitHub Pages) est fourni
+# dans docs/seance-4/ci.yml : il remplace ce fichier en séance 4.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  analyse-et-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v7
+        with:
+          # Tout l'historique : le contrôle suivant compare la PR à sa branche cible.
+          fetch-depth: 0
+
+      # Un instantané du schéma déjà fusionné décrit des bases qui existent : il ne se
+      # modifie ni ne se supprime. Seul l'ajout d'un instantané (nouvelle version) passe.
+      # Les six commandes suivantes ne voient pas cette faute (docs/ARCHITECTURE.md, section 7).
+      - name: Refuser la modification d'un instantané déjà fusionné
+        env:
+          EVENEMENT: ${{ github.event_name }}
+          BRANCHE_CIBLE: ${{ github.base_ref }}
+          COMMIT_PRECEDENT: ${{ github.event.before }}
+        run: |
+          if [ "$EVENEMENT" = "pull_request" ]; then
+            # PR : on compare au point où la branche a quitté sa branche cible.
+            base="$(git merge-base "origin/$BRANCHE_CIBLE" HEAD)"
+          else
+            # Envoi dans main (fusion d'une PR ou envoi direct) : on compare au commit précédent.
+            base="$COMMIT_PRECEDENT"
+          fi
+          if ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            echo "Aucun commit de comparaison (premier envoi de la branche, ou historique réécrit) : rien à contrôler."
+            exit 0
+          fi
+          fautifs="$(git diff --no-renames --diff-filter=MDT --name-only "$base" HEAD -- drift_schemas)"
+          if [ -n "$fautifs" ]; then
+            echo "::error::Instantané déjà fusionné modifié ou supprimé (voir docs/ARCHITECTURE.md, section 7)."
+            echo "$fautifs"
+            echo "Rétablir ces fichiers, puis passer schemaVersion à la version suivante et relancer"
+            echo "dart run drift_dev make-migrations, qui ajoutera un nouvel instantané."
+            exit 1
+          fi
+          echo "Aucun instantané déjà fusionné n'est modifié ni supprimé."
+
+      - name: Installer Flutter 3.50.1
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Installer les dépendances
+        run: flutter pub get --enforce-lockfile
+
+      - name: Générer le code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      # Échoue si une table drift a changé sans nouvelle version de schéma,
+      # ou si un fichier produit par make-migrations n'a pas été commité.
+      - name: Vérifier les instantanés du schéma de la base
+        run: |
+          dart run drift_dev make-migrations
+          git status --short -- drift_schemas lib/core/data test/core/data/migrations
+          test -z "$(git status --porcelain -- drift_schemas lib/core/data test/core/data/migrations)"
+
+      - name: Vérifier la mise en forme
+        run: dart format --output=none --set-exit-if-changed .
+
+      - name: Analyser
+        run: flutter analyze
+
+      - name: Tester
+        run: flutter test

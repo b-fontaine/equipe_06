@@ -1,0 +1,16 @@
+{
+  "garde-fou-agent": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|view_file|grep_search|read_url_content|write_to_file|replace_file_content|multi_replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "dart run tool/garde_fou_agent.dart",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

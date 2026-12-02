@@ -1,0 +1,44 @@
+# Secrets locaux : jamais dans le dépôt (le modèle sans secret est .env.example).
+.env
+.env.*
+!.env.example
+
+# Code généré par `dart run build_runner build` : recréé sur chaque poste et en CI.
+*.g.dart
+# Tests générés à partir des scénarios .feature (les .feature et test/steps/ restent versionnés).
+/test/scenarios/**/*_test.dart
+/test/acceptance/**/*_test.dart
+
+# Flutter, Dart et pub
+.dart_tool/
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+/build/
+/coverage/
+**/doc/api/
+migrate_working_dir/
+.widget_preview/
+# Images d'échec des tests visuels (golden)
+**/failures/
+
+# Éditeurs et systèmes
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.history
+*.swp
+.DS_Store
+Thumbs.db
+*.log
+
+# Réglages personnels de l'agent (non partagés).
+# Claude Code : .claude/settings.local.json (.claude/settings.json, lui, est partagé).
+.claude/settings.local.json
+# Antigravity : les réglages personnels (Permission Preset, règles Deny/Ask/Allow) se font
+# dans l'application, hors du dépôt : rien à ignorer ici. .agents/, lui, est partagé.
+
+# Fichiers d'état d'un outil de l'enseignant
+.omc/
