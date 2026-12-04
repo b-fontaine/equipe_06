@@ -13,3 +13,5 @@ Ce fichier garde la mémoire du projet : où l'on en est, ce que l'on a décidé
 
 Une entrée par décision ou par apprentissage : date, ce qui a été décidé ou appris, pourquoi.
 
+2026-12-04 10:53:06 — evancomaguennou — demande : règle de journal pour chaque PR, avec contrôle CI — fait : section « Journal » dans AGENTS.md, contrôle CI sur JOURNAL.md dans les PR (branche docs/regle-journal-ci).
+
