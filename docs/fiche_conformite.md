@@ -1,5 +1,5 @@
-# Fiche de conformité : <nom du projet>
-Équipe n° <X> (identifiants GitHub : <@id1, @id2...>) · Thème : <A, B ou C> · Version : <n> · Date : <JJ/MM/AAAA>
+# Fiche de conformité : <Ligne N°4 TRS>
+Équipe n° 6 (identifiants GitHub : <@id1, @id2...>) · Thème : <A, B ou C> · Version : <n> · Date : <JJ/MM/AAAA>
 (Dépôt public : aucun nom civil, aucune adresse de courriel dans cette fiche.)
 
 1. Finalité (une phrase) :
