@@ -6,7 +6,7 @@ Tout ce document est fictif. Aucun nom de personne réelle, aucune entreprise r�
 
 - **Nom** : HotVision (fictive).
 - **Site** : Nantes, un seul site.
-- **Effectif du site** : 1 000 salariés (contexte uniquement : la campagne ne concerne qu'une ligne).
+- **Effectif du site** : 45 salariés (voir « Organisation »). La campagne ne concerne qu'une ligne.
 
 ## Le produit
 
@@ -43,6 +43,45 @@ Les temps de cycle idéaux sont en secondes (suffixe `S` dans le code). Ils rest
 - **Volume** : 90 quarts par poste, soit environ 30 jours de campagne.
 - **Quart de nuit** : le quart de nuit du 24 au 25 octobre 2026 est inclus (changement d'heure, 540 minutes).
 - **Données** : agrégées par poste et par quart. Aucun identifiant d'opérateur n'est stocké dans les données métier.
+
+## Organisation
+
+Les fonctions sont désignées par leur rôle, sans nom de personne.
+
+```
+Direction générale
+│   Directeur général (DG) ── Assistante de direction
+│
+├── Directeur industriel
+│   ├── Responsable de production
+│   │   ├── Chef de quart matin (1)  ── 6 opérateurs
+│   │   ├── Chef de quart après-midi (1) ── 6 opérateurs
+│   │   └── Chef de quart nuit (1)   ── 6 opérateurs
+│   ├── Responsable maintenance ── 4 techniciens maintenance
+│   ├── Responsable qualité ── 2 techniciens qualité
+│   ├── Responsable logistique ── 2 magasiniers
+│   └── Ingénieur méthodes ── Responsable amélioration continue
+│
+├── Directeur commercial ── 2 commerciaux
+├── Directeur administratif et financier (DAF) ── Comptable
+└── Responsable RH ── Gestionnaire paie
+```
+
+| Fonction | Nombre |
+|---|---|
+| Direction générale (DG, assistante) | 2 |
+| Directions (industriel, commercial, DAF, RH) | 4 |
+| Production (responsable, chefs de quart) | 4 |
+| Opérateurs (3 équipes × 6) | 18 |
+| Maintenance (responsable, techniciens) | 5 |
+| Qualité (responsable, techniciens) | 3 |
+| Méthodes et amélioration continue | 2 |
+| Logistique (responsable, magasiniers) | 3 |
+| Commercial, comptabilité, paie | 4 |
+| **Total** | **45** |
+
+- **Chef de quart** : responsable d'une équipe pendant son quart. Il répartit les opérateurs sur les 6 machines, suit la production, gère les incidents, rédige la passation et encadre les opérateurs. Il ne travaille pas sur une machine.
+- Une quatrième équipe de remplacement n'est pas prévue dans cette version.
 
 ## Points à trancher par l'équipe
 
