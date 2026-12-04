@@ -1,5 +1,13 @@
 # Projet d'équipe (Flutter, Clean Architecture)
 
+## Contexte
+- Projet d'enseignement (Master ITI, Nantes Université, 2026-2027) : un outil à courte durée de vie répondant à un besoin ponctuel, par équipe de 3 à 5 étudiants qui débutent en code. Notre thème : B, le TRS de la ligne 4 (voir `PROJET.md`).
+- Tout est fictif : aucune donnée réelle, aucun secret, aucune donnée personnelle (le dépôt et le build web sont publics).
+- Pile commune : Flutter (Dart), Clean Architecture, get_it, flutter_bloc, TDD + BDD (`bdd_widget_test`), SQLite via drift.
+- Socle obligatoire : modèle relationnel (4 entités liées au moins) avec migrations, règle métier testée, jeu de données reproductible, import CSV, tests + CI avec publication GitHub Pages, sécurité, fiche de conformité (`docs/fiche_conformite.md`). Tableau de bord et export : souhaitables.
+- Calendrier : séance 4 le 16/12/2026, travail d'équipe jusqu'au 27/01/2027, soutenance le 29/01/2027 après-midi (démonstration, explication technique, questions individuelles).
+- Évaluation : chaque étudiant doit pouvoir expliquer ce qu'il a produit ou validé ; l'assistant exécute sous le contrôle de l'étudiant. Dans les explications, définir les termes techniques simplement.
+
 ## Commandes
 - Installer : `flutter pub get`
 - Générer le code : `dart run build_runner build --delete-conflicting-outputs`
