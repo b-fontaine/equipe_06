@@ -1,4 +1,4 @@
-# Projet de l'équipe n° X : le TRS de la ligne 4 (thème B)
+# Projet de l'équipe n° 06 : le TRS de la ligne 4 (thème B)
 
 ## Vision
 
@@ -25,8 +25,8 @@ Ces stories ne se choisissent pas : elles font partie du socle commun. L'équipe
 > L'équipe en retient 3 à 5 pour les premières séances, ajuste le texte et décide. Les sous-règles du clou non retenues ici restent à livrer plus tard : le clou niveau 1 est obligatoire. Les stories écartées restent ici, barrées, avec la raison dans « Décisions de l'équipe ».
 
 1. En tant que responsable, je veux décrire les postes et créer les quarts, afin de préparer la campagne de mesure.
-2. En tant que responsable, je veux saisir un ordre de fabrication (OF) avec son temps de cycle idéal, afin que la performance se calcule sur une base connue.
-3. En tant qu'opérateur, je veux déclarer les pièces produites et rebutées d'un quart et ses arrêts, uniquement sur les quarts de mon poste, afin que le temps perdu soit compté de la même façon par tous.
+2. ~~En tant que responsable, je veux saisir un ordre de fabrication (OF) avec son temps de cycle idéal, afin que la performance se calcule sur une base connue.~~ Reportée au sprint (voir « Décisions de l'équipe »).
+3. ~~En tant qu'opérateur, je veux déclarer les pièces produites et rebutées d'un quart et ses arrêts, uniquement sur les quarts de mon poste, afin que le temps perdu soit compté de la même façon par tous.~~ Reportée au sprint (voir « Décisions de l'équipe »).
 4. En tant que responsable, je veux consulter la disponibilité d'un poste pour un quart, afin de savoir où le temps se perd (règles 2 et 3).
 5. En tant que responsable, je veux consulter la performance et la qualité d'un quart, afin de comparer les postes avec les mêmes règles (règles 4 et 5). La performance est plafonnée à 100 % et le drapeau `performance_plafonnee` indique que le plafond a joué.
 6. En tant que responsable, je veux consulter le TRS d'un poste pour un quart avec sa décomposition, afin d'obtenir un chiffre ou un « non calculable » sans erreur (règle 6 et cas dégénérés). Le temps d'ouverture est la durée réelle du quart calculée à partir des horodatages UTC, sans constante de 480 (règle 1) ; la nuit du changement d'heure, du 24 au 25 octobre 2026, dure 540 minutes (cas 8).
@@ -49,11 +49,11 @@ Critères d'acceptation :
 
 | Rôle | Ce qu'il tient | Identifiant GitHub |
 |---|---|---|
-| Gardien produit et conformité | ce fichier, le glossaire d'équipe, les cas d'acceptation, la fiche de conformité | à compléter |
-| Gardien des données | modèle, migrations, seed, import CSV, fuseaux et UTC | à compléter |
-| Gardien du harnais et de la CI | `AGENTS.md`, garde-fous de l'agent (permissions et hooks : `.claude/settings.json`, `.agents/hooks.json`), test d'architecture sur les unités, GitHub Actions | à compléter |
-| Gardien conformité (équipe de 4 ou 5) | fiche, anonymisation des opérateurs, contact avec le RSSI | à compléter |
-| Gardien de la démonstration (équipe de 5) | README testé à froid, jeu de données du quart de nuit, scénario de démonstration | à compléter |
+| Gardien produit | ce fichier, le glossaire d'équipe, les cas d'acceptation | legoasduffkillian-cmyk |
+| Gardien des données | modèle, migrations, seed, import CSV, fuseaux et UTC | evancomaguennou |
+| Gardien du harnais et de la CI | `AGENTS.md`, garde-fous de l'agent (permissions et hooks : `.claude/settings.json`, `.agents/hooks.json`), test d'architecture sur les unités, GitHub Actions | Swarty199 |
+| Gardien conformité (équipe de 4 ou 5) | fiche de conformité, anonymisation des opérateurs, contact avec le RSSI | baptoeuf |
+| Gardien de la démonstration (équipe de 5) | README testé à froid, jeu de données du quart de nuit, scénario de démonstration | KyllianProEtu |
 
 ## Mesures de conformité obligatoires
 
@@ -77,4 +77,5 @@ Elles sont comprises dans les 15 à 20 h de charge d'équipe.
 
 Une ligne par décision : date, ce qui est décidé, qui a décidé, pourquoi.
 
-- JJ/MM/AAAA : à compléter.
+- 04/12/2026 : l'équipe 06 compte 5 membres ; la fiche de conformité passe au gardien conformité, la ligne « Gardien produit et conformité » devient « Gardien produit », pour qu'un seul membre en réponde.
+- 04/12/2026 : stories retenues pour commencer : 4 (disponibilité, première story en séance 3), 5 (performance et qualité), 6 (TRS complet et cas dégénérés), qui forment ensemble le clou niveau 1 obligatoire, et 1 (postes et quarts), qui fournit les quarts à calculer. Stories 2 et 3 reportées au sprint : elles relèvent du CRUD du socle (S1), obligatoire, et le calcul se teste d'abord sans elles, sur des données en mémoire. Proposition à valider par l'équipe en relecture de cette PR.
