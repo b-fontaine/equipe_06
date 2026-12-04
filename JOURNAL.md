@@ -3,15 +3,23 @@
 Ce fichier garde la mémoire du projet : où l'on en est, ce que l'on a décidé et ce que l'on a appris. Il est écrit pour quelqu'un qui aurait tout oublié : vous dans quelques semaines, ou un coéquipier absent. Le gardien du harnais le tient à jour. Aucun nom complet, aucune adresse, aucune donnée réelle : le dépôt est public.
 
 ## État courant (04/12/2026, séance S3)
-- Où on en est : équipe n° 06, thème B (TRS de la ligne 4), 5 membres. PR n° 1 fusionnée : `PROJET.md` complété (rôles attribués, stories 1, 4, 5 et 6 retenues pour commencer, stories 2 et 3 reportées au sprint, fiche de conformité confiée au gardien conformité). PR n° 5 ouverte, celle du harnais (`feat/harnais-ci`) : la CI est verte, y compris `flutter test` (première exécution réelle) ; relecture par un coéquipier en attente.
-- Prochaine étape : faire relire et fusionner la PR n° 5, puis écrire `lib/core/unites.dart` et le test d'architecture sur les littéraux `60` et `3600` de `domain/`, en TDD. CI complète en séance S4 (16/12).
+- Où on en est : équipe n° 06, thème B (TRS de la ligne 4), 5 membres. PR n° 1 fusionnée : `PROJET.md` complété (rôles attribués, stories 1, 4, 5 et 6 retenues pour commencer, stories 2 et 3 reportées au sprint, fiche de conformité confiée au gardien conformité). PR n° 5 (harnais, `feat/harnais-ci`) fusionnée dans `main` après CI verte, y compris `flutter test`.
+- Prochaine étape : PR de `feat/unites-architecture` (`unites.dart` et test d'architecture écrits, non commités à ce jour, en attente de validation) ; puis CI complète en séance S4 (16/12). La PR n° 5 est fusionnée.
 - Commandes clés : flutter pub get · dart run build_runner build --delete-conflicting-outputs · flutter test · flutter run -d chrome.
 - Décisions : le hook Claude Code reste local (`.claude/settings.local.json`, modèle du cours) pour ne pas bloquer les postes non configurés ; `onFailure: "block"` est conservé ; Smart App Control n'est pas désactivé. Voir l'entrée du 04/12/2026.
-- Reste à faire : relecture et fusion de la PR n° 5 ; `unites.dart` et test d'architecture ; hook `PostToolUse` ; CI complète et `CODEOWNERS` ; fiche de conformité v1 avant le 18/12 à 18h (gardien conformité) ; non testés : règles `ask`, `Edit(/test/acceptance/**)`, garde-fou de `main`, panne réelle du hook. Les tests Flutter ne sont toujours pas exécutables sur le poste du gardien (Smart App Control) : la CI fait foi.
+- Reste à faire : PR de `feat/unites-architecture` (relecture et fusion) ; hook `PostToolUse` ; CI complète et `CODEOWNERS` ; fiche de conformité v1 avant le 18/12 à 18h (gardien conformité) ; non testés : règles `ask`, `Edit(/test/acceptance/**)`, garde-fou de `main`, panne réelle du hook. Les tests Flutter ont réussi en local lors de la séance du 04/12/2026 (163 tests, `flutter analyze` sans erreur) : Smart App Control n'a pas bloqué `flutter_tester.exe` ce jour-là ; la CI reste la référence.
 
 ## Décisions et apprentissages
 
 Une entrée par décision ou par apprentissage : date, ce qui a été décidé ou appris, pourquoi.
+
+### 04/12/2026 — `unites.dart` et test d'architecture (Claude Code)
+
+- **Travaux.** `lib/core/unites.dart` reste minimal : `secondesParMinute` et `secondesDepuisMinutes` (entiers, sans `double`), repris d'une séance Claude Desktop ; aucune fonction ajoutée sans besoin identifié. Ajout de `test/architecture/litteraux_domain_test.dart` et du détecteur `test/helpers/litteraux_interdits.dart` : après retrait des commentaires et des chaînes, il repère les nombres isolés `60` et `3600` (`60.0` compris) ; le test d'architecture l'applique à tous les fichiers `lib/**/domain/**`.
+- **Décision.** Le détecteur est vérifié sur des chaînes fictives (5 cas : littéraux présents, formes décimales, nombres voisins comme `160` ou `0.60`, commentaires et chaînes, littéral après un commentaire). Aucun code métier n'a été modifié pour provoquer un échec.
+- **TDD.** RED observé : le test d'architecture a d'abord échoué à la compilation (`Method not found: 'litterauxInterdits'`), avant l'écriture du détecteur. Pour `unites_test.dart`, aucune preuve de phase RED (fichiers fournis déjà écrits par la session précédente). Un échec intermédiaire du cas « commentaires et chaînes » venait d'expressions régulières privées de leurs antislashs à l'écriture, corrigé.
+- **Résultats (exécution réelle locale, Smart App Control n'a pas bloqué `flutter test` sur ce poste).** `flutter test` : 163 tests réussis ; `flutter analyze` : aucun problème ; `dart format .` : aucun changement. Ni `build_runner` ni la CI n'ont été relancés.
+- **Limites.** Chaînes triples et séparateurs `_` non gérés par le détecteur. Le test d'architecture vérifie que son parcours n'est pas vide et couvre bien `lib/core/domain/` et `lib/features/jets/domain/` (11 fichiers au 04/12/2026). Aucun fichier `domain/` ne contient de `60` ou `3600` à ce jour, donc le test « réel » passe sans prouver, à lui seul, qu'il échouerait sur du vrai code ; c'est le rôle des cas fictifs.
 
 ### 02/12/2026 — Séance S2, garde-fou Codex
 
