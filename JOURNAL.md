@@ -15,3 +15,4 @@ Une entrée par décision ou par apprentissage : date, ce qui a été décidé o
 
 2026-12-04 10:53:06 — evancomaguennou — demande : règle de journal pour chaque PR, avec contrôle CI — fait : section « Journal » dans AGENTS.md, contrôle CI sur JOURNAL.md dans les PR (branche docs/regle-journal-ci).
 
+2026-12-04 11:32:46 — legoasduffkillian-cmyk — PR 13 : gamme de capteurs CT-12, CT-15, CT-20 — ajout de la gamme de capteurs dans docs/usine_fictive.md
