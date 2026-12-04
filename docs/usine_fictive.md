@@ -1,0 +1,51 @@
+# Usine fictive : HotVision, site de Nantes
+
+Tout ce document est fictif. Aucun nom de personne réelle, aucune entreprise réelle, aucune donnée d'usine réelle. Les opérateurs sont désignés par des pseudonymes (« opérateur n° X »).
+
+## L'entreprise
+
+- **Nom** : HotVision (fictive).
+- **Site** : Nantes, un seul site.
+- **Effectif du site** : 1 000 salariés (contexte uniquement : la campagne ne concerne qu'une ligne).
+
+## Le produit
+
+- **Capteur de température CT-12** (fictif).
+- Chaque capteur est fabriqué sur une seule ligne, la ligne 4.
+
+## La ligne 4
+
+Une ligne, six postes, six machines automatiques. Chaque machine est surveillée par un opérateur (6 opérateurs au total). Le poste de conditionnement est le dernier de la ligne.
+
+| n° | Poste | Machine | Rôle de l'opérateur | Temps de cycle idéal |
+|---|---|---|---|---|
+| 1 | Approvisionnement | Magasin robotisé de composants | recharge les bobines et bacs | à définir |
+| 2 | Brasage | Îlot de brasage sélectif | change la pâte, surveille le programme | à définir |
+| 3 | Contrôle visuel | Station de vision | traite les pièces rejetées | à définir |
+| 4 | Vissage | Cobot de vissage | alimente en boîtiers et vis | à définir |
+| 5 | Étalonnage et test | Banc d'étalonnage automatique | valide les écarts de mesure | à définir |
+| 6 | Conditionnement | Étiqueteuse et conditionneuse automatique | contrôle les étiquettes et les cartons | à définir |
+
+Les temps de cycle idéaux sont en secondes (suffixe `S` dans le code). Ils restent à fixer par l'équipe, dans la fourchette du spec (20 à 60 s pour le produit entier).
+
+## Étapes de fabrication d'un CT-12
+
+1. Approvisionnement des composants par le magasin robotisé.
+2. Brasage sélectif des composants traversants.
+3. Contrôle visuel après brasage.
+4. Vissage du boîtier et du capteur sur la carte.
+5. Étalonnage et test fonctionnel du capteur.
+6. Conditionnement et étiquetage.
+
+## Campagne de mesure
+
+- **Organisation** : 3 quarts par jour (3x8), donc 3 quarts par poste et par jour.
+- **Volume** : 90 quarts par poste, soit environ 30 jours de campagne.
+- **Quart de nuit** : le quart de nuit du 24 au 25 octobre 2026 est inclus (changement d'heure, 540 minutes).
+- **Données** : agrégées par poste et par quart. Aucun identifiant d'opérateur n'est stocké dans les données métier.
+
+## Points à trancher par l'équipe
+
+- Temps de cycle idéal de chaque poste.
+- Liste des causes d'arrêt par machine (par exemple `attente_matiere` au poste 1, `changement_serie` aux postes 2 et 4).
+- Validation des machines ajoutées par rapport au spec (magasin robotisé, banc d'étalonnage, étiqueteuse).
