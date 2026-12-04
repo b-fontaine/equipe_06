@@ -2,14 +2,24 @@
 
 Ce fichier garde la mémoire du projet : où l'on en est, ce que l'on a décidé et ce que l'on a appris. Il est écrit pour quelqu'un qui aurait tout oublié : vous dans quelques semaines, ou un coéquipier absent. Le gardien du harnais le tient à jour. Aucun nom complet, aucune adresse, aucune donnée réelle : le dépôt est public.
 
-## État courant (à compléter : date et séance)
-- Où on en est : équipe n° X, thème à compléter ; état du dépôt et des postes ; PR fusionnées.
-- Prochaine étape : à compléter.
+## État courant (04/12/2026, séance S3)
+- Où on en est : équipe n° 06, thème B (TRS de la ligne 4). Aucune PR fusionnée. La première PR, celle du harnais (`feat/harnais-ci`), est préparée mais pas encore ouverte.
+- Prochaine étape : ouvrir et faire relire cette PR, puis écrire `lib/core/unites.dart` et le test d'architecture sur les littéraux `60` et `3600` de `domain/`, en TDD. CI complète en séance S4 (16/12).
 - Commandes clés : flutter pub get · dart run build_runner build --delete-conflicting-outputs · flutter test · flutter run -d chrome.
-- Décisions : à compléter.
-- Reste à faire : à compléter.
+- Décisions : le hook Claude Code reste local (`.claude/settings.local.json`, modèle du cours) pour ne pas bloquer les postes non configurés ; `onFailure: "block"` est conservé ; Smart App Control n'est pas désactivé. Voir l'entrée du 04/12/2026.
+- Reste à faire : relecture de la PR du harnais ; `unites.dart` et test d'architecture ; hook `PostToolUse` ; rôles et identifiants GitHub dans `PROJET.md` ; CI complète et `CODEOWNERS` ; fiche de conformité v1 avant le 18/12 à 18h ; tests Flutter à confirmer en CI (non exécutables sur le poste du gardien).
 
 ## Décisions et apprentissages
 
 Une entrée par décision ou par apprentissage : date, ce qui a été décidé ou appris, pourquoi.
+
+### 02/12/2026 — Séance S2, garde-fou Codex
+
+- **Travaux.** Sur `feat/harnais-ci`, l'équipe a préparé un hook `PreToolUse` pour Codex CLI et ajouté les consignes du thème B dans `AGENTS.md`. La CI et les réglages fournis pour Claude Code et Antigravity sont repris tels quels.
+- **Propositions de l'IA.** Réutiliser le moteur de refus Antigravity par un adaptateur Dart au format JSON de Codex, intercepter `Bash` et `apply_patch` et tester les décisions sur des appels simulés. Pour la démonstration, utiliser deux fichiers fictifs et comparer leurs empreintes avant et après.
+- **Corrections successives.** L'adaptateur a été complété pour examiner les arguments shell explicites et les chemins source et destination des patchs, puis pour refuser les entrées illisibles et les opérations Git reconnues qui menacent `main`. Le lancement Windows a été isolé dans un fichier `.cmd` qui localise l'exécutable Dart et transmet l'entrée standard. Un test dédié couvre ce passage de bout en bout jusqu'au script Dart. La configuration fixe un délai de 30 secondes et demande le blocage en cas d'échec du hook.
+- **Démonstration et vérifications consignées par l'équipe.** Hook détecté et activé dans `/hooks`, `git status` autorisé, lecture du témoin `.env.local` et modification sous `test/acceptance/` bloquées. Les empreintes des deux témoins sont restées identiques. Résultats de la séance pour le projet : 114 tests Flutter réussis et `flutter analyze` sans erreur.
+- **Limites et suite.** Les scripts, accès indirects et outils hors matcher restent des limites du filtre. La séance ne valide ni une panne réelle avec `onFailure: block`, ni l'intégration Codex sous Linux, ni chaque famille de refus dans la CLI. Le README décrit la reproduction et le dépannage de Git si le contrôle de propriété échoue. La première PR est en préparation.
+- **Garde-fou Claude Code (04/12/2026, Claude Code).** Ajout de `tool/garde_fou_claude.dart` (adaptateur du moteur existant, code de sortie 2 pour bloquer), de son test et de la section « Harnais Claude Code » du README ; hook déclaré dans `.claude/settings.local.json`, avec `onFailure: "block"` (Claude Code 2.1.295 ou plus récent). Vérifié : `dart format` et `flutter analyze` sans erreur ; 118 tests réussis sur des copies adaptées à Dart pur ; 52 simulations JSON conformes ; dans une session réelle, le hook s'est déclenché et a bloqué l'écriture et la lecture de fichiers d'environnement fictifs, `rm -rf`, `git push --force` et `flutter pub upgrade` (Bash et PowerShell), tandis que `git status`, la lecture de `lib/main.dart` et la recherche dans `lib/` passaient ; la règle `deny` native a bloqué `Remove-Item -Recurse` en PowerShell. Non vérifié : `flutter test` sur le dépôt original, `flutter_tester.exe` étant bloqué par Smart App Control (non désactivé, par choix) ; la CI de la PR en sera la première exécution. Non testés non plus : les règles `ask`, `Edit(/test/acceptance/**)`, le garde-fou de `main`, une panne réelle du hook et le mode de permission effectif de la session. Le hook est local : chaque poste le recrée depuis le README, qui liste les prérequis (Dart, Git Bash, Claude Code 2.1.295 ou plus).
+- **Contre-vérification avant la PR.** Dans une copie temporaire Windows, Git a signalé `dubious ownership` et le test du lanceur a bloqué sur une branche indéterminée. Une exception limitée au chemin exact de cette copie et à la durée du processus de test a permis de retrouver les 114 réussites, sans modifier la configuration Git persistante.
 
