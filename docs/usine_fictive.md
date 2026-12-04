@@ -14,9 +14,9 @@ HotVision fabrique une gamme de trois capteurs de température (fictifs). Ils so
 
 | Modèle | Plage de mesure | Composants | Temps de cycle idéal |
 |---|---|---|---|
-| CT-12 | jusqu'à 120 °C | à définir | à définir |
-| CT-15 | jusqu'à 150 °C | à définir | à définir |
-| CT-20 | jusqu'à 200 °C | à définir | à définir |
+| CT-12 | jusqu'à 120 °C | à définir | 25 s |
+| CT-15 | jusqu'à 150 °C | à définir | 32 s |
+| CT-20 | jusqu'à 200 °C | à définir | 40 s |
 
 Passer d'un modèle à l'autre demande de changer les composants aux postes 1 (approvisionnement) et 2 (brasage) : ces arrêts relèvent de la catégorie `changement_serie`.
 
@@ -35,14 +35,33 @@ Une ligne, six postes, six machines automatiques. Chaque machine est surveillée
 
 Les temps de cycle idéaux sont en secondes (suffixe `S` dans le code). Ils restent à fixer par l'équipe, dans la fourchette du spec (20 à 60 s pour le produit entier).
 
-## Étapes de fabrication (commun aux trois modèles)
+## Gamme de fabrication (commun aux trois modèles)
 
-1. Approvisionnement des composants par le magasin robotisé.
-2. Brasage sélectif des composants traversants.
-3. Contrôle visuel après brasage.
-4. Vissage du boîtier et du capteur sur la carte.
-5. Étalonnage et test fonctionnel du capteur.
-6. Conditionnement et étiquetage.
+| # | Étape | Machine |
+|---|---|---|
+| 1 | Approvisionnement : prélèvement des composants et kit | Magasin robotisé |
+| 2 | Brasage sélectif des composants traversants | Îlot de brasage sélectif |
+| 3 | Contrôle visuel après brasage | Station de vision |
+| 4 | Vissage du boîtier et du capteur sur la carte | Cobot de vissage |
+| 5 | Étalonnage et test fonctionnel (plusieurs points de mesure) | Banc d'étalonnage |
+| 6 | Conditionnement et étiquetage | Étiqueteuse et conditionneuse |
+
+## Temps par machine (secondes par pièce)
+
+| Machine | CT-12 (120 °C) | CT-15 (150 °C) | CT-20 (200 °C) |
+|---|---|---|---|
+| 1. Magasin robotisé | 6 | 7 | 8 |
+| 2. Brasage sélectif | 22 | 26 | 30 |
+| 3. Station de vision | 8 | 8 | 9 |
+| 4. Cobot de vissage | 14 | 14 | 15 |
+| 5. Banc d'étalonnage | **25** | **32** | **40** |
+| 6. Conditionneuse | 10 | 10 | 10 |
+| **Goulot (temps de cycle idéal saisi dans le TRS)** | **25** | **32** | **40** |
+
+- Le brasage est plus long pour les modèles plus chauds (profil de température plus long).
+- L'étalonnage a plus de points de mesure pour les modèles plus chauds : c'est lui qui fixe le rythme de la ligne.
+- Capacité théorique sur 8 h (480 min, sans arrêt) : CT-12, 1 152 pièces ; CT-15, 900 pièces ; CT-20, 720 pièces.
+- Un changement de modèle dure 10 à 20 minutes aux postes 1 et 2 (proposition, à compter comme `changement_serie`).
 
 ## Campagne de mesure
 
@@ -92,7 +111,7 @@ Direction générale
 
 ## Points à trancher par l'équipe
 
-- Temps de cycle idéal de chaque poste, pour chacun des trois modèles.
+- Validation des temps par machine (proposition ci-dessus).
 - Composants propres à chaque modèle (les noms actuels sont génériques).
 - Répartition des volumes entre les trois modèles (égale par défaut).
 - Liste des causes d'arrêt par machine (par exemple `attente_matiere` au poste 1, `changement_serie` aux postes 2 et 4).
