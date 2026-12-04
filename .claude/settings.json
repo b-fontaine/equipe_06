@@ -10,7 +10,24 @@
       "Bash(git push -f*)",
       "Bash(git push * -f*)",
       "Edit(/test/acceptance/**)",
-      "Bash(flutter pub upgrade*)"
+      "Bash(flutter pub upgrade*)",
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "PowerShell(*.env*)",
+      "PowerShell(Remove-Item * -Recurse*)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push * --force*)",
+      "PowerShell(git push -f*)",
+      "PowerShell(git push * -f*)",
+      "PowerShell(flutter pub upgrade*)"
+    ],
+    "ask": [
+      "Edit(/.claude/settings.json)",
+      "Edit(/.claude/settings.local.json)",
+      "Edit(/.codex/**)",
+      "Edit(/.agents/**)",
+      "Edit(/tool/garde_fou_*)",
+      "Edit(/test/tool/garde_fou_*)"
     ]
   }
 }
