@@ -7,9 +7,13 @@ import 'core/presentation/role_cubit.dart';
 import 'core/presentation/theme_app.dart';
 import 'features/jets/presentation/jets_cubit.dart';
 import 'features/jets/presentation/jets_page.dart';
+import 'features/trs/presentation/trs_page.dart';
 
 class App extends StatelessWidget {
-  const App({super.key});
+  const App({super.key, this.accueilTrs = false});
+
+  /// Le site ouvre le tableau de bord TRS ; les tests gardent la page des jets.
+  final bool accueilTrs;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +32,7 @@ class App extends StatelessWidget {
         locale: const Locale('fr', 'FR'),
         supportedLocales: const [Locale('fr', 'FR')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: const JetsPage(),
+        home: accueilTrs ? const TrsPage() : const JetsPage(),
       ),
     );
   }

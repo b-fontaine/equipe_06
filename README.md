@@ -275,3 +275,7 @@ Pour vérifier une empreinte : `sha256sum web/sqlite3.wasm` (Linux), `shasum -a 
 **CanvasKit et Internet.** Par défaut, l'application construite par `flutter build web` fait charger au navigateur son moteur de rendu (CanvasKit, fichiers `.wasm` et `.js`) depuis `www.gstatic.com`, un serveur de Google. Il faut donc Internet à l'ouverture de l'application, et cette requête vers un tiers est à déclarer dans la fiche de conformité. L'option `--no-web-resources-cdn` (comprise dans la commande de publication ci-dessus) embarque ces fichiers dans `build/web/` et supprime cette requête.
 
 La base web fonctionne sans réglage particulier du serveur. Chrome indique dans la console le mode de stockage choisi (par exemple « Using WasmStorageImplementation.sharedIndexedDb ») : ce message est normal.
+
+## Crédits des ressources
+
+- Police **Inter** 4.1, The Inter Project Authors, sous licence SIL Open Font License 1.1 (`assets/fonts/Inter-LICENSE.txt`).
