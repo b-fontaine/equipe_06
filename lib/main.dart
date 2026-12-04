@@ -6,5 +6,5 @@ import 'core/di/injection.dart';
 
 void main() {
   configurerDependances();
-  runApp(const App());
+  runApp(const App(accueilTrs: true));
 }

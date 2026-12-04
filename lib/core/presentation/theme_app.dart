@@ -76,6 +76,7 @@ ThemeData _theme({
       );
   final base = ThemeData(
     useMaterial3: true,
+    fontFamily: 'Inter',
     colorScheme: schema,
     scaffoldBackgroundColor: fond,
     extensions: [sens],
