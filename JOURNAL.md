@@ -18,3 +18,4 @@ Une entrée par décision ou par apprentissage : date, ce qui a été décidé o
 2026-12-04 11:32:46 — legoasduffkillian-cmyk — PR 13 : gamme de capteurs CT-12, CT-15, CT-20 — ajout de la gamme de capteurs dans docs/usine_fictive.md
 2026-12-04 11:38:33 — KyllianProEtu — tableau de bord TRS : ligne des 6 machines liée aux TRS, police Inter, gamme CT-12/15/20 — fait : vue 3D remplacée par les 6 machines de docs/usine_fictive.md (valeurs fictives, à remplacer) ; bras robotisé et dépendance model_viewer_plus retirés du code (le dossier assets/3d reste à supprimer à la main).
 2026-12-04 11:32:46 — legoasduffkillian-cmyk — PR 15 : composants par modèle — ajout des composants fictifs dans docs/usine_fictive.md
+2026-12-04 11:32:46 — legoasduffkillian-cmyk — PR 14 : gamme de fabrication et temps par machine — ajout de la gamme et des temps par machine dans docs/usine_fictive.md
