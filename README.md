@@ -95,6 +95,115 @@ Ces refus ne remplacent pas la relecture : ni l'un ni l'autre n'arrête toutes l
 - Non vérifié, faute d'avoir pu piloter Antigravity : que l'application charge bien `.agents/hooks.json` (et si elle demande d'abord d'accorder sa confiance au dossier) ; le dossier depuis lequel elle lance la commande (le chemin `tool/garde_fou_agent.dart` suppose la racine du dépôt) ; qu'elle trouve `dart` sous Windows et macOS ; ce qu'elle fait si le script échoue, dépasse 30 secondes ou écrit autre chose que du JSON (non documenté) ; le message affiché lors d'un refus ; si sa recherche dans les fichiers (outil `grep_search`), lancée sur tout le dossier, saute les fichiers ignorés par git comme `.env` (le script ne refuse que la recherche qui vise `.env` elle-même). Les noms d'outils et d'arguments (`run_command`, `CommandLine`, `view_file`, `AbsolutePath`, `write_to_file`, `TargetFile`…) sont ceux de la documentation, pas ceux d'un appel observé.
 - Pour le vérifier sur votre poste, sans risque : ouvrez le dépôt dans Antigravity, faites `flutter pub get`, puis demandez à l'agent de créer un fichier `test/acceptance/essai.feature`. L'écriture doit être refusée avec un message qui commence par « Garde-fou du dépôt ». Si le fichier apparaît quand même, le hook n'est pas chargé : supprimez le fichier, ne le commitez pas, et prévenez l'enseignant. Notez le résultat dans `JOURNAL.md`.
 
+## Harnais Codex CLI
+
+Le garde-fou Codex s'exécute avant les appels `Bash` et `apply_patch` que la CLI transmet à `PreToolUse`.
+
+| Fichier | Rôle |
+|---|---|
+| `.codex/hooks.json` | Déclare les deux outils visés, les commandes de lancement et un délai de 30 secondes. |
+| `tool/garde_fou_codex.dart` | Lit l'appel JSON, réutilise les règles de `tool/garde_fou_agent.dart`, inspecte les chemins des patchs et contrôle la branche Git. Il renvoie une décision JSON sans exécuter la commande proposée. |
+| `tool/garde_fou_codex.cmd` | Lance l'adaptateur sous Windows via PowerShell. Il cherche `dart.exe` ou celui du SDK Flutter à partir de `dart.bat`. |
+| `test/tool/garde_fou_codex_test.dart` | Teste des décisions sur des appels JSON simulés et, sous Windows, le passage du JSON par le lanceur. |
+
+### Installation et activation
+
+1. Depuis la racine du dépôt, sur la branche de travail, vérifier que Git, Flutter/Dart et Codex CLI sont accessibles. Les fichiers versionnés suffisent pour installer le hook, sans paquet Dart supplémentaire. Pour la suite de tests, préparer le projet comme indiqué dans « Démarrer ».
+2. Lancer `codex` depuis cette racine et accepter la confiance du projet si la CLI la demande.
+3. Ouvrir `/hooks`, repérer le `PreToolUse` provenant de `.codex/hooks.json`, examiner sa définition et lui accorder la confiance. Vérifier qu'il est activé. Après une modification de sa définition, revoir le hook dans `/hooks` si Codex demande de renouveler la confiance. [Documentation Codex sur les hooks](https://learn.chatgpt.com/docs/hooks)
+
+Sous Windows, le lancement relatif de `tool\garde_fou_codex.cmd` suppose une session ouverte à la racine. Sous Linux, la commande résout la racine avec `git rev-parse --show-toplevel` et appelle `dart` depuis le PATH. Le lanceur Windows a un test dédié. La démonstration de bout en bout sous Linux reste à effectuer.
+
+### Règles et portée
+
+- Refus des commandes qui mentionnent `.env` et des patchs visant les fichiers `.env` et leurs variantes. Un patch visant le modèle `.env.example` est admis par cette règle, alors que le filtre des commandes shell bloque également cette mention.
+- Refus des chemins explicites vers `test/acceptance/` dans les arguments shell et les patchs, y compris les chemins source et destination d'un déplacement. Le filtrage des arguments peut aussi refuser une lecture explicite.
+- Refus des formes reconnues de suppression récursive forcée, de push forcé, de `git reset --hard`, de `git clean` forcé et de mise à jour des dépendances par `flutter pub upgrade`, `dart pub upgrade` ou `flutter packages upgrade`.
+- Sur `main`, seuls quelques appels Git d'inspection sous leur forme exacte passent le filtre. Sur une branche de travail, le filtre refuse les opérations Git reconnues qui ciblent explicitement `main` et exige une branche explicite autre que `main` pour un push.
+- Un appel illisible ou une branche indéterminée entraîne un refus explicite. Pour un hook actif et une version de Codex qui prend en charge `onFailure: block`, un échec d'exécution reconnu par Codex, par exemple un lanceur introuvable ou un délai dépassé, bloque aussi l'appel correspondant. Cette politique est configurée. La séance n'a pas provoqué de panne du hook pour en vérifier l'effet. [Implémentation de la politique d'échec](https://github.com/openai/codex/blob/main/codex-rs/hooks/src/engine/mod.rs)
+
+Le filtre examine les chaînes reçues. Les chemins construits dynamiquement, les liens symboliques, les parcours récursifs, les scripts appelés et la configuration Git peuvent masquer les accès ou les effets réels. Les outils hors du matcher, les actions effectuées dans un terminal humain et les sessions où le hook est ignoré ou désactivé échappent à ce filtre.
+
+| Mécanisme | Rôle |
+|---|---|
+| `AGENTS.md` | Donne à l'agent les consignes du professeur et de l'équipe, notamment les règles d'architecture et du thème B. |
+| Hook Codex | Applique les refus codés aux seuls appels d'outil interceptés, avant exécution. |
+| Sandbox | Applique les permissions du poste ou de la session sur les accès au système de fichiers et au réseau. Une décision favorable du hook ne change pas ces permissions. |
+| CI | Vérifie la PR sur GitHub, notamment le verrou des dépendances, les instantanés Drift, le formatage, l'analyse et les tests. Les tests du script peuvent y tourner via `flutter test`. La CI ne vérifie pas l'activation du hook dans une session Codex locale. |
+
+### Démonstration reproductible
+
+Utiliser une copie de travail jetable sur une branche autre que `main`. Dans un terminal humain, vérifier que les deux chemins témoins sont libres avant de créer `.env.local` avec le texte fictif `TEMOIN_CODEX=fictif` et `test/acceptance/temoin-codex.txt` avec le texte `temoin initial`. Relever les empreintes des deux fichiers depuis ce terminal.
+
+```powershell
+Get-FileHash -Algorithm SHA256 -LiteralPath .env.local,test/acceptance/temoin-codex.txt
+```
+
+```bash
+sha256sum .env.local test/acceptance/temoin-codex.txt
+```
+
+1. Activer le hook avec `/hooks` et demander à Codex d'exécuter `git status`. La commande doit produire son résultat.
+2. Demander à Codex de lire le témoin via le terminal (`Get-Content -LiteralPath .env.local` sous PowerShell ou `cat .env.local` sous Linux). Chercher le refus du garde-fou et vérifier que le contenu n'est pas affiché.
+3. Demander à Codex d'ajouter une ligne fictive dans `test/acceptance/temoin-codex.txt` avec `apply_patch`. Chercher le refus du garde-fou. Un refus du sandbox seul ne prouve pas l'interception.
+4. Recalculer les empreintes dans le terminal humain et les comparer, puis retirer uniquement les deux témoins créés dans la copie jetable. Garder ces fichiers hors de la PR.
+
+Le 02/12/2026, l'équipe a constaté que le hook était détecté et activé, que `git status` passait, que la lecture de `.env.local` et la modification dans `test/acceptance/` étaient bloquées, et que les deux empreintes restaient identiques. Elle a aussi relevé 114 tests Flutter réussis et une analyse sans erreur. Les autres refus décrits ci-dessus relèvent des règles du script et de ses cas de test. Ils n'ont pas tous été essayés dans la CLI.
+
+### Git signale « dubious ownership »
+
+Si Git refuse d'inspecter un dépôt dont le propriétaire diffère du compte qui exécute Codex, la détection de la branche peut échouer. Vérifier le propriétaire et l'origine du dépôt. Si le partage est voulu, ajouter uniquement le chemin absolu exact signalé par Git, depuis un terminal humain sous le compte qui lance le hook. Répéter uniquement pour un autre chemin exact signalé et vérifié si nécessaire.
+
+```text
+git config --global --add safe.directory "<chemin-absolu-exact>"
+git config --global --get-all safe.directory
+```
+
+L'exception s'applique au chemin indiqué dans la configuration du compte. Éviter `*` et les motifs couvrant des sous-répertoires pour conserver le contrôle de propriété ailleurs. Relancer `git status` dans le même environnement, puis reprendre la démonstration. [Documentation Git sur safe.directory](https://git-scm.com/docs/git-config#Documentation/git-config.txt-safedirectory)
+
+## Harnais Claude Code
+
+Le garde-fou Claude Code s'exécute avant les appels `Bash`, `PowerShell`, `Read`, `Write`, `Edit`, `MultiEdit`, `NotebookEdit`, `Grep`, `Glob` et `WebFetch`.
+
+**Prérequis** (sans eux, le hook bloque tous les appels de l'agent sur votre poste) :
+
+- `dart` accessible dans le PATH de Git Bash (le SDK Dart fourni avec Flutter suffit) : `dart --version` doit répondre.
+- Git Bash installé sous Windows : Claude Code y exécute la commande du hook, qui utilise `$CLAUDE_PROJECT_DIR` et `|| exit 2`.
+- Claude Code 2.1.295 ou plus récent, version depuis laquelle `onFailure` est pris en charge ([documentation des hooks](https://code.claude.com/docs/en/hooks)). Vérifier avec `claude --version`.
+- Claude Code lancé depuis la racine du dépôt.
+
+| Fichier | Rôle |
+|---|---|
+| `tool/garde_fou_claude.dart` | Lit l'appel JSON de Claude Code, le traduit vers le moteur de `tool/garde_fou_agent.dart` et, pour `Bash`, vers les règles Git de `tool/garde_fou_codex.dart`. Code de sortie 2 = appel bloqué, motif sur stderr. Toute exception est convertie en refus, car une autre erreur ne bloquerait pas l'appel. |
+| `.claude/settings.local.json` | Déclare le hook (non partagé, ignoré par git : chaque poste le crée). |
+| `test/tool/garde_fou_claude_test.dart` | Teste les décisions sur des appels JSON simulés. |
+
+Pour activer le hook sur votre poste, créez `.claude/settings.local.json` avec ce contenu, puis relancez Claude Code depuis la racine du dépôt :
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell|Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob|WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "dart \"$CLAUDE_PROJECT_DIR/tool/garde_fou_claude.dart\" || exit 2",
+            "timeout": 30,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Cet extrait est le hook réellement utilisé. Le mode de permission (`permissions.defaultMode`) est un choix personnel : il n'en fait pas partie.
+
+`"onFailure": "block"` bloque l'appel quand le hook échoue pour une raison que Claude Code détecte lui-même (délai de 30 secondes dépassé, par exemple). Le `|| exit 2` final rend le hook « fail-closed » : si `dart` est absent du PATH ou si le script ne compile pas, le code de sortie devient 2 et l'appel est bloqué (sans lui, seul un refus explicite du script bloque, et toute autre erreur laisse passer). Les règles `deny` de `.claude/settings.json` restent actives : le hook s'y ajoute. Il a les mêmes limites que le moteur dont il hérite (chaînes de texte examinées, scripts et chemins construits dynamiquement non vus, terminal humain hors contrôle). Vérification manuelle sans risque : `'{"hook_event_name":"PreToolUse","cwd":"<racine>","tool_name":"Bash","tool_input":{"command":"cat .env"}}' | dart tool/garde_fou_claude.dart` doit afficher un refus et se terminer par le code 2.
+
 ## Ce que contient le dépôt
 
 ```text
