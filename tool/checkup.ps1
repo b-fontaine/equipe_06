@@ -1,6 +1,6 @@
 ﻿# Bilan de santé du projet : git pull, dépendances, tests, puis état courant du JOURNAL.md.
 # Lancement (une seule commande, depuis la racine du projet) :
-#   powershell -ExecutionPolicy Bypass -File tool\checkup.ps1
+#   powershell -NoProfile -ExecutionPolicy Bypass -File tool\checkup.ps1
 # Les tests passent par Chrome : `flutter test` est bloqué sur Windows (flutter_tester.exe).
 
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -19,10 +19,10 @@ function Lancer($titre, [scriptblock]$commande) {
     }
 }
 
-Lancer "1/3 git pull" { git pull --ff-only }
+Lancer "1/4 git pull" { git pull --ff-only }
 Lancer "2/4 flutter pub get" { flutter pub get }
 # Génère les fichiers *.g.dart (drift, etc.) absents du dépôt ; --force-jit contourne le blocage de Windows.
-Lancer "3/4 build_runner (génération du code)" { dart run build_runner build --force-jit --delete-conflicting-outputs }
+Lancer "3/4 build_runner (génération du code)" { dart run build_runner build --force-jit }
 Lancer "4/4 flutter test (dans Chrome)" { flutter test --platform chrome }
 
 # Affiche la section « État courant » du journal, jusqu'à la section suivante.
