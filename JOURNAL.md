@@ -13,3 +13,5 @@ Ce fichier garde la mémoire du projet : où l'on en est, ce que l'on a décidé
 
 Une entrée par décision ou par apprentissage : date, ce qui a été décidé ou appris, pourquoi.
 
+- 04/12/2026 : test du README à froid sur un PC Windows (gardien de la démonstration). Ce qui marche : `flutter pub get`, `flutter run -d chrome` (l'application démarre), `flutter analyze` (aucun problème), `dart format` (conforme). Ce qui ne marche pas : `flutter test --platform chrome` ne compile pas, car les tests utilisent la base SQLite native (`dart:ffi`), que Chrome ne peut pas lancer ; les tests de `test/tool/` (garde-fou) ne tournent pas non plus sur Chrome. `flutter test` reste bloqué sur Windows. Écart : le README donne `dart run build_runner build` sans `--force-jit` ; sur Windows, il faut garder `--force-jit` (non testé sans). À signaler à l'équipe qui tient les tests et la CI.
+
