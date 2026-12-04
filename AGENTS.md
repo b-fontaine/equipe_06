@@ -34,5 +34,11 @@
 - Respecter les périmètres définis dans la section « Rôles dans l’équipe » de `PROJET.md`.
 - Ne jamais modifier directement la branche `main`.
 
+## Journal
+- À chaque commit ou pull request, ajouter une ligne à la fin de `JOURNAL.md` : `AAAA-MM-JJ HH:MM:SS — <identifiant GitHub> — <référence du commit ou de la PR> — <modification> — <conséquence>`.
+- Prendre l'heure réelle au moment de l'écriture (`date`), jamais une heure inventée.
+- Le journal ne contient que ce qui s'est passé : pas d'état courant, pas de liste de choses à faire.
+- Mettre le journal à jour dans le même commit que la modification.
+
 ## Avant de dire « c'est terminé »
 Lancer les commandes de vérification du `README.md` (« Vérifier avant une PR »), dont `dart format .` (la CI contrôle la mise en forme), `flutter analyze` et `flutter test`, et coller le résultat.

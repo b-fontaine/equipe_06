@@ -25,3 +25,7 @@ Une entrée par décision ou par apprentissage : date, ce qui a été décidé o
 - **Tests après correction.** 122 tests réussis sur le banc en Dart pur (118 d'origine et 4 nouveaux), `dart analyze` et `dart format` sans erreur. `flutter test` n'a pas tourné en local (Smart App Control reste activé) : la CI en sera la première exécution.
 - **Contre-vérification avant la PR.** Dans une copie temporaire Windows, Git a signalé `dubious ownership` et le test du lanceur a bloqué sur une branche indéterminée. Une exception limitée au chemin exact de cette copie et à la durée du processus de test a permis de retrouver les 114 réussites, sans modifier la configuration Git persistante.
 
+### 04/12/2026 10:36:00 — Règle de journal dans AGENTS.md
+- **Modification.** Ajout de la section « Journal » dans `AGENTS.md` : une ligne horodatée par commit ou PR, mise à jour dans le même commit. Demandé par evancomaguennou.
+- **Conséquence.** Claude lit `AGENTS.md` à chaque conversation (`CLAUDE.md` l'importe), donc la règle s'applique aux postes qui utilisent Claude. Une règle écrite ne garantit pas son application ; un hook du harnais serait nécessaire pour une mise à jour automatique.
+
