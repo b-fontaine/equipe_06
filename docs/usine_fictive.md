@@ -14,9 +14,9 @@ HotVision fabrique une gamme de trois capteurs de température (fictifs). Ils so
 
 | Modèle | Plage de mesure | Composants | Temps de cycle idéal |
 |---|---|---|---|
-| CT-12 | jusqu'à 120 °C | à définir | 25 s |
-| CT-15 | jusqu'à 150 °C | à définir | 32 s |
-| CT-20 | jusqu'à 200 °C | à définir | 40 s |
+| CT-12 | jusqu'à 120 °C | voir « Composants par modèle » | 25 s |
+| CT-15 | jusqu'à 150 °C | voir « Composants par modèle » | 32 s |
+| CT-20 | jusqu'à 200 °C | voir « Composants par modèle » | 40 s |
 
 Passer d'un modèle à l'autre demande de changer les composants aux postes 1 (approvisionnement) et 2 (brasage) : ces arrêts relèvent de la catégorie `changement_serie`.
 
@@ -62,6 +62,24 @@ Les temps de cycle idéaux sont en secondes (suffixe `S` dans le code). Ils rest
 - L'étalonnage a plus de points de mesure pour les modèles plus chauds : c'est lui qui fixe le rythme de la ligne.
 - Capacité théorique sur 8 h (480 min, sans arrêt) : CT-12, 1 152 pièces ; CT-15, 900 pièces ; CT-20, 720 pièces.
 - Un changement de modèle dure 10 à 20 minutes aux postes 1 et 2 (proposition, à compter comme `changement_serie`).
+
+## Composants par modèle
+
+Composants fictifs : aucune référence de fournisseur réel. Les quantités sont par pièce.
+
+| Composant | CT-12 (120 °C) | CT-15 (150 °C) | CT-20 (200 °C) |
+|---|---|---|---|
+| Carte de commande | 1 (commune) | 1 (commune) | 1 (commune) |
+| Élément sensible (thermistance) | CTN standard, plage 120 °C | CTN haute température, plage 150 °C | CTN haute température, plage 200 °C |
+| Boîtier | ABS | polyamide renforcé | polymère haute température |
+| Connecteur | standard 120 °C | 150 °C | 200 °C |
+| Joint d'étanchéité | élastomère standard | silicone | fluoré (PTFE) |
+| Pâte à braser | standard (SAC305) | standard (SAC305), profil plus long | à haute tenue thermique |
+| Vis de fixation | inox | inox | inox renforcé |
+| Étiquette de modèle | 1 | 1 | 1 |
+
+- Les composants communs (carte, petits composants passifs, étiquette) restent identiques d'un modèle à l'autre.
+- Le changement de modèle impose de changer le boîtier, le connecteur, le joint et l'élément sensible : d'où les 10 à 20 minutes de changement aux postes 1 et 2.
 
 ## Campagne de mesure
 
@@ -112,7 +130,7 @@ Direction générale
 ## Points à trancher par l'équipe
 
 - Validation des temps par machine (proposition ci-dessus).
-- Composants propres à chaque modèle (les noms actuels sont génériques).
+- Validation des composants par modèle (proposition dans « Composants par modèle »).
 - Répartition des volumes entre les trois modèles (égale par défaut).
 - Liste des causes d'arrêt par machine (par exemple `attente_matiere` au poste 1, `changement_serie` aux postes 2 et 4).
 - Validation des machines ajoutées par rapport au spec (magasin robotisé, banc d'étalonnage, étiqueteuse).
