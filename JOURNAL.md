@@ -13,6 +13,10 @@ Ce fichier garde la mémoire du projet : où l'on en est, ce que l'on a décidé
 
 Une entrée par décision ou par apprentissage : date, ce qui a été décidé ou appris, pourquoi.
 
+2026-12-04 10:53:06 — evancomaguennou — demande : règle de journal pour chaque PR, avec contrôle CI — fait : section « Journal » dans AGENTS.md, contrôle CI sur JOURNAL.md dans les PR (branche docs/regle-journal-ci).
+
+2026-12-04 11:32:46 — legoasduffkillian-cmyk — PR 13 : gamme de capteurs CT-12, CT-15, CT-20 — ajout de la gamme de capteurs dans docs/usine_fictive.md
+2026-12-04 11:38:33 — KyllianProEtu — tableau de bord TRS : ligne des 6 machines liée aux TRS, police Inter, gamme CT-12/15/20 — fait : vue 3D remplacée par les 6 machines de docs/usine_fictive.md (valeurs fictives, à remplacer) ; bras robotisé et dépendance model_viewer_plus retirés du code (le dossier assets/3d reste à supprimer à la main).
 ### 04/12/2026 — `unites.dart` et test d'architecture (Claude Code)
 
 - **Travaux.** `lib/core/unites.dart` reste minimal : `secondesParMinute` et `secondesDepuisMinutes` (entiers, sans `double`) ; aucune fonction ajoutée sans besoin identifié. Ajout de `test/architecture/litteraux_domain_test.dart` et du détecteur `test/helpers/litteraux_interdits.dart` : après retrait des commentaires et des chaînes, il repère les nombres isolés `60` et `3600` (`60.0` compris) ; le test d'architecture l'applique à tous les fichiers `lib/**/domain/**` et vérifie que son parcours n'est pas vide.

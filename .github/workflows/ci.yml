@@ -21,6 +21,19 @@ jobs:
           # Tout l'historique : le contrôle suivant compare la PR à sa branche cible.
           fetch-depth: 0
 
+      # Une PR doit modifier le journal (voir AGENTS.md, section Journal).
+      - name: Vérifier que la PR modifie JOURNAL.md
+        if: github.event_name == 'pull_request'
+        env:
+          BRANCHE_CIBLE: ${{ github.base_ref }}
+        run: |
+          base="$(git merge-base "origin/$BRANCHE_CIBLE" HEAD)"
+          if [ -z "$(git diff --name-only "$base" HEAD -- JOURNAL.md)" ]; then
+            echo "::error::Cette PR ne modifie pas JOURNAL.md (voir AGENTS.md, section Journal)."
+            exit 1
+          fi
+          echo "JOURNAL.md est modifié dans cette PR."
+
       # Un instantané du schéma déjà fusionné décrit des bases qui existent : il ne se
       # modifie ni ne se supprime. Seul l'ajout d'un instantané (nouvelle version) passe.
       # Les six commandes suivantes ne voient pas cette faute (docs/ARCHITECTURE.md, section 7).
