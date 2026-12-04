@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/presentation/apparition.dart';
 import '../../../core/presentation/selecteur_de_role.dart';
 import '../../../core/presentation/theme_app.dart';
+import '../../trs/presentation/trs_page.dart';
 import '../domain/entities/jet.dart';
 import 'jets_cubit.dart';
 import 'jets_state.dart';
@@ -22,8 +23,18 @@ class JetsPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Jets de dé'),
         flexibleSpace: const _VerreDepoli(),
-        actions: const [
-          Padding(padding: .symmetric(horizontal: 8), child: SelecteurDeRole()),
+        actions: [
+          // Ouvre le tableau de bord TRS de la ligne 4.
+          IconButton(
+            tooltip: 'Tableau de bord TRS',
+            icon: const Icon(Icons.insights_rounded),
+            onPressed: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => const TrsPage())),
+          ),
+          const Padding(
+            padding: .symmetric(horizontal: 8),
+            child: SelecteurDeRole(),
+          ),
         ],
       ),
       body: BlocConsumer<JetsCubit, JetsState>(
