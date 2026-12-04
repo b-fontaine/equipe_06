@@ -138,6 +138,35 @@ String _normaliser(String chemin) {
   return c == '.' ? '' : c;
 }
 
+/// Noms de fichiers d'environnement qu'un `glob` ne doit pas pouvoir atteindre.
+const _nomsEnv = ['.env', '.env.local', '.env.production'];
+
+/// Vrai si le `glob` peut désigner un fichier d'environnement. Un glob d'exclusion
+/// (`!...`) ou illisible est traité comme dangereux : le contrôle de portée reste.
+bool _globAtteintEnv(String glob) {
+  final g = glob.trim().toLowerCase();
+  if (g.startsWith('!')) return true;
+  final motif = StringBuffer();
+  // `**/` peut désigner zéro dossier : on le remplace par un marqueur.
+  for (final c in g.replaceAll('**/', '\u0000').split('')) {
+    motif.write(switch (c) {
+      '\u0000' => '(?:.*/)?',
+      '*' => '.*',
+      '?' => '.',
+      '{' => '(?:',
+      '}' => ')',
+      ',' => '|',
+      _ => RegExp.escape(c),
+    });
+  }
+  try {
+    final re = RegExp('^(?:.*/)?$motif\$');
+    return _nomsEnv.any(re.hasMatch);
+  } catch (_) {
+    return true;
+  }
+}
+
 /// Un Grep qui couvre toute la racine du projet (ou au-dessus) sans filtre de
 /// fichiers pourrait lire le contenu d'un .env. Il doit viser un sous-dossier
 /// (lib/, test/, tool/, docs/…) ou se limiter par `glob` / `type`.
@@ -147,9 +176,13 @@ String? _rechercheTropLarge({
   required Object? filtre,
   required Object? type,
 }) {
-  if ((filtre is String && filtre.trim().isNotEmpty) ||
+  // Un `type` (dart, js…) se limite à des extensions. Un `glob` ne dispense du
+  // contrôle que s'il n'atteint aucun fichier d'environnement.
+  if ((filtre is String &&
+          filtre.trim().isNotEmpty &&
+          !_globAtteintEnv(filtre)) ||
       (type is String && type.trim().isNotEmpty)) {
-    return null; // le filtre est déjà contrôlé par le moteur (.env refusé)
+    return null;
   }
   final racine = _normaliser(cwd);
   final cible = _normaliser(chemin ?? '');

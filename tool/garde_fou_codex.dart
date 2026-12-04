@@ -66,6 +66,7 @@ Map<String, String> _bloquer(String raison) => {
   'reason': 'Garde-fou du dépôt : $raison',
 };
 
+/// Branche courante du dépôt de `cwd`, ou `null` si elle est indéterminée.
 String? _brancheGit(String cwd) {
   final resultat = Process.runSync('git', [
     'symbolic-ref',
@@ -154,7 +155,15 @@ final _destructionGit = RegExp(
 );
 final _push = RegExp(r'(?:^|\s)push(?=\s|$)');
 final _pushExplicite = RegExp(
-  r'^push(?:\s+(?:-u|--set-upstream))?\s+[\w.-]+\s+(?:refs/heads/)?[\w][\w./-]*$',
+  // Le dépôt distant et la branche commencent par une lettre ou un chiffre :
+  // `--all` ou `--mirror` ne peuvent pas passer pour un dépôt distant.
+  r'^push(?:\s+(?:-u|--set-upstream))?\s+\w[\w.-]*\s+(?:refs/heads/)?\w[\w./-]*$',
+);
+
+/// Message d'un commit ou d'un tag (`-m "..."`, `-am '...'`, `--message=...`) :
+/// du texte libre, qui ne désigne aucune branche. Il est masqué avant l'analyse.
+final _messageCommit = RegExp(
+  r'''\b(commit|tag)\b([^;&|]*?\s(?:-[a-z]*m|--message)(?:=|\s+))(?:"[^"]*"|'[^']*')''',
 );
 
 String? _verifierCommande(String commande, String cwd) {
@@ -168,7 +177,12 @@ String? _verifierCommande(String commande, String cwd) {
     if (motif != null) return motif;
   }
 
-  final normalisee = commande.toLowerCase().replaceAll(RegExp('["\'\x60]'), '');
+  // `$(git ...)`, `(git ...)` et `&{git ...}` sont analysés comme `git ...`.
+  final normalisee = commande
+      .toLowerCase()
+      .replaceAllMapped(_messageCommit, (m) => '${m[1]}${m[2]}msg')
+      .replaceAll(RegExp('["\'\x60]'), '')
+      .replaceAll(RegExp(r'[(){}]'), ' ');
   for (final segment in normalisee.split(RegExp(r'[;&|\r\n]'))) {
     final arguments = _git.firstMatch(segment.trim())?.group(1);
     if (arguments == null) continue;

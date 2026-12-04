@@ -156,6 +156,59 @@ void main() {
     );
   });
 
+  test('un push avec option (--all, --mirror) n’est pas un push explicite', () {
+    for (final commande in [
+      'git push --all origin',
+      'git push --mirror origin',
+      'git push -u --all origin',
+    ]) {
+      expect(
+        decision(appel('Bash', commande))['decision'],
+        'block',
+        reason: commande,
+      );
+    }
+  });
+
+  test('les commandes Git groupées ou imbriquées sont aussi contrôlées', () {
+    for (final commande in [
+      r'echo $(git push origin main)',
+      '(git push origin main)',
+      r'x=$(git reset --hard)',
+      '(git checkout main)',
+      '&{git push origin main}',
+    ]) {
+      expect(
+        decision(appel('Bash', commande))['decision'],
+        'block',
+        reason: commande,
+      );
+    }
+  });
+
+  test('le mot « main » dans un message de commit n’est pas une cible', () {
+    for (final commande in [
+      'git commit -m "fix: main menu"',
+      "git commit -m 'ajoute la main d\\'oeuvre'",
+      'git commit -am "main courante"',
+      'git tag -m "main d\'oeuvre" v1',
+    ]) {
+      expect(decision(appel('Bash', commande)), isEmpty, reason: commande);
+    }
+    // La protection de main reste entière pour les vraies cibles.
+    for (final commande in [
+      'git commit -m "ok" && git checkout main',
+      'git commit -m "ok"; git push origin main',
+      'git branch -m "main" autre',
+    ]) {
+      expect(
+        decision(appel('Bash', commande))['decision'],
+        'block',
+        reason: commande,
+      );
+    }
+  });
+
   test('PowerShell suit les mêmes règles que Bash', () {
     String texte(
       String outil,

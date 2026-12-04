@@ -227,6 +227,23 @@ void main() {
         );
       }
     });
+    test('Grep dont le glob peut atteindre un fichier .env est refusé', () {
+      for (final glob in [
+        '*',
+        '**',
+        '**/*',
+        '.en*',
+        '.en?',
+        '{.,}env*',
+        '!*.md',
+      ]) {
+        expect(
+          decision(appel('Grep', {'pattern': 'x', 'glob': glob})),
+          contains('trop large'),
+          reason: glob,
+        );
+      }
+    });
     test('Grep ciblé ou filtré passe', () {
       for (final entree in [
         {'pattern': 'x', 'path': '/projet/lib'},
