@@ -47,53 +47,108 @@ class _Contenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<JetsCubit>();
+    final theme = Theme.of(context);
     final dernier = state.dernierJet;
-    return Padding(
-      padding: const .all(16),
-      child: Column(
-        crossAxisAlignment: .start,
-        children: [
-          const Text('Degré de difficulté : ${JetsCubit.ddDemonstration}'),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
+    return Center(
+      child: SingleChildScrollView(
+        padding: const .all(16),
+        child: ConstrainedBox(
+          // Une colonne étroite se lit mieux sur un grand écran.
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: Column(
+            crossAxisAlignment: .stretch,
             children: [
-              FilledButton(
-                onPressed: cubit.lancer,
-                child: const Text('Lancer le dé'),
+              Card(
+                child: Padding(
+                  padding: const .all(20),
+                  child: Column(
+                    crossAxisAlignment: .start,
+                    children: [
+                      Text(
+                        'Degré de difficulté : ${JetsCubit.ddDemonstration}',
+                        style: theme.textTheme.bodyLarge,
+                      ),
+                      const SizedBox(height: 16),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        children: [
+                          // Action principale en plein, action secondaire en contour.
+                          FilledButton(
+                            onPressed: cubit.lancer,
+                            child: const Text('Lancer le dé'),
+                          ),
+                          OutlinedButton(
+                            onPressed: cubit.vider,
+                            child: const Text('Vider l’historique'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              OutlinedButton(
-                onPressed: cubit.vider,
-                child: const Text('Vider l’historique'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          if (dernier != null)
-            Text(
-              'Dernier jet : ${dernier.valeur} · ${_verdict(dernier)}',
-              key: const Key('dernier_jet'),
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-          const SizedBox(height: 16),
-          Text('Historique', style: Theme.of(context).textTheme.titleMedium),
-          Expanded(
-            child: state.historique.isEmpty
-                ? const Text('Aucun jet enregistré.')
-                : ListView(
+              if (dernier != null) ...[
+                const SizedBox(height: 16),
+                Card(
+                  child: Padding(
+                    padding: const .all(20),
+                    child: Text(
+                      'Dernier jet : ${dernier.valeur} · ${_verdict(dernier)}',
+                      key: const Key('dernier_jet'),
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: _couleur(dernier),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 24),
+              Text('Historique', style: theme.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              if (state.historique.isEmpty)
+                Padding(
+                  padding: const .all(24),
+                  child: Column(
+                    children: [
+                      Icon(
+                        Icons.casino_outlined,
+                        size: 48,
+                        color: theme.colorScheme.outline,
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Aucun jet enregistré.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Card(
+                  child: Column(
                     children: [
                       for (final jet in state.historique)
                         ListTile(
                           title: Text('${jet.valeur} contre ${jet.dd}'),
-                          trailing: Text(_verdict(jet)),
+                          trailing: Text(
+                            _verdict(jet),
+                            style: TextStyle(color: _couleur(jet)),
+                          ),
                         ),
                     ],
                   ),
+                ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
   String _verdict(Jet jet) => jet.reussi ? 'Réussite' : 'Échec';
+
+  // Vert pour une réussite, rouge pour un échec : le sens se lit d'un coup d'œil.
+  Color _couleur(Jet jet) =>
+      jet.reussi ? Colors.green.shade700 : Colors.red.shade700;
 }
