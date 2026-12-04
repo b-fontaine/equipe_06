@@ -25,7 +25,7 @@ Après `gh repo clone …` et `cd` dans le dossier du dépôt, tapez dans cet or
 | Commande | Ce qu'elle fait | Ce que vous devez voir |
 |---|---|---|
 | `flutter pub get` | Télécharge les bibliothèques, aux versions de `pubspec.lock` | `Got dependencies!` |
-| `dart run build_runner build --delete-conflicting-outputs` | Génère le code de la base et les tests des scénarios `.feature` | `Built with build_runner … wrote … outputs.` (plus d'une minute la première fois) |
+| `dart run build_runner build --force-jit` | Génère le code de la base et les tests des scénarios `.feature` | `Built with build_runner … wrote … outputs.` (plus d'une minute la première fois) |
 | `flutter test` | Lance tous les tests | `All tests passed!` |
 | `flutter analyze` | Vérifie le code sans l'exécuter | `No issues found!` |
 | `flutter run -d chrome` | Compile l'application et l'ouvre dans Chrome | L'écran « Jets de dé » |
@@ -62,6 +62,7 @@ Bon à savoir :
 - Les fichiers générés par `build_runner` (`*.g.dart`, tests tirés des `.feature`) ne sont pas versionnés : relancez `build_runner` après chaque clone et après chaque modification d'un `.feature` ou d'une table.
 - Le premier `flutter test` télécharge une copie de SQLite pour votre système (sous Windows, macOS ou Linux, sans rien installer) : il faut une connexion Internet cette fois-là.
 - `flutter test` lance aussi les tests du garde-fou de l'agent pour Antigravity (`test/tool/`), dont trois exécutent le script avec la commande `dart`, fournie avec Flutter.
+- **Sur Windows**, `flutter test` est bloqué (le lanceur de tests natif est refusé par Windows). Ne vous acharnez pas : la CI lance tous les tests à chaque PR. Pour la génération de code, gardez `--force-jit` (voir le tableau plus haut).
 - Mise en forme du code : `dart format .`
 - **Bureau optionnel.** La cible par défaut est Chrome. Pour essayer l'application en version bureau, ajoutez la plateforme de votre système (`flutter create --platforms=windows .`, `--platforms=macos` ou `--platforms=linux`) : cela demande la chaîne de compilation native correspondante (Visual Studio sous Windows, Xcode sous macOS) et n'est pas coaché en séance.
 
