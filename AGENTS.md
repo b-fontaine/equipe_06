@@ -24,5 +24,15 @@
 - Ne jamais supprimer ni régénérer un instantané `drift_schemas/**/drift_schema_v*.json` déjà fusionné dans `main`, même si le message d'erreur de `drift_dev` le propose (« delete the existing schema file ») : passer `schemaVersion` à la version suivante. La CI refuse la PR sinon.
 - Aucune donnée réelle, aucun secret, aucun nom de personne dans le dépôt.
 
+## Thème B — TRS de la ligne 4
+- Exprimer les durées en minutes entières avec le suffixe `Min` ou les représenter par le type `Duration`, sans introduire d'arrondi intermédiaire dans les calculs du TRS.
+- Exprimer les temps de cycle idéaux en secondes et suffixer les identifiants correspondants par `S`.
+- Centraliser les conversions d'unités dans `lib/core/unites.dart`. Les littéraux `60` et `3600` sont interdits dans les sources de la couche `domain/`, conformément au futur test d'architecture demandé par le professeur.
+- Calculer le TRS et ses composantes avec une arithmétique exacte, sans `double`.
+- Arrondir uniquement à l’affichage, au dixième de point de pourcentage (0,1 point), avec les demis arrondis vers le haut.
+- Calculer les durées réelles à partir des horodatages UTC de début et de fin.
+- Respecter les périmètres définis dans la section « Rôles dans l’équipe » de `PROJET.md`.
+- Ne jamais modifier directement la branche `main`.
+
 ## Avant de dire « c'est terminé »
 Lancer les commandes de vérification du `README.md` (« Vérifier avant une PR »), dont `dart format .` (la CI contrôle la mise en forme), `flutter analyze` et `flutter test`, et coller le résultat.

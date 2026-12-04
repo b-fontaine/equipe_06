@@ -61,6 +61,17 @@ final correspondances = <String, String>{
     '$_racine/test/acceptance/fiche.feature',
   ),
   'Bash(flutter pub upgrade*)': commande('flutter pub upgrade'),
+  'Read(**/.env)': lecture('$_racine/outils/.env'),
+  'Read(**/.env.local)': lecture('$_racine/.env.local'),
+  'PowerShell(*.env*)': commande('Get-Content .env'),
+  'PowerShell(Remove-Item * -Recurse*)': commande(
+    'Remove-Item build -Recurse -Force',
+  ),
+  'PowerShell(git push --force*)': commande('git push --force'),
+  'PowerShell(git push * --force*)': commande('git push origin main --force'),
+  'PowerShell(git push -f*)': commande('git push -f'),
+  'PowerShell(git push * -f*)': commande('git push origin main -f'),
+  'PowerShell(flutter pub upgrade*)': commande('flutter pub upgrade'),
 };
 
 void main() {
