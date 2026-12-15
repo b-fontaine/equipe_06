@@ -334,11 +334,14 @@ class ParetoAnime extends StatelessWidget {
           children: [
             for (final c in causes)
               Expanded(
-                child: Text(
-                  '${c.libelle}\n${c.minutes} min',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.labelSmall
-                      ?.copyWith(color: texte),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '${c.libelle.replaceFirst(' ', '\n')}\n${c.minutes} min',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelSmall
+                        ?.copyWith(color: texte),
+                  ),
                 ),
               ),
           ],

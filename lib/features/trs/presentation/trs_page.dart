@@ -376,19 +376,28 @@ class _CarteComposante extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: CompteurPourcent(
-                    dixiemes: dixiemes,
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  // Réduit le texte au lieu de le couper quand la carte est étroite.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: CompteurPourcent(
+                      dixiemes: dixiemes,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
-                AnneauAnime(
-                  dixiemes: dixiemes,
-                  couleur: couleur,
-                  taille: 64,
-                  epaisseur: 8,
-                ),
+                // Sans valeur, l'anneau vide laisse sa place à « non calculable ».
+                if (dixiemes != null) ...[
+                  const SizedBox(width: 12),
+                  AnneauAnime(
+                    dixiemes: dixiemes,
+                    couleur: couleur,
+                    taille: 64,
+                    epaisseur: 8,
+                  ),
+                ],
               ],
             ),
             const SizedBox(height: 12),
@@ -403,14 +412,17 @@ class _CarteComposante extends StatelessWidget {
               PulseDeuxFois(
                 child: Tooltip(
                   message: 'La performance calculée dépassait 100 % ; elle est ramenée à 100 %.',
-                  child: Chip(
-                    avatar: Icon(
-                      Icons.vertical_align_top_rounded,
-                      size: 16,
-                      color: couleur,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Chip(
+                      avatar: Icon(
+                        Icons.vertical_align_top_rounded,
+                        size: 16,
+                        color: couleur,
+                      ),
+                      label: const Text('Plafonnée à 100 %'),
+                      shape: const StadiumBorder(),
                     ),
-                    label: const Text('Plafonnée à 100 %'),
-                    shape: const StadiumBorder(),
                   ),
                 ),
               ),
@@ -658,7 +670,10 @@ class _ListeMachines extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  formaterPourcent(chaleurDemo[i][quart]),
+                  // « n.c. » comme dans le tableau : la place manque pour le texte entier.
+                  chaleurDemo[i][quart] == null
+                      ? 'n.c.'
+                      : formaterPourcent(chaleurDemo[i][quart]),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),

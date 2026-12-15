@@ -312,7 +312,11 @@ class CarteChaleur extends StatelessWidget {
             children: [
               SizedBox(
                 width: 96,
-                child: Text(machinesLigne4[p].nomCourt, style: style),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(machinesLigne4[p].nomCourt, style: style),
+                ),
               ),
               for (var q = 0; q < quartsDemo.length; q++)
                 Expanded(
