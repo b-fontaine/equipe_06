@@ -54,6 +54,14 @@ void main() {
     await inter.load();
   });
 
+  testWidgets('l’exemple des jets n’est pas proposé sur le tableau de bord', (
+    tester,
+  ) async {
+    await ouvrirTrs(tester, 1366);
+    expect(find.text('TRS de la ligne 4'), findsOneWidget);
+    expect(find.text('Jets de dé'), findsNothing);
+  });
+
   for (final largeur in [800.0, 1024.0, 1366.0]) {
     testWidgets('aucun mot coupé, largeur ${largeur.round()}', (tester) async {
       await ouvrirTrs(tester, largeur);

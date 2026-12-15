@@ -29,3 +29,4 @@ Une entrée par décision ou par apprentissage : date, ce qui a été décidé o
 
 
 2026-12-15 10:34:19 — KyllianProEtu — installation à froid et corrections — fait : README aligné sur l’application (premier écran, feature trs, tests sous Windows, publication depuis PowerShell) ; tableau de bord TRS sans mot coupé ni badge tronqué (cartes D, P, Q, liste des machines, tableau par poste, Pareto), avec un test de lisibilité à 800, 1024 et 1366 px.
+2026-12-15 10:40:46 — KyllianProEtu — le TRS est l’affichage du projet, les jets de dé ne sont que l’exemple générique — fait : bouton « Jets de dé » retiré du tableau de bord, titre du site « TRS de la ligne 4 », README et ARCHITECTURE.md alignés ; code et tests des jets gardés, page accessible avec --dart-define=EXEMPLE_JETS=true.

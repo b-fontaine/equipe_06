@@ -3,7 +3,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/presentation/apparition.dart';
-import '../../jets/presentation/jets_page.dart';
 import 'donnees_demo.dart';
 import 'widgets_animes.dart';
 import 'widgets_immersion.dart';
@@ -23,20 +22,7 @@ class _TrsPageState extends State<TrsPage> {
   Widget build(BuildContext context) {
     final quart = quartsDemo[_quart];
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('TRS de la ligne 4'),
-        actions: [
-          if (!Navigator.of(context).canPop())
-            TextButton.icon(
-              onPressed: () => Navigator.of(
-                context,
-              ).push(MaterialPageRoute<void>(builder: (_) => const JetsPage())),
-              icon: const Icon(Icons.casino_outlined),
-              label: const Text('Jets de dé'),
-            ),
-          const SizedBox(width: 8),
-        ],
-      ),
+      appBar: AppBar(title: const Text('TRS de la ligne 4')),
       body: LayoutBuilder(
         builder: (context, contraintes) {
           final large = contraintes.maxWidth >= 900;

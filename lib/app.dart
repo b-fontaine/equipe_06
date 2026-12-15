@@ -12,7 +12,7 @@ import 'features/trs/presentation/trs_page.dart';
 class App extends StatelessWidget {
   const App({super.key, this.accueilTrs = false});
 
-  /// Le site ouvre le tableau de bord TRS ; les tests gardent la page des jets.
+  /// `true` : le tableau de bord TRS, seul affichage du site. `false` : l'exemple `jets`, pour ses tests et `EXEMPLE_JETS`.
   final bool accueilTrs;
 
   @override
@@ -23,7 +23,7 @@ class App extends StatelessWidget {
         BlocProvider(create: (_) => sl<JetsCubit>()..charger()),
       ],
       child: MaterialApp(
-        title: 'Projet fil rouge',
+        title: 'TRS de la ligne 4',
         // Thème clair et sombre (fiche de style) ; le sombre suit le réglage du système.
         theme: themeClair(),
         darkTheme: themeSombre(),

@@ -1,6 +1,8 @@
-# Projet fil rouge (Flutter)
+# TRS de la ligne 4 (projet fil rouge, équipe 06, Flutter)
 
-Squelette Flutter du projet d'équipe : Clean Architecture, `get_it`, `flutter_bloc`, base SQLite `drift`, tests TDD et BDD. Il contient une fonctionnalité d'exemple, `jets` (lancer un dé contre un degré de difficulté), qui montre où ranger chaque chose, et `trs`, le tableau de bord du TRS de la ligne 4 (données fictives, pas encore de calcul).
+Tableau de bord du TRS de la ligne 4 : c'est l'affichage du projet (`lib/features/trs/`, données fictives, pas encore de calcul). Il est construit sur le squelette Flutter du cours : Clean Architecture, `get_it`, `flutter_bloc`, base SQLite `drift`, tests TDD et BDD.
+
+La fonctionnalité `jets` (lancer un dé) est l'exemple générique du squelette, commun à toutes les équipes. Elle ne fait pas partie de l'affichage final : on la garde de côté, comme modèle de rangement du code et parce qu'elle porte aujourd'hui la seule démonstration des rôles. Pour l'ouvrir : `flutter run -d chrome --dart-define=EXEMPLE_JETS=true`.
 
 > **Données fictives uniquement, aucun secret.** Le dépôt est public, et tout ce qui est dans le build web l'est aussi : pas de clé d'API, pas de mot de passe, pas de donnée personnelle réelle, ni dans le code, ni dans les tests, ni dans un prompt.
 
@@ -28,7 +30,7 @@ Après `gh repo clone …` et `cd` dans le dossier du dépôt, tapez dans cet or
 | `dart run build_runner build --force-jit` | Génère le code de la base et les tests des scénarios `.feature` | `Built with build_runner … wrote … outputs.` (plus d'une minute la première fois) |
 | `flutter test` | Lance tous les tests | `All tests passed!` |
 | `flutter analyze` | Vérifie le code sans l'exécuter | `No issues found!` |
-| `flutter run -d chrome` | Compile l'application et l'ouvre dans Chrome | L'écran « TRS de la ligne 4 » (le bouton « Jets de dé » ouvre l'exemple) |
+| `flutter run -d chrome` | Compile l'application et l'ouvre dans Chrome | L'écran « TRS de la ligne 4 » |
 
 Pour produire la version web : `flutter build web` (résultat dans `build/web/`, à la fin : `✓ Built build/web`). Pour la version **publiée** (GitHub Pages, séance 4), la commande recommandée est :
 
@@ -244,8 +246,8 @@ Relevées par une revue automatisée de la branche (04/12/2026) et laissées tel
 │   ├── app.dart                  racine de l'interface
 │   ├── core/                     commun : injection (di/), base (data/), rôles (domain/roles/)
 │   └── features/
-│       ├── jets/                 la fonctionnalité d'exemple : domain/, data/, presentation/
-│       └── trs/                  tableau de bord du TRS : presentation/ seulement pour l'instant
+│       ├── jets/                 l'exemple du squelette, gardé de côté : domain/, data/, presentation/
+│       └── trs/                  l'affichage du projet : presentation/ seulement pour l'instant
 ├── test/
 │   ├── app_test.dart             test de app.dart (libellés de Material en français)
 │   ├── core/, features/          tests unitaires, même arborescence que lib/
