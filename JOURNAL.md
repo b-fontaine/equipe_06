@@ -28,5 +28,8 @@ Une entrée par décision ou par apprentissage : date, ce qui a été décidé o
 - **Limites.** Chaînes triples et séparateurs `_` non gérés par le détecteur.
 - **Apprentissage.** Le garde-fou local refuse toute commande Git mêlant une opération (`merge`, `checkout`…) et le mot `main`, y compris `git merge origin/main` depuis une branche de travail (faux positif, `tool/garde_fou_codex.dart`) ; la fusion a dû être lancée à la main dans le terminal.
 
+
+2026-12-15 10:34:19 — KyllianProEtu — installation à froid et corrections — fait : README aligné sur l’application (premier écran, feature trs, tests sous Windows, publication depuis PowerShell) ; tableau de bord TRS sans mot coupé ni badge tronqué (cartes D, P, Q, liste des machines, tableau par poste, Pareto), avec un test de lisibilité à 800, 1024 et 1366 px.
+2026-12-15 10:40:46 — KyllianProEtu — le TRS est l’affichage du projet, les jets de dé ne sont que l’exemple générique — fait : bouton « Jets de dé » retiré du tableau de bord, titre du site « TRS de la ligne 4 », README et ARCHITECTURE.md alignés ; code et tests des jets gardés, page accessible avec --dart-define=EXEMPLE_JETS=true.
 2026-12-15 10:22:01 — Swarty199 — activer la CI complète de la séance 4 et CODEOWNERS — fait : ci.yml repris de docs/seance-4 en gardant le contrôle de JOURNAL.md (ajouts : couverture, osv-scanner, gitleaks, site web, publication) ; CODEOWNERS sur test/acceptance/ (legoasduffkillian-cmyk et evancomaguennou) ; README mis à jour (branche feat/ci-complete).
 

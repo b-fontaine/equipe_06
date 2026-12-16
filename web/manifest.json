@@ -1,11 +1,11 @@
 {
-    "name": "Projet fil rouge",
-    "short_name": "Fil rouge",
+    "name": "TRS de la ligne 4",
+    "short_name": "TRS ligne 4",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "Projet fil rouge du Master ITI : squelette Flutter en Clean Architecture.",
+    "description": "TRS de la ligne 4 : tableau de bord de démonstration, données fictives.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,6 +1,6 @@
 # Architecture du projet
 
-Ce document dit **où ranger chaque chose** et **dans quel ordre travailler**. Il vaut pour tout projet Flutter construit sur ce squelette. La fonctionnalité d'exemple `jets` (un petit jeu de dés) applique chacune des règles ci-dessous : quand une règle vous paraît abstraite, ouvrez le fichier cité.
+Ce document dit **où ranger chaque chose** et **dans quel ordre travailler**. Il vaut pour tout projet Flutter construit sur ce squelette. La fonctionnalité d'exemple `jets` (un petit jeu de dés) applique chacune des règles ci-dessous : quand une règle vous paraît abstraite, ouvrez le fichier cité. `jets` est un modèle de code, pas l'affichage du projet : l'application ouvre le tableau de bord `trs`.
 
 Version de Flutter : 3.50 ou plus récent ; testé avec 3.50.1, la version de la CI, qui fait foi (voir le README).
 
