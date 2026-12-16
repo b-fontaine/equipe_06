@@ -49,7 +49,7 @@ Au 04/12/2026, sur une branche de travail, pas encore fusionné dans `main`.
 
 | Story | État | Reste à faire |
 |---|---|---|
-| 4 (disponibilité) | Codée et testée sur un quart fictif en mémoire | Choix du poste et du quart, lecture en base ; chevauchement des arrêts |
+| 4 (disponibilité) | Lue en base pour le quart choisi (`/disponibilite`) ; chevauchement des arrêts corrigé (union des intervalles, deux tests) | Validation de la règle de chevauchement par le gardien produit |
 | 5 (performance et qualité) | Codée et testée, mêmes conditions | Valider les hypothèses ci-dessous contre l'énoncé |
 | 6 (TRS complet) | Calcul et cas non calculables codés et testés, nuit de 540 minutes testée | Cas d'acceptation (humains) ; valider les cas dégénérés |
 | 1 (postes et quarts), 2 (OF), S1, S2, S5 | Faites sur `feat/socle-trs` (voir ci-dessous) | Validation par l'équipe ; 3 et S4 : pas commencées sur cette branche |

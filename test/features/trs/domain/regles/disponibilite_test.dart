@@ -84,4 +84,31 @@ void main() {
     expect(temps.requis, Duration.zero);
     expect(disponibiliteEnDixiemes(temps), isNull);
   });
+  group('arrêts qui se chevauchent : chaque minute comptée une fois', () {
+    test(
+      'deux pannes qui se chevauchent comptent leur union, pas leur somme',
+      () {
+        // Panne 07:00-08:00 et panne 07:30-08:30 : 90 minutes d'arrêt, pas 120.
+        final temps = calculerTemps(quart, [
+          arret(CategorieArret.panne, 180, 240),
+          arret(CategorieArret.panne, 210, 270),
+        ]);
+
+        expect(temps.requis, const Duration(minutes: 480));
+        expect(temps.marche, const Duration(minutes: 390));
+      },
+    );
+
+    test('une pause et une panne qui se chevauchent : la minute n’est retirée qu’une fois', () {
+      // Pause 06:00-06:30 (planifiée) et panne 06:15-07:00 : requis = 480 - 30 = 450 ;
+      // la panne ne compte que 06:30-07:00 (30 min) hors pause : marche = 450 - 30 = 420.
+      final temps = calculerTemps(quart, [
+        arret(CategorieArret.pause, 120, 150),
+        arret(CategorieArret.panne, 135, 180),
+      ]);
+
+      expect(temps.requis, const Duration(minutes: 450));
+      expect(temps.marche, const Duration(minutes: 420));
+    });
+  });
 }
