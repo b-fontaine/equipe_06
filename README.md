@@ -55,7 +55,7 @@ La CI fait un contrôle de plus, avant ces six commandes. Il n'a pas de numéro 
 git diff --no-renames --diff-filter=MDT --name-only origin/main...HEAD -- drift_schemas
 ```
 
-En séance 4, la CI complète remplace ce fichier : `docs/seance-4/ci.yml`, fourni inactif, se copie par-dessus `.github/workflows/ci.yml` (`cp docs/seance-4/ci.yml .github/workflows/ci.yml`, dans une PR). Elle garde ces six commandes et le contrôle des instantanés, mesure en plus la couverture des tests (`flutter test --coverage`), cherche les dépendances vulnérables et les secrets dans l'historique, construit la version web et la publie sur GitHub Pages depuis `main`.
+La CI complète de la séance 4 est active. En plus de ces six commandes et du contrôle des instantanés, elle refuse une PR qui ne modifie pas `JOURNAL.md`, mesure la couverture des tests (`flutter test --coverage`), cherche les dépendances vulnérables et les secrets dans l'historique, construit la version web et la publie sur GitHub Pages depuis `main`. Ne recopiez pas `docs/seance-4/ci.yml` par-dessus `.github/workflows/ci.yml` : le contrôle du journal, ajouté par l'équipe, serait perdu.
 
 Bon à savoir :
 
