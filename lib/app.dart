@@ -11,6 +11,7 @@ import 'features/jets/presentation/jets_cubit.dart';
 import 'features/jets/presentation/jets_page.dart';
 import 'features/trs/presentation/campagne_cubit.dart';
 import 'features/trs/presentation/campagne_page.dart';
+import 'features/trs/presentation/gestion_campagne_page.dart';
 import 'features/trs/presentation/disponibilite_page.dart';
 
 class App extends StatelessWidget {
@@ -45,6 +46,11 @@ class App extends StatelessWidget {
               )
             : const JetsPage(),
         routes: {
+          // Gestion (S1) : écran du responsable, avec son propre cubit de campagne.
+          '/gestion': (_) => BlocProvider(
+            create: (_) => sl<CampagneCubit>()..charger(),
+            child: const GestionCampagnePage(),
+          ),
           '/disponibilite': (context) {
             final quartId = ModalRoute.of(context)?.settings.arguments;
             return BlocProvider(

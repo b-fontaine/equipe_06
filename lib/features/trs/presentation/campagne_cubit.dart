@@ -8,6 +8,13 @@ import '../domain/entities/declaration.dart';
 import '../domain/entities/quart.dart';
 import '../domain/entities/saisie_refusee.dart';
 import '../domain/usecases/creer_ordre.dart';
+import '../domain/usecases/creer_poste.dart';
+import '../domain/usecases/modifier_ordre.dart';
+import '../domain/usecases/modifier_poste.dart';
+import '../domain/usecases/supprimer_declaration.dart';
+import '../domain/usecases/supprimer_ordre.dart';
+import '../domain/usecases/supprimer_poste.dart';
+import '../domain/usecases/supprimer_quart.dart';
 import '../domain/usecases/creer_quart.dart';
 import '../domain/usecases/enregistrer_arret.dart';
 import '../domain/usecases/enregistrer_declaration.dart';
@@ -26,6 +33,13 @@ class CampagneCubit extends Cubit<CampagneState> {
     required this._creerQuart,
     required this._creerOrdre,
     required this._importerDeclarations,
+    required this._creerPoste,
+    required this._modifierPoste,
+    required this._supprimerPoste,
+    required this._supprimerQuart,
+    required this._modifierOrdre,
+    required this._supprimerOrdre,
+    required this._supprimerDeclaration,
   }) : super(const CampagneChargement());
 
   /// Premier jour affiché : il contient les quarts de référence de PROJET.md.
@@ -38,6 +52,13 @@ class CampagneCubit extends Cubit<CampagneState> {
   final CreerQuart _creerQuart;
   final CreerOrdre _creerOrdre;
   final ImporterDeclarations _importerDeclarations;
+  final CreerPoste _creerPoste;
+  final ModifierPoste _modifierPoste;
+  final SupprimerPoste _supprimerPoste;
+  final SupprimerQuart _supprimerQuart;
+  final ModifierOrdre _modifierOrdre;
+  final SupprimerOrdre _supprimerOrdre;
+  final SupprimerDeclaration _supprimerDeclaration;
 
   Future<void> charger() async {
     emit(const CampagneChargement());
@@ -104,6 +125,57 @@ class CampagneCubit extends Cubit<CampagneState> {
       tempsCycleIdealS: tempsCycleIdealS,
     ),
   );
+
+  /// Gestion (S1). Les motifs de refus sont renvoyés comme pour la saisie.
+  Future<String?> creerPoste({
+    required String code,
+    required String nom,
+    required String machine,
+  }) => _saisir((_) async {
+    await _creerPoste(code: code, nom: nom, machine: machine);
+  });
+
+  Future<String?> modifierPoste(
+    int posteId, {
+    required String nom,
+    required String machine,
+  }) => _saisir((_) => _modifierPoste(posteId, nom: nom, machine: machine));
+
+  /// Après une suppression réussie, le premier poste restant est affiché si le poste supprimé l'était.
+  Future<String?> supprimerPoste(int posteId) async {
+    final motif = await _saisir((_) => _supprimerPoste(posteId));
+    final actuel = state;
+    if (motif == null &&
+        actuel is CampagnePret &&
+        actuel.posteId == posteId &&
+        actuel.campagne.postes.isNotEmpty) {
+      _afficher(posteId: actuel.campagne.postes.first.id);
+    }
+    return motif;
+  }
+
+  Future<String?> supprimerQuart(int quartId) =>
+      _saisir((_) => _supprimerQuart(quartId));
+
+  Future<String?> modifierOrdre(
+    int ordreId, {
+    required String produit,
+    required int quantiteLancee,
+    required int tempsCycleIdealS,
+  }) => _saisir(
+    (_) => _modifierOrdre(
+      ordreId,
+      produit: produit,
+      quantiteLancee: quantiteLancee,
+      tempsCycleIdealS: tempsCycleIdealS,
+    ),
+  );
+
+  Future<String?> supprimerOrdre(int ordreId) =>
+      _saisir((_) => _supprimerOrdre(ordreId));
+
+  Future<String?> supprimerDeclaration(int quartId, int ordreId) =>
+      _saisir((_) => _supprimerDeclaration(quartId, ordreId));
 
   /// Rapport de l'import, ou motif du refus du fichier entier.
   Future<({RapportImport? rapport, String? motif})> importer(
