@@ -1,0 +1,8 @@
+# Propriétaires du code (modèle : docs/seance-4/CODEOWNERS.modele).
+#
+# Chaque ligne associe un dossier aux personnes dont la relecture est demandée
+# quand une PR le modifie. Un propriétaire s'écrit avec son identifiant GitHub
+# précédé de @, et doit avoir le droit d'écriture sur le dépôt.
+
+# Cas d'acceptation : gardien produit et gardien des données (second membre).
+/test/acceptance/ @legoasduffkillian-cmyk @evancomaguennou
