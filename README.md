@@ -1,10 +1,28 @@
 # TRS de la ligne 4 (projet fil rouge, équipe 06, Flutter)
 
-Tableau de bord du TRS de la ligne 4 : c'est l'affichage du projet (`lib/features/trs/`), calculé sur une campagne fictive de 6 postes × 90 quarts enregistrée dans le navigateur ; on y saisit les arrêts et les pièces, et on y importe un CSV (exemple : `docs/exemples/declarations_nuit_24_octobre.csv`). Il est construit sur le squelette Flutter du cours : Clean Architecture, `get_it`, `flutter_bloc`, base SQLite `drift`, tests TDD et BDD.
+Tableau de bord du TRS de la ligne 4 : c'est l'affichage du projet (`lib/features/trs/`), calculé sur une campagne fictive de 6 postes × 90 quarts enregistrée dans le navigateur ; on y saisit les arrêts et les pièces, et on y importe un CSV (exemple : `docs/exemples/declarations_nuit_24_octobre.csv`). Voir « Utiliser l'application » plus bas. Il est construit sur le squelette Flutter du cours : Clean Architecture, `get_it`, `flutter_bloc`, base SQLite `drift`, tests TDD et BDD.
 
-La fonctionnalité `jets` (lancer un dé) est l'exemple générique du squelette, commun à toutes les équipes. Elle ne fait pas partie de l'affichage final : on la garde de côté, comme modèle de rangement du code et parce qu'elle porte aujourd'hui la seule démonstration des rôles. Pour l'ouvrir : `flutter run -d chrome --dart-define=EXEMPLE_JETS=true`.
+La fonctionnalité `jets` (lancer un dé) est l'exemple générique du squelette, commun à toutes les équipes. Elle ne fait pas partie de l'affichage final : on la garde de côté, comme modèle de rangement du code. Pour l'ouvrir : `flutter run -d chrome --dart-define=EXEMPLE_JETS=true`.
 
 > **Données fictives uniquement, aucun secret.** Le dépôt est public, et tout ce qui est dans le build web l'est aussi : pas de clé d'API, pas de mot de passe, pas de donnée personnelle réelle, ni dans le code, ni dans les tests, ni dans un prompt.
+
+## Utiliser l'application
+
+Site publié : https://b-fontaine.github.io/equipe_06/
+
+Le rôle se choisit en haut de l'écran. Il est simulé : ni compte, ni mot de passe.
+
+| Action | Responsable | Opérateur |
+|---|---|---|
+| Voir le TRS, le Pareto des arrêts et la disponibilité d'un quart | Toute la ligne | Son poste |
+| Ajouter un arrêt ou des pièces | Oui | Sur son poste |
+| Corriger ou supprimer, créer un quart ou un OF, importer un CSV | Oui | Non |
+| Gérer les postes, les OF, les quarts et les déclarations (écran « Gestion des données ») | Oui | Non |
+| Exporter les TRS en CSV | Oui | Non |
+| Réinitialiser les données | Oui | Non |
+| Ouvrir le catalogue 3D des 65 machines | Oui | Oui |
+
+**Réinitialiser les données.** Les saisies restent dans le navigateur, même après une mise à jour du site. Le bouton « Réinitialiser les données » les efface définitivement, après confirmation, et recharge la campagne fictive de départ. À faire avant chaque démonstration, et après une mise à jour qui change le jeu de démonstration.
 
 ## Version de Flutter
 
@@ -240,8 +258,11 @@ Relevées par une revue automatisée de la branche (04/12/2026) et laissées tel
 ├── .agents/hooks.json            refus de l'agent avec Antigravity (hook qui appelle tool/garde_fou_agent.dart)
 ├── docs/ARCHITECTURE.md          où ranger quoi, conventions, ordre de travail (à lire)
 ├── PROJET.md                     vision et user stories du thème
-├── JOURNAL.md                    état courant du projet et décisions
+├── JOURNAL.md                    ce qui a été fait et décidé, une ligne par PR
 ├── docs/fiche_conformite.md      fiche de conformité (séances 3 et 4)
+├── docs/usine_fictive.md         l'usine fictive : postes, machines, modèles, causes d'arrêt
+├── docs/glossaire.md             vocabulaire de l'équipe
+├── docs/exemples/                CSV à importer pour la démonstration
 ├── docs/seance-4/                fichiers fournis pour la séance 4 : CI complète, modèle de CODEOWNERS
 ├── .github/
 │   ├── workflows/ci.yml          CI : analyse et tests à chaque PR
@@ -258,19 +279,22 @@ Relevées par une revue automatisée de la branche (04/12/2026) et laissées tel
 │   ├── core/                     commun : injection (di/), base (data/), rôles (domain/roles/)
 │   └── features/
 │       ├── jets/                 l'exemple du squelette, gardé de côté : domain/, data/, presentation/
-│       └── trs/                  le projet : calcul du TRS, campagne fictive, saisie, import CSV, tableau de bord
+│       └── trs/                  le projet : calcul du TRS, campagne fictive, saisie, import et export CSV, rôles,
+│                                 gestion et réinitialisation des données, tableau de bord
 ├── test/
 │   ├── app_test.dart             test de app.dart (libellés de Material en français)
 │   ├── core/, features/          tests unitaires, même arborescence que lib/
-│   │                             (test/core/data/migrations/ apparaîtra en version 2 du schéma)
-│   ├── scenarios/jets/           scénarios BDD en français (.feature)
+│   │                             (test/core/data/migrations/ : migrations jusqu'à la version 3 du schéma)
+│   ├── architecture/             règles du dépôt : unités dans domain/, aucune ressource web externe
+│   ├── scenarios/                scénarios BDD en français (.feature) : trs/ et jets/
 │   ├── steps/                    étapes des scénarios
 │   ├── helpers/                  fausses pièces et ouverture de l'application pour les tests
-│   ├── tool/                     tests du garde-fou de l'agent (même liste de refus pour les deux outils)
+│   ├── tool/                     tests des garde-fous de l'agent et du hook
 │   └── acceptance/               réservé aux cas d'acceptation de la séance 4 (humains uniquement)
 ├── tool/
 │   ├── drift_worker.dart         source du worker drift du web
-│   └── garde_fou_agent.dart      garde-fou de l'agent pour Antigravity (testé par test/tool/)
+│   ├── garde_fou_*               garde-fous de l'agent : Antigravity, Claude Code, Codex (testés par test/tool/)
+│   └── hook_post_edition.dart    lance les tests après une modification de code par Claude Code
 └── web/                          page d'accueil web, sqlite3.wasm, drift_worker.dart.js, catalogue-machines-3d/ (65 machines)
 ```
 
@@ -294,3 +318,10 @@ La base web fonctionne sans réglage particulier du serveur. Chrome indique dans
 ## Crédits des ressources
 
 - Police **Inter** 4.1, The Inter Project Authors, sous licence SIL Open Font License 1.1 (`assets/fonts/Inter-LICENSE.txt`).
+
+Catalogue 3D (`web/catalogue-machines-3d/`) :
+
+- Police **Archivo**, The Archivo Project Authors, sous licence SIL Open Font License 1.1 (`vendor/fonts/OFL.txt`).
+- **three.js** 0.147.0, sous licence MIT (`vendor/three/LICENSE.txt`).
+- **JSZip** 3.10.1, sous licence MIT ou GPLv3, au choix (`vendor/jszip/LICENSE.markdown`).
+- **Modèles 3D et fichiers STEP** : générés avec Sculta 0.4.7 (outil sous GPL-3.0), publiés sous licence MIT. **Textures et vignettes** : générées avec Claude, publiées sous licence MIT. **Données (`data.json`)** : tirées d'un fichier personnel de leur auteur (KyllianProEtu), fictives, publiées sous licence MIT. Détails dans la PR 28.
