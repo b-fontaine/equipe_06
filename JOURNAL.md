@@ -37,6 +37,7 @@ Une entrée par décision ou par apprentissage : date, ce qui a été décidé o
 2026-12-04 12:46:49 — evancomaguennou — demande : terminer la démarche — fait : fusion de main (unités, tableau de bord TRS, composants) dans la branche, conflits de app.dart et JOURNAL.md résolus en gardant les deux côtés ; 184 tests réussis en local.
 2026-12-15 10:22:01 — Swarty199 — activer la CI complète de la séance 4 et CODEOWNERS — fait : ci.yml repris de docs/seance-4 en gardant le contrôle de JOURNAL.md (ajouts : couverture, osv-scanner, gitleaks, site web, publication) ; CODEOWNERS sur test/acceptance/ (legoasduffkillian-cmyk et evancomaguennou) ; README mis à jour (branche feat/ci-complete).
 2026-12-16 09:14:05 — legoasduffkillian-cmyk — glossaire d'équipe et rôles de l'équipe, en une seule PR — fait : docs/glossaire.md créé ; section « Rôles dans l'équipe » de PROJET.md complétée (5 membres, glossaire ajouté au gardien produit).
+2026-12-16 09:27:09 — legoasduffkillian-cmyk — harmoniser les temps de cycle de la ligne 4 — fait : colonne « Temps de cycle idéal » de docs/usine_fictive.md remplie avec les temps proposés du tableau « Temps par machine » (CT-12 / CT-15 / CT-20) ; plus aucun « à définir » dans ce tableau.
 
 2026-12-16 08:40:36 — evancomaguennou — demande : résoudre le conflit de JOURNAL.md à la fusion de main (CI complète, 91803ac) — fait : les deux côtés gardés dans l'ordre, marqueurs retirés, fusion committée.
 

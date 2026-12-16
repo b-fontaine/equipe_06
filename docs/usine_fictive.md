@@ -24,16 +24,16 @@ Passer d'un modèle à l'autre demande de changer les composants aux postes 1 (a
 
 Une ligne, six postes, six machines automatiques. Chaque machine est surveillée par un opérateur (6 opérateurs au total). Le poste de conditionnement est le dernier de la ligne.
 
-| n° | Poste | Machine | Rôle de l'opérateur | Temps de cycle idéal |
+| n° | Poste | Machine | Rôle de l'opérateur | Temps de cycle idéal (s, CT-12 / CT-15 / CT-20) |
 |---|---|---|---|---|
-| 1 | Approvisionnement | Magasin robotisé de composants | recharge les bobines et bacs | à définir |
-| 2 | Brasage | Îlot de brasage sélectif | change la pâte, surveille le programme | à définir |
-| 3 | Contrôle visuel | Station de vision | traite les pièces rejetées | à définir |
-| 4 | Vissage | Cobot de vissage | alimente en boîtiers et vis | à définir |
-| 5 | Étalonnage et test | Banc d'étalonnage automatique | valide les écarts de mesure | à définir |
-| 6 | Conditionnement | Étiqueteuse et conditionneuse automatique | contrôle les étiquettes et les cartons | à définir |
+| 1 | Approvisionnement | Magasin robotisé de composants | recharge les bobines et bacs | 6 / 7 / 8 |
+| 2 | Brasage | Îlot de brasage sélectif | change la pâte, surveille le programme | 22 / 26 / 30 |
+| 3 | Contrôle visuel | Station de vision | traite les pièces rejetées | 8 / 8 / 9 |
+| 4 | Vissage | Cobot de vissage | alimente en boîtiers et vis | 14 / 14 / 15 |
+| 5 | Étalonnage et test | Banc d'étalonnage automatique | valide les écarts de mesure | **25 / 32 / 40** (goulot) |
+| 6 | Conditionnement | Étiqueteuse et conditionneuse automatique | contrôle les étiquettes et les cartons | 10 / 10 / 10 |
 
-Les temps de cycle idéaux sont en secondes (suffixe `S` dans le code). Ils restent à fixer par l'équipe, dans la fourchette du spec (20 à 60 s pour le produit entier).
+Les temps de cycle idéaux sont en secondes (suffixe `S` dans le code). Ce sont les propositions du tableau « Temps par machine » ci-dessous : elles restent à valider par l'équipe, dans la fourchette du spec (20 à 60 s pour le produit entier).
 
 ## Gamme de fabrication (commun aux trois modèles)
 
