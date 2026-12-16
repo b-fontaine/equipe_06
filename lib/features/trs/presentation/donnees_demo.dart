@@ -1,57 +1,11 @@
-// Données FICTIVES de démonstration pour les 4 vues TRS.
-//
-// Les pourcentages sont déjà calculés, en dixièmes de point (867 = 86,7 %) : cette couche
-// n'applique aucune règle métier. Quand le `domain/` du TRS existera, ces valeurs viendront
-// de ses cas d'usage et ce fichier pourra disparaître.
+// Valeurs FICTIVES figées, pour essayer les widgets du tableau de bord sans base de données
+// (voir TrsPage et son test). L'application, elle, affiche la campagne calculée (CampagnePage).
 import 'package:material_ui/material_ui.dart';
 
-/// État d'une plage de temps d'un quart (affiché dans la frise).
-enum EtatPlage { marche, pause, panne, changementDeSerie }
-
-class PlageDuQuart {
-  const PlageDuQuart(this.etat, this.minutes);
-  final EtatPlage etat;
-  final int minutes;
-}
-
-class QuartDemo {
-  const QuartDemo({
-    required this.titre,
-    required this.detail,
-    required this.dureeMin,
-    required this.requisMin,
-    required this.margeMin,
-    required this.plages,
-    this.disponibilite,
-    this.performance,
-    this.qualite,
-    this.trs,
-    this.performancePlafonnee = false,
-    this.note,
-  });
-
-  final String titre;
-  final String detail;
-
-  /// Durée réelle du quart, en minutes.
-  final int dureeMin;
-  final int requisMin;
-
-  /// Temps de marche, en minutes.
-  final int margeMin;
-  final List<PlageDuQuart> plages;
-
-  /// Pourcentages en dixièmes de point ; `null` = non calculable.
-  final int? disponibilite;
-  final int? performance;
-  final int? qualite;
-  final int? trs;
-  final bool performancePlafonnee;
-  final String? note;
-}
+import 'modeles_vue.dart';
 
 const quartsDemo = [
-  QuartDemo(
+  QuartVue(
     titre: 'Quart type',
     detail: '480 min · pause 30, panne 45, changement de série 15',
     dureeMin: 480,
@@ -71,7 +25,7 @@ const quartsDemo = [
       PlageDuQuart(EtatPlage.marche, 50),
     ],
   ),
-  QuartDemo(
+  QuartVue(
     titre: 'Mardi 6 octobre',
     detail: '06:00 à 14:00 (Paris) · panne de 13:30 à 14:30',
     dureeMin: 480,
@@ -88,7 +42,7 @@ const quartsDemo = [
       PlageDuQuart(EtatPlage.panne, 30),
     ],
   ),
-  QuartDemo(
+  QuartVue(
     titre: 'Nuit du 24 au 25 octobre',
     detail: 'Changement d’heure · 540 min',
     dureeMin: 540,
@@ -106,7 +60,7 @@ const quartsDemo = [
       PlageDuQuart(EtatPlage.marche, 100),
     ],
   ),
-  QuartDemo(
+  QuartVue(
     titre: 'Sans aucun arrêt',
     detail: '480 min · aucun arrêt déclaré',
     dureeMin: 480,
@@ -118,7 +72,7 @@ const quartsDemo = [
     trs: 960,
     plages: [PlageDuQuart(EtatPlage.marche, 480)],
   ),
-  QuartDemo(
+  QuartVue(
     titre: 'Quart sans production',
     detail: '480 min · poste fermé, temps requis : 0 min',
     dureeMin: 480,
@@ -128,14 +82,6 @@ const quartsDemo = [
     plages: [PlageDuQuart(EtatPlage.pause, 480)],
   ),
 ];
-
-/// Cause d'arrêt et minutes perdues (campagne fictive).
-class CauseArret {
-  const CauseArret(this.libelle, this.minutes, this.couleur);
-  final String libelle;
-  final int minutes;
-  final Color couleur;
-}
 
 // Une cause = une couleur constante (fiche des vues, section 4), distincte de D, P et Q. Triées par minutes perdues.
 const causesDemo = [
@@ -147,28 +93,12 @@ const causesDemo = [
   CauseArret('Micro-arrêts', 21, Color(0xFF98989D)),
 ];
 
-class OfDemo {
-  const OfDemo(this.numero, this.produit, this.bonnes, this.lancees);
-  final String numero;
-  final String produit;
-  final int bonnes;
-  final int lancees;
-}
-
 const ofsDemo = [
-  OfDemo('OF-0412', 'Carte de commande A', 1840, 2400),
-  OfDemo('OF-0413', 'Module capteur B', 960, 1200),
-  OfDemo('OF-0414', 'Carte de commande C', 310, 1500),
-  OfDemo('OF-0415', 'Alimentation D', 2000, 2000),
+  OfVue('OF-0412', 'Carte de commande A', 1840, 2400),
+  OfVue('OF-0413', 'Module capteur B', 960, 1200),
+  OfVue('OF-0414', 'Carte de commande C', 310, 1500),
+  OfVue('OF-0415', 'Alimentation D', 2000, 2000),
 ];
-
-class PanneSansTicket {
-  const PanneSansTicket(this.poste, this.quand, this.dureeMin, this.cause);
-  final String poste;
-  final String quand;
-  final int dureeMin;
-  final String cause;
-}
 
 const pannesSansTicketDemo = [
   PanneSansTicket('Poste 2', '24 oct. · 23:10', 60, 'Panne mécanique'),
@@ -179,25 +109,13 @@ const pannesSansTicketDemo = [
 /// Carte de chaleur : TRS (dixièmes de point) par poste (lignes) et par quart (colonnes, dans
 /// l'ordre de [quartsDemo]). Données fictives ; `null` = non calculable. Le poste 1 reprend
 /// les valeurs de [quartsDemo].
-/// Une machine de la ligne 4 (source : docs/usine_fictive.md). À remplacer quand l'équipe fournit les vraies données.
-class MachineDemo {
-  const MachineDemo(this.numero, this.nomCourt, this.machine);
-  final int numero;
-  final String nomCourt;
-  final String machine;
-}
-
 const machinesLigne4 = [
-  MachineDemo(1, 'Approvisionnement', 'Magasin robotisé de composants'),
-  MachineDemo(2, 'Brasage', 'Îlot de brasage sélectif'),
-  MachineDemo(3, 'Contrôle visuel', 'Station de vision'),
-  MachineDemo(4, 'Vissage', 'Cobot de vissage'),
-  MachineDemo(5, 'Étalonnage', 'Banc d’étalonnage automatique'),
-  MachineDemo(
-    6,
-    'Conditionnement',
-    'Étiqueteuse et conditionneuse automatique',
-  ),
+  MachineVue(1, 'Approvisionnement', 'Magasin robotisé de composants'),
+  MachineVue(2, 'Brasage', 'Îlot de brasage sélectif'),
+  MachineVue(3, 'Contrôle visuel', 'Station de vision'),
+  MachineVue(4, 'Vissage', 'Cobot de vissage'),
+  MachineVue(5, 'Étalonnage', 'Banc d’étalonnage automatique'),
+  MachineVue(6, 'Conditionnement', 'Étiqueteuse et conditionneuse automatique'),
 ];
 
 /// Un modèle de capteur fabriqué sur la ligne 4 (source : docs/usine_fictive.md, fictif).
@@ -221,3 +139,12 @@ const chaleurDemo = <List<int?>>[
   [688, 905, 771, 922, null],
   [760, 842, 809, 975, null],
 ];
+
+const donneesDemo = DonneesTableau(
+  quarts: quartsDemo,
+  machines: machinesLigne4,
+  chaleur: chaleurDemo,
+  causes: causesDemo,
+  ofs: ofsDemo,
+  pannes: pannesSansTicketDemo,
+);

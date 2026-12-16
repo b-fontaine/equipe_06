@@ -52,7 +52,13 @@ Au 04/12/2026, sur une branche de travail, pas encore fusionné dans `main`.
 | 4 (disponibilité) | Codée et testée sur un quart fictif en mémoire | Choix du poste et du quart, lecture en base ; chevauchement des arrêts |
 | 5 (performance et qualité) | Codée et testée, mêmes conditions | Valider les hypothèses ci-dessous contre l'énoncé |
 | 6 (TRS complet) | Calcul et cas non calculables codés et testés, nuit de 540 minutes testée | Cas d'acceptation (humains) ; valider les cas dégénérés |
-| 1, 2, 3 et socle S1, S2, S4, S5 | Pas commencées sur cette branche | Voir les points à trancher |
+| 1 (postes et quarts), 2 (OF), S1, S2, S5 | Faites sur `feat/socle-trs` (voir ci-dessous) | Validation par l'équipe ; 3 et S4 : pas commencées sur cette branche |
+
+Au 16/12/2026, sur la branche `feat/socle-trs`, pas encore fusionnée dans `main` (`main` contient déjà les PR 19, 20, 22 et 25). Contenu : base version 3 (tables de la PR 22 : postes, quarts, OF, déclarations, arrêts, machines, modèles, temps par machine, composants) ; campagne fictive de 6 postes × 90 quarts du 1er au 30 octobre 2026, temps de cycle repris de `docs/usine_fictive.md` ; saisie des quarts, OF, pièces et arrêts ; import CSV avec motifs de rejet ; tableau de bord calculé sur la base ; rôles `responsable` et `operateur` avec garde dans les cas d'usage et tests de refus ; export CSV des TRS, réservé au responsable. Le bouton « Disponibilité du quart » du tableau ouvre `/disponibilite` pour le quart affiché, lu en base (`QuartsRepositoryDrift`, PR 25). Reste : validation par l'équipe ; les cas limites du TRS restent à trancher (voir plus bas).
+
+À trancher par le gardien produit : `calculerTrsDuQuart` (écran d'accueil) applique les cas limites de l'énoncé (temps de marche nul ou aucune pièce : composantes à 0, TRS 0), alors que l'écran `/disponibilite` les affiche encore « non calculables » (dernière hypothèse ci-dessous).
+
+À savoir pour la démonstration : TRS = pièces bonnes × temps de cycle idéal / temps requis. Allonger une panne baisse D et remonte P, donc le TRS ne bouge pas tant que P reste sous 100 % ; modifier un arrêt planifié ou les pièces le change.
 
 Hypothèses de calcul, à valider par le gardien produit :
 
