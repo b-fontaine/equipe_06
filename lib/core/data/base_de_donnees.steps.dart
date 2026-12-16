@@ -10,11 +10,11 @@ final class Schema2 extends i0.VersionedSchema {
   @override
   late final List<i1.DatabaseSchemaEntity> entities = [
     jets,
-    postes,
-    quarts,
-    ordresFabrication,
-    declarationsProduction,
-    arrets,
+    poste,
+    quart,
+    ordreFabrication,
+    declarationProduction,
+    arret,
   ];
   late final Shape0 jets = Shape0(
     source: i0.VersionedTable(
@@ -27,64 +27,67 @@ final class Schema2 extends i0.VersionedSchema {
     ),
     alias: null,
   );
-  late final Shape1 postes = Shape1(
+  late final Shape1 poste = Shape1(
     source: i0.VersionedTable(
-      entityName: 'postes',
+      entityName: 'poste',
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [],
-      columns: [_column_0, _column_5, _column_6, _column_7, _column_8],
+      columns: [_column_0, _column_5, _column_6, _column_7],
       attachedDatabase: database,
     ),
     alias: null,
   );
-  late final Shape2 quarts = Shape2(
+  late final Shape2 quart = Shape2(
     source: i0.VersionedTable(
-      entityName: 'quarts',
+      entityName: 'quart',
       withoutRowId: false,
       isStrict: false,
-      tableConstraints: ['UNIQUE(poste_id, debut_utc)'],
-      columns: [_column_0, _column_9, _column_10, _column_11],
+      tableConstraints: ['CHECK(fin_utc > debut_utc)'],
+      columns: [_column_0, _column_8, _column_9, _column_10],
       attachedDatabase: database,
     ),
     alias: null,
   );
-  late final Shape3 ordresFabrication = Shape3(
+  late final Shape3 ordreFabrication = Shape3(
     source: i0.VersionedTable(
-      entityName: 'ordres_fabrication',
-      withoutRowId: false,
-      isStrict: false,
-      tableConstraints: [],
-      columns: [_column_0, _column_12, _column_13, _column_14, _column_15],
-      attachedDatabase: database,
-    ),
-    alias: null,
-  );
-  late final Shape4 declarationsProduction = Shape4(
-    source: i0.VersionedTable(
-      entityName: 'declarations_production',
-      withoutRowId: false,
-      isStrict: false,
-      tableConstraints: ['UNIQUE(quart_id, ordre_id)'],
-      columns: [_column_0, _column_16, _column_17, _column_18, _column_19],
-      attachedDatabase: database,
-    ),
-    alias: null,
-  );
-  late final Shape5 arrets = Shape5(
-    source: i0.VersionedTable(
-      entityName: 'arrets',
+      entityName: 'ordre_fabrication',
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [],
+      columns: [_column_0, _column_11, _column_12, _column_13, _column_14],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 declarationProduction = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'declaration_production',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'UNIQUE(quart, ordre_fabrication)',
+        'CHECK(pieces_rebutees <= pieces_produites)',
+      ],
+      columns: [_column_0, _column_15, _column_16, _column_17, _column_18],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 arret = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'arret',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['CHECK(fin_utc > debut_utc)'],
       columns: [
         _column_0,
-        _column_16,
+        _column_15,
+        _column_9,
         _column_10,
-        _column_11,
+        _column_19,
         _column_20,
         _column_21,
-        _column_22,
       ],
       attachedDatabase: database,
     ),
@@ -156,8 +159,6 @@ class Shape1 extends i0.VersionedTable {
       columnsByName['code']! as i1.GeneratedColumn<String>;
   i1.GeneratedColumn<String> get nom =>
       columnsByName['nom']! as i1.GeneratedColumn<String>;
-  i1.GeneratedColumn<String> get machine =>
-      columnsByName['machine']! as i1.GeneratedColumn<String>;
   i1.GeneratedColumn<int> get ligne =>
       columnsByName['ligne']! as i1.GeneratedColumn<int>;
 }
@@ -178,15 +179,7 @@ i1.GeneratedColumn<String> _column_6(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NOT NULL',
     );
-i1.GeneratedColumn<String> _column_7(String aliasedName) =>
-    i1.GeneratedColumn<String>(
-      'machine',
-      aliasedName,
-      false,
-      type: i1.DriftSqlType.string,
-      $customConstraints: 'NOT NULL',
-    );
-i1.GeneratedColumn<int> _column_8(String aliasedName) =>
+i1.GeneratedColumn<int> _column_7(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'ligne',
       aliasedName,
@@ -199,23 +192,23 @@ class Shape2 extends i0.VersionedTable {
   Shape2({required super.source, required super.alias}) : super.aliased();
   i1.GeneratedColumn<int> get id =>
       columnsByName['id']! as i1.GeneratedColumn<int>;
-  i1.GeneratedColumn<int> get posteId =>
-      columnsByName['poste_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get poste =>
+      columnsByName['poste']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get debutUtc =>
       columnsByName['debut_utc']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get finUtc =>
       columnsByName['fin_utc']! as i1.GeneratedColumn<int>;
 }
 
-i1.GeneratedColumn<int> _column_9(String aliasedName) =>
+i1.GeneratedColumn<int> _column_8(String aliasedName) =>
     i1.GeneratedColumn<int>(
-      'poste_id',
+      'poste',
       aliasedName,
       false,
       type: i1.DriftSqlType.int,
-      $customConstraints: 'NOT NULL REFERENCES postes(id)',
+      $customConstraints: 'NOT NULL REFERENCES poste(id)',
     );
-i1.GeneratedColumn<int> _column_10(String aliasedName) =>
+i1.GeneratedColumn<int> _column_9(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'debut_utc',
       aliasedName,
@@ -223,13 +216,13 @@ i1.GeneratedColumn<int> _column_10(String aliasedName) =>
       type: i1.DriftSqlType.int,
       $customConstraints: 'NOT NULL',
     );
-i1.GeneratedColumn<int> _column_11(String aliasedName) =>
+i1.GeneratedColumn<int> _column_10(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'fin_utc',
       aliasedName,
       false,
       type: i1.DriftSqlType.int,
-      $customConstraints: 'NOT NULL CHECK (fin_utc > debut_utc)',
+      $customConstraints: 'NOT NULL',
     );
 
 class Shape3 extends i0.VersionedTable {
@@ -246,7 +239,7 @@ class Shape3 extends i0.VersionedTable {
       columnsByName['temps_cycle_ideal_s']! as i1.GeneratedColumn<int>;
 }
 
-i1.GeneratedColumn<String> _column_12(String aliasedName) =>
+i1.GeneratedColumn<String> _column_11(String aliasedName) =>
     i1.GeneratedColumn<String>(
       'numero_of',
       aliasedName,
@@ -254,7 +247,7 @@ i1.GeneratedColumn<String> _column_12(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NOT NULL UNIQUE',
     );
-i1.GeneratedColumn<String> _column_13(String aliasedName) =>
+i1.GeneratedColumn<String> _column_12(String aliasedName) =>
     i1.GeneratedColumn<String>(
       'produit',
       aliasedName,
@@ -262,54 +255,54 @@ i1.GeneratedColumn<String> _column_13(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NOT NULL',
     );
-i1.GeneratedColumn<int> _column_14(String aliasedName) =>
+i1.GeneratedColumn<int> _column_13(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'quantite_lancee',
       aliasedName,
       false,
       type: i1.DriftSqlType.int,
-      $customConstraints: 'NOT NULL CHECK (quantite_lancee > 0)',
+      $customConstraints: 'NOT NULL CHECK (quantite_lancee >= 1)',
     );
-i1.GeneratedColumn<int> _column_15(String aliasedName) =>
+i1.GeneratedColumn<int> _column_14(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'temps_cycle_ideal_s',
       aliasedName,
       false,
       type: i1.DriftSqlType.int,
-      $customConstraints: 'NOT NULL CHECK (temps_cycle_ideal_s > 0)',
+      $customConstraints: 'NOT NULL CHECK (temps_cycle_ideal_s >= 1)',
     );
 
 class Shape4 extends i0.VersionedTable {
   Shape4({required super.source, required super.alias}) : super.aliased();
   i1.GeneratedColumn<int> get id =>
       columnsByName['id']! as i1.GeneratedColumn<int>;
-  i1.GeneratedColumn<int> get quartId =>
-      columnsByName['quart_id']! as i1.GeneratedColumn<int>;
-  i1.GeneratedColumn<int> get ordreId =>
-      columnsByName['ordre_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get quart =>
+      columnsByName['quart']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get ordreFabrication =>
+      columnsByName['ordre_fabrication']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get piecesProduites =>
       columnsByName['pieces_produites']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get piecesRebutees =>
       columnsByName['pieces_rebutees']! as i1.GeneratedColumn<int>;
 }
 
+i1.GeneratedColumn<int> _column_15(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'quart',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL REFERENCES quart(id)',
+    );
 i1.GeneratedColumn<int> _column_16(String aliasedName) =>
     i1.GeneratedColumn<int>(
-      'quart_id',
+      'ordre_fabrication',
       aliasedName,
       false,
       type: i1.DriftSqlType.int,
-      $customConstraints: 'NOT NULL REFERENCES quarts(id)',
+      $customConstraints: 'NOT NULL REFERENCES ordre_fabrication(id)',
     );
 i1.GeneratedColumn<int> _column_17(String aliasedName) =>
-    i1.GeneratedColumn<int>(
-      'ordre_id',
-      aliasedName,
-      false,
-      type: i1.DriftSqlType.int,
-      $customConstraints: 'NOT NULL REFERENCES ordres_fabrication(id)',
-    );
-i1.GeneratedColumn<int> _column_18(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'pieces_produites',
       aliasedName,
@@ -317,21 +310,21 @@ i1.GeneratedColumn<int> _column_18(String aliasedName) =>
       type: i1.DriftSqlType.int,
       $customConstraints: 'NOT NULL CHECK (pieces_produites >= 0)',
     );
-i1.GeneratedColumn<int> _column_19(String aliasedName) =>
+i1.GeneratedColumn<int> _column_18(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'pieces_rebutees',
       aliasedName,
       false,
       type: i1.DriftSqlType.int,
-      $customConstraints: 'NOT NULL CHECK (pieces_rebutees >= 0 AND pieces_rebutees <= pieces_produites)',
+      $customConstraints: 'NOT NULL CHECK (pieces_rebutees >= 0)',
     );
 
 class Shape5 extends i0.VersionedTable {
   Shape5({required super.source, required super.alias}) : super.aliased();
   i1.GeneratedColumn<int> get id =>
       columnsByName['id']! as i1.GeneratedColumn<int>;
-  i1.GeneratedColumn<int> get quartId =>
-      columnsByName['quart_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get quart =>
+      columnsByName['quart']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get debutUtc =>
       columnsByName['debut_utc']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get finUtc =>
@@ -344,24 +337,23 @@ class Shape5 extends i0.VersionedTable {
       columnsByName['ticket_gmao']! as i1.GeneratedColumn<String>;
 }
 
-i1.GeneratedColumn<String> _column_20(String aliasedName) =>
+i1.GeneratedColumn<String> _column_19(String aliasedName) =>
     i1.GeneratedColumn<String>(
       'categorie',
       aliasedName,
       false,
       type: i1.DriftSqlType.string,
-      $customConstraints: 'NOT NULL',
+      $customConstraints: 'NOT NULL CHECK (categorie IN (\'pause\', \'maintenance_preventive\', \'etalonnage\', \'panne\', \'changement_serie\', \'attente_matiere\', \'micro_arret\'))',
     );
-i1.GeneratedColumn<String> _column_21(String aliasedName) =>
+i1.GeneratedColumn<String> _column_20(String aliasedName) =>
     i1.GeneratedColumn<String>(
       'commentaire',
       aliasedName,
-      false,
+      true,
       type: i1.DriftSqlType.string,
-      $customConstraints: 'NOT NULL DEFAULT \'\'',
-      defaultValue: const i1.CustomExpression('\'\''),
+      $customConstraints: 'NULL',
     );
-i1.GeneratedColumn<String> _column_22(String aliasedName) =>
+i1.GeneratedColumn<String> _column_21(String aliasedName) =>
     i1.GeneratedColumn<String>(
       'ticket_gmao',
       aliasedName,
@@ -369,8 +361,251 @@ i1.GeneratedColumn<String> _column_22(String aliasedName) =>
       type: i1.DriftSqlType.string,
       $customConstraints: 'NULL',
     );
+
+final class Schema3 extends i0.VersionedSchema {
+  Schema3({required super.database}) : super(version: 3);
+  @override
+  late final List<i1.DatabaseSchemaEntity> entities = [
+    jets,
+    poste,
+    quart,
+    ordreFabrication,
+    declarationProduction,
+    arret,
+    machine,
+    modele,
+    tempsCycleMachine,
+    composantModele,
+  ];
+  late final Shape0 jets = Shape0(
+    source: i0.VersionedTable(
+      entityName: 'jets',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_1, _column_2, _column_3, _column_4],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape1 poste = Shape1(
+    source: i0.VersionedTable(
+      entityName: 'poste',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_5, _column_6, _column_7],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape2 quart = Shape2(
+    source: i0.VersionedTable(
+      entityName: 'quart',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['CHECK(fin_utc > debut_utc)'],
+      columns: [_column_0, _column_8, _column_9, _column_10],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape3 ordreFabrication = Shape3(
+    source: i0.VersionedTable(
+      entityName: 'ordre_fabrication',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_11, _column_12, _column_13, _column_14],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape4 declarationProduction = Shape4(
+    source: i0.VersionedTable(
+      entityName: 'declaration_production',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [
+        'UNIQUE(quart, ordre_fabrication)',
+        'CHECK(pieces_rebutees <= pieces_produites)',
+      ],
+      columns: [_column_0, _column_15, _column_16, _column_17, _column_18],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape5 arret = Shape5(
+    source: i0.VersionedTable(
+      entityName: 'arret',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['CHECK(fin_utc > debut_utc)'],
+      columns: [
+        _column_0,
+        _column_15,
+        _column_9,
+        _column_10,
+        _column_19,
+        _column_20,
+        _column_21,
+      ],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape6 machine = Shape6(
+    source: i0.VersionedTable(
+      entityName: 'machine',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_22, _column_6],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape7 modele = Shape7(
+    source: i0.VersionedTable(
+      entityName: 'modele',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_5, _column_23],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape8 tempsCycleMachine = Shape8(
+    source: i0.VersionedTable(
+      entityName: 'temps_cycle_machine',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(modele, machine)'],
+      columns: [_column_0, _column_24, _column_25, _column_26],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape9 composantModele = Shape9(
+    source: i0.VersionedTable(
+      entityName: 'composant_modele',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: ['UNIQUE(modele, composant)'],
+      columns: [_column_0, _column_24, _column_27, _column_28],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+}
+
+class Shape6 extends i0.VersionedTable {
+  Shape6({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get poste =>
+      columnsByName['poste']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get nom =>
+      columnsByName['nom']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<int> _column_22(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'poste',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL UNIQUE REFERENCES poste(id)',
+    );
+
+class Shape7 extends i0.VersionedTable {
+  Shape7({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get code =>
+      columnsByName['code']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get plageMaxC =>
+      columnsByName['plage_max_c']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_23(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'plage_max_c',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL CHECK (plage_max_c > 0)',
+    );
+
+class Shape8 extends i0.VersionedTable {
+  Shape8({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get modele =>
+      columnsByName['modele']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get machine =>
+      columnsByName['machine']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get tempsCycleS =>
+      columnsByName['temps_cycle_s']! as i1.GeneratedColumn<int>;
+}
+
+i1.GeneratedColumn<int> _column_24(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'modele',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL REFERENCES modele(id)',
+    );
+i1.GeneratedColumn<int> _column_25(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'machine',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL REFERENCES machine(id)',
+    );
+i1.GeneratedColumn<int> _column_26(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'temps_cycle_s',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL CHECK (temps_cycle_s >= 1)',
+    );
+
+class Shape9 extends i0.VersionedTable {
+  Shape9({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get modele =>
+      columnsByName['modele']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get composant =>
+      columnsByName['composant']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get description =>
+      columnsByName['description']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_27(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'composant',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
+i1.GeneratedColumn<String> _column_28(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'description',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
+  required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
 }) {
   return (currentVersion, database) async {
     switch (currentVersion) {
@@ -379,6 +614,11 @@ i0.MigrationStepWithVersion migrationSteps({
         final migrator = i1.Migrator(database, schema);
         await from1To2(migrator, schema);
         return 2;
+      case 2:
+        final schema = Schema3(database: database);
+        final migrator = i1.Migrator(database, schema);
+        await from2To3(migrator, schema);
+        return 3;
       default:
         throw ArgumentError.value('Unknown migration from $currentVersion');
     }
@@ -387,6 +627,7 @@ i0.MigrationStepWithVersion migrationSteps({
 
 i1.OnUpgrade stepByStep({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
+  required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,
 }) => i0.VersionedSchema.stepByStepHelper(
-  step: migrationSteps(from1To2: from1To2),
+  step: migrationSteps(from1To2: from1To2, from2To3: from2To3),
 );

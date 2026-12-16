@@ -380,9 +380,9 @@ Future<void> saisirQuart(
         'Date (JJ/MM/AAAA)',
         '',
         (v) => date = v,
-        aide: 'La campagne occupe déjà le 28/09/2026 au 27/10/2026.',
+        aide: 'La campagne va déjà du 01/10/2026 au 30/10/2026.',
         controle: (v) =>
-            _lireDate(v) == null ? 'Une date comme 28/10/2026.' : null,
+            _lireDate(v) == null ? 'Une date comme 31/10/2026.' : null,
       ),
       _heure('Heure de début (Paris)', debut, (v) => debut = v),
       _heure('Heure de fin (Paris)', fin, (v) => fin = v),

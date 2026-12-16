@@ -65,10 +65,10 @@ void main() {
     await ouvrir(tester);
     await tester.tap(find.text('Nouveau quart'));
     await tester.pumpAndSettle();
-    await remplir(tester, 'Date (JJ/MM/AAAA)', '28/10/2026');
+    await remplir(tester, 'Date (JJ/MM/AAAA)', '31/10/2026');
     await tester.tap(find.text('Enregistrer'));
     await tester.pumpAndSettle();
-    expect(find.text('mercredi 28 octobre 2026'), findsOneWidget);
+    expect(find.text('samedi 31 octobre 2026'), findsOneWidget);
     expect(find.text('Aucun arrêt saisi.'), findsOneWidget);
     expect(find.text('Aucune pièce déclarée.'), findsOneWidget);
     expect(tester.takeException(), isNull);

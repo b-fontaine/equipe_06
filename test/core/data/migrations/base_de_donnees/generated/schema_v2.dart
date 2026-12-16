@@ -291,11 +291,11 @@ class JetsCompanion extends UpdateCompanion<JetsData> {
   }
 }
 
-class Postes extends Table with TableInfo<Postes, PostesData> {
+class Poste extends Table with TableInfo<Poste, PosteData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  Postes(this.attachedDatabase, [this._alias]);
+  Poste(this.attachedDatabase, [this._alias]);
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -321,14 +321,6 @@ class Postes extends Table with TableInfo<Postes, PostesData> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
-  late final GeneratedColumn<String> machine = GeneratedColumn<String>(
-    'machine',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
-  );
   late final GeneratedColumn<int> ligne = GeneratedColumn<int>(
     'ligne',
     aliasedName,
@@ -338,18 +330,18 @@ class Postes extends Table with TableInfo<Postes, PostesData> {
     $customConstraints: 'NOT NULL',
   );
   @override
-  List<GeneratedColumn> get $columns => [id, code, nom, machine, ligne];
+  List<GeneratedColumn> get $columns => [id, code, nom, ligne];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'postes';
+  static const String $name = 'poste';
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  PostesData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  PosteData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PostesData(
+    return PosteData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -362,10 +354,6 @@ class Postes extends Table with TableInfo<Postes, PostesData> {
         DriftSqlType.string,
         data['${effectivePrefix}nom'],
       )!,
-      machine: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}machine'],
-      )!,
       ligne: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}ligne'],
@@ -374,25 +362,23 @@ class Postes extends Table with TableInfo<Postes, PostesData> {
   }
 
   @override
-  Postes createAlias(String alias) {
-    return Postes(attachedDatabase, alias);
+  Poste createAlias(String alias) {
+    return Poste(attachedDatabase, alias);
   }
 
   @override
   bool get dontWriteConstraints => true;
 }
 
-class PostesData extends DataClass implements Insertable<PostesData> {
+class PosteData extends DataClass implements Insertable<PosteData> {
   final int id;
   final String code;
   final String nom;
-  final String machine;
   final int ligne;
-  const PostesData({
+  const PosteData({
     required this.id,
     required this.code,
     required this.nom,
-    required this.machine,
     required this.ligne,
   });
   @override
@@ -401,31 +387,28 @@ class PostesData extends DataClass implements Insertable<PostesData> {
     map['id'] = Variable<int>(id);
     map['code'] = Variable<String>(code);
     map['nom'] = Variable<String>(nom);
-    map['machine'] = Variable<String>(machine);
     map['ligne'] = Variable<int>(ligne);
     return map;
   }
 
-  PostesCompanion toCompanion(bool nullToAbsent) {
-    return PostesCompanion(
+  PosteCompanion toCompanion(bool nullToAbsent) {
+    return PosteCompanion(
       id: Value(id),
       code: Value(code),
       nom: Value(nom),
-      machine: Value(machine),
       ligne: Value(ligne),
     );
   }
 
-  factory PostesData.fromJson(
+  factory PosteData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PostesData(
+    return PosteData(
       id: serializer.fromJson<int>(json['id']),
       code: serializer.fromJson<String>(json['code']),
       nom: serializer.fromJson<String>(json['nom']),
-      machine: serializer.fromJson<String>(json['machine']),
       ligne: serializer.fromJson<int>(json['ligne']),
     );
   }
@@ -436,110 +419,92 @@ class PostesData extends DataClass implements Insertable<PostesData> {
       'id': serializer.toJson<int>(id),
       'code': serializer.toJson<String>(code),
       'nom': serializer.toJson<String>(nom),
-      'machine': serializer.toJson<String>(machine),
       'ligne': serializer.toJson<int>(ligne),
     };
   }
 
-  PostesData copyWith({
-    int? id,
-    String? code,
-    String? nom,
-    String? machine,
-    int? ligne,
-  }) => PostesData(
-    id: id ?? this.id,
-    code: code ?? this.code,
-    nom: nom ?? this.nom,
-    machine: machine ?? this.machine,
-    ligne: ligne ?? this.ligne,
-  );
-  PostesData copyWithCompanion(PostesCompanion data) {
-    return PostesData(
+  PosteData copyWith({int? id, String? code, String? nom, int? ligne}) =>
+      PosteData(
+        id: id ?? this.id,
+        code: code ?? this.code,
+        nom: nom ?? this.nom,
+        ligne: ligne ?? this.ligne,
+      );
+  PosteData copyWithCompanion(PosteCompanion data) {
+    return PosteData(
       id: data.id.present ? data.id.value : this.id,
       code: data.code.present ? data.code.value : this.code,
       nom: data.nom.present ? data.nom.value : this.nom,
-      machine: data.machine.present ? data.machine.value : this.machine,
       ligne: data.ligne.present ? data.ligne.value : this.ligne,
     );
   }
 
   @override
   String toString() {
-    return (StringBuffer('PostesData(')
+    return (StringBuffer('PosteData(')
           ..write('id: $id, ')
           ..write('code: $code, ')
           ..write('nom: $nom, ')
-          ..write('machine: $machine, ')
           ..write('ligne: $ligne')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, code, nom, machine, ligne);
+  int get hashCode => Object.hash(id, code, nom, ligne);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is PostesData &&
+      (other is PosteData &&
           other.id == this.id &&
           other.code == this.code &&
           other.nom == this.nom &&
-          other.machine == this.machine &&
           other.ligne == this.ligne);
 }
 
-class PostesCompanion extends UpdateCompanion<PostesData> {
+class PosteCompanion extends UpdateCompanion<PosteData> {
   final Value<int> id;
   final Value<String> code;
   final Value<String> nom;
-  final Value<String> machine;
   final Value<int> ligne;
-  const PostesCompanion({
+  const PosteCompanion({
     this.id = const Value.absent(),
     this.code = const Value.absent(),
     this.nom = const Value.absent(),
-    this.machine = const Value.absent(),
     this.ligne = const Value.absent(),
   });
-  PostesCompanion.insert({
+  PosteCompanion.insert({
     this.id = const Value.absent(),
     required String code,
     required String nom,
-    required String machine,
     required int ligne,
   }) : code = Value(code),
        nom = Value(nom),
-       machine = Value(machine),
        ligne = Value(ligne);
-  static Insertable<PostesData> custom({
+  static Insertable<PosteData> custom({
     Expression<int>? id,
     Expression<String>? code,
     Expression<String>? nom,
-    Expression<String>? machine,
     Expression<int>? ligne,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (code != null) 'code': code,
       if (nom != null) 'nom': nom,
-      if (machine != null) 'machine': machine,
       if (ligne != null) 'ligne': ligne,
     });
   }
 
-  PostesCompanion copyWith({
+  PosteCompanion copyWith({
     Value<int>? id,
     Value<String>? code,
     Value<String>? nom,
-    Value<String>? machine,
     Value<int>? ligne,
   }) {
-    return PostesCompanion(
+    return PosteCompanion(
       id: id ?? this.id,
       code: code ?? this.code,
       nom: nom ?? this.nom,
-      machine: machine ?? this.machine,
       ligne: ligne ?? this.ligne,
     );
   }
@@ -556,9 +521,6 @@ class PostesCompanion extends UpdateCompanion<PostesData> {
     if (nom.present) {
       map['nom'] = Variable<String>(nom.value);
     }
-    if (machine.present) {
-      map['machine'] = Variable<String>(machine.value);
-    }
     if (ligne.present) {
       map['ligne'] = Variable<int>(ligne.value);
     }
@@ -567,22 +529,21 @@ class PostesCompanion extends UpdateCompanion<PostesData> {
 
   @override
   String toString() {
-    return (StringBuffer('PostesCompanion(')
+    return (StringBuffer('PosteCompanion(')
           ..write('id: $id, ')
           ..write('code: $code, ')
           ..write('nom: $nom, ')
-          ..write('machine: $machine, ')
           ..write('ligne: $ligne')
           ..write(')'))
         .toString();
   }
 }
 
-class Quarts extends Table with TableInfo<Quarts, QuartsData> {
+class Quart extends Table with TableInfo<Quart, QuartData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  Quarts(this.attachedDatabase, [this._alias]);
+  Quart(this.attachedDatabase, [this._alias]);
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -592,13 +553,13 @@ class Quarts extends Table with TableInfo<Quarts, QuartsData> {
     requiredDuringInsert: false,
     $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
   );
-  late final GeneratedColumn<int> posteId = GeneratedColumn<int>(
-    'poste_id',
+  late final GeneratedColumn<int> poste = GeneratedColumn<int>(
+    'poste',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES postes(id)',
+    $customConstraints: 'NOT NULL REFERENCES poste(id)',
   );
   late final GeneratedColumn<int> debutUtc = GeneratedColumn<int>(
     'debut_utc',
@@ -614,32 +575,28 @@ class Quarts extends Table with TableInfo<Quarts, QuartsData> {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (fin_utc > debut_utc)',
+    $customConstraints: 'NOT NULL',
   );
   @override
-  List<GeneratedColumn> get $columns => [id, posteId, debutUtc, finUtc];
+  List<GeneratedColumn> get $columns => [id, poste, debutUtc, finUtc];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'quarts';
+  static const String $name = 'quart';
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  List<Set<GeneratedColumn>> get uniqueKeys => [
-    {posteId, debutUtc},
-  ];
-  @override
-  QuartsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  QuartData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return QuartsData(
+    return QuartData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      posteId: attachedDatabase.typeMapping.read(
+      poste: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}poste_id'],
+        data['${effectivePrefix}poste'],
       )!,
       debutUtc: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -653,24 +610,24 @@ class Quarts extends Table with TableInfo<Quarts, QuartsData> {
   }
 
   @override
-  Quarts createAlias(String alias) {
-    return Quarts(attachedDatabase, alias);
+  Quart createAlias(String alias) {
+    return Quart(attachedDatabase, alias);
   }
 
   @override
-  List<String> get customConstraints => const ['UNIQUE(poste_id, debut_utc)'];
+  List<String> get customConstraints => const ['CHECK(fin_utc > debut_utc)'];
   @override
   bool get dontWriteConstraints => true;
 }
 
-class QuartsData extends DataClass implements Insertable<QuartsData> {
+class QuartData extends DataClass implements Insertable<QuartData> {
   final int id;
-  final int posteId;
+  final int poste;
   final int debutUtc;
   final int finUtc;
-  const QuartsData({
+  const QuartData({
     required this.id,
-    required this.posteId,
+    required this.poste,
     required this.debutUtc,
     required this.finUtc,
   });
@@ -678,29 +635,29 @@ class QuartsData extends DataClass implements Insertable<QuartsData> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['poste_id'] = Variable<int>(posteId);
+    map['poste'] = Variable<int>(poste);
     map['debut_utc'] = Variable<int>(debutUtc);
     map['fin_utc'] = Variable<int>(finUtc);
     return map;
   }
 
-  QuartsCompanion toCompanion(bool nullToAbsent) {
-    return QuartsCompanion(
+  QuartCompanion toCompanion(bool nullToAbsent) {
+    return QuartCompanion(
       id: Value(id),
-      posteId: Value(posteId),
+      poste: Value(poste),
       debutUtc: Value(debutUtc),
       finUtc: Value(finUtc),
     );
   }
 
-  factory QuartsData.fromJson(
+  factory QuartData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return QuartsData(
+    return QuartData(
       id: serializer.fromJson<int>(json['id']),
-      posteId: serializer.fromJson<int>(json['posteId']),
+      poste: serializer.fromJson<int>(json['poste']),
       debutUtc: serializer.fromJson<int>(json['debutUtc']),
       finUtc: serializer.fromJson<int>(json['finUtc']),
     );
@@ -710,23 +667,23 @@ class QuartsData extends DataClass implements Insertable<QuartsData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'posteId': serializer.toJson<int>(posteId),
+      'poste': serializer.toJson<int>(poste),
       'debutUtc': serializer.toJson<int>(debutUtc),
       'finUtc': serializer.toJson<int>(finUtc),
     };
   }
 
-  QuartsData copyWith({int? id, int? posteId, int? debutUtc, int? finUtc}) =>
-      QuartsData(
+  QuartData copyWith({int? id, int? poste, int? debutUtc, int? finUtc}) =>
+      QuartData(
         id: id ?? this.id,
-        posteId: posteId ?? this.posteId,
+        poste: poste ?? this.poste,
         debutUtc: debutUtc ?? this.debutUtc,
         finUtc: finUtc ?? this.finUtc,
       );
-  QuartsData copyWithCompanion(QuartsCompanion data) {
-    return QuartsData(
+  QuartData copyWithCompanion(QuartCompanion data) {
+    return QuartData(
       id: data.id.present ? data.id.value : this.id,
-      posteId: data.posteId.present ? data.posteId.value : this.posteId,
+      poste: data.poste.present ? data.poste.value : this.poste,
       debutUtc: data.debutUtc.present ? data.debutUtc.value : this.debutUtc,
       finUtc: data.finUtc.present ? data.finUtc.value : this.finUtc,
     );
@@ -734,9 +691,9 @@ class QuartsData extends DataClass implements Insertable<QuartsData> {
 
   @override
   String toString() {
-    return (StringBuffer('QuartsData(')
+    return (StringBuffer('QuartData(')
           ..write('id: $id, ')
-          ..write('posteId: $posteId, ')
+          ..write('poste: $poste, ')
           ..write('debutUtc: $debutUtc, ')
           ..write('finUtc: $finUtc')
           ..write(')'))
@@ -744,59 +701,59 @@ class QuartsData extends DataClass implements Insertable<QuartsData> {
   }
 
   @override
-  int get hashCode => Object.hash(id, posteId, debutUtc, finUtc);
+  int get hashCode => Object.hash(id, poste, debutUtc, finUtc);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is QuartsData &&
+      (other is QuartData &&
           other.id == this.id &&
-          other.posteId == this.posteId &&
+          other.poste == this.poste &&
           other.debutUtc == this.debutUtc &&
           other.finUtc == this.finUtc);
 }
 
-class QuartsCompanion extends UpdateCompanion<QuartsData> {
+class QuartCompanion extends UpdateCompanion<QuartData> {
   final Value<int> id;
-  final Value<int> posteId;
+  final Value<int> poste;
   final Value<int> debutUtc;
   final Value<int> finUtc;
-  const QuartsCompanion({
+  const QuartCompanion({
     this.id = const Value.absent(),
-    this.posteId = const Value.absent(),
+    this.poste = const Value.absent(),
     this.debutUtc = const Value.absent(),
     this.finUtc = const Value.absent(),
   });
-  QuartsCompanion.insert({
+  QuartCompanion.insert({
     this.id = const Value.absent(),
-    required int posteId,
+    required int poste,
     required int debutUtc,
     required int finUtc,
-  }) : posteId = Value(posteId),
+  }) : poste = Value(poste),
        debutUtc = Value(debutUtc),
        finUtc = Value(finUtc);
-  static Insertable<QuartsData> custom({
+  static Insertable<QuartData> custom({
     Expression<int>? id,
-    Expression<int>? posteId,
+    Expression<int>? poste,
     Expression<int>? debutUtc,
     Expression<int>? finUtc,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (posteId != null) 'poste_id': posteId,
+      if (poste != null) 'poste': poste,
       if (debutUtc != null) 'debut_utc': debutUtc,
       if (finUtc != null) 'fin_utc': finUtc,
     });
   }
 
-  QuartsCompanion copyWith({
+  QuartCompanion copyWith({
     Value<int>? id,
-    Value<int>? posteId,
+    Value<int>? poste,
     Value<int>? debutUtc,
     Value<int>? finUtc,
   }) {
-    return QuartsCompanion(
+    return QuartCompanion(
       id: id ?? this.id,
-      posteId: posteId ?? this.posteId,
+      poste: poste ?? this.poste,
       debutUtc: debutUtc ?? this.debutUtc,
       finUtc: finUtc ?? this.finUtc,
     );
@@ -808,8 +765,8 @@ class QuartsCompanion extends UpdateCompanion<QuartsData> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (posteId.present) {
-      map['poste_id'] = Variable<int>(posteId.value);
+    if (poste.present) {
+      map['poste'] = Variable<int>(poste.value);
     }
     if (debutUtc.present) {
       map['debut_utc'] = Variable<int>(debutUtc.value);
@@ -822,9 +779,9 @@ class QuartsCompanion extends UpdateCompanion<QuartsData> {
 
   @override
   String toString() {
-    return (StringBuffer('QuartsCompanion(')
+    return (StringBuffer('QuartCompanion(')
           ..write('id: $id, ')
-          ..write('posteId: $posteId, ')
+          ..write('poste: $poste, ')
           ..write('debutUtc: $debutUtc, ')
           ..write('finUtc: $finUtc')
           ..write(')'))
@@ -832,12 +789,12 @@ class QuartsCompanion extends UpdateCompanion<QuartsData> {
   }
 }
 
-class OrdresFabrication extends Table
-    with TableInfo<OrdresFabrication, OrdresFabricationData> {
+class OrdreFabrication extends Table
+    with TableInfo<OrdreFabrication, OrdreFabricationData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  OrdresFabrication(this.attachedDatabase, [this._alias]);
+  OrdreFabrication(this.attachedDatabase, [this._alias]);
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -869,7 +826,7 @@ class OrdresFabrication extends Table
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (quantite_lancee > 0)',
+    $customConstraints: 'NOT NULL CHECK (quantite_lancee >= 1)',
   );
   late final GeneratedColumn<int> tempsCycleIdealS = GeneratedColumn<int>(
     'temps_cycle_ideal_s',
@@ -877,7 +834,7 @@ class OrdresFabrication extends Table
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (temps_cycle_ideal_s > 0)',
+    $customConstraints: 'NOT NULL CHECK (temps_cycle_ideal_s >= 1)',
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -891,13 +848,13 @@ class OrdresFabrication extends Table
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'ordres_fabrication';
+  static const String $name = 'ordre_fabrication';
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  OrdresFabricationData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  OrdreFabricationData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return OrdresFabricationData(
+    return OrdreFabricationData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
@@ -922,22 +879,22 @@ class OrdresFabrication extends Table
   }
 
   @override
-  OrdresFabrication createAlias(String alias) {
-    return OrdresFabrication(attachedDatabase, alias);
+  OrdreFabrication createAlias(String alias) {
+    return OrdreFabrication(attachedDatabase, alias);
   }
 
   @override
   bool get dontWriteConstraints => true;
 }
 
-class OrdresFabricationData extends DataClass
-    implements Insertable<OrdresFabricationData> {
+class OrdreFabricationData extends DataClass
+    implements Insertable<OrdreFabricationData> {
   final int id;
   final String numeroOf;
   final String produit;
   final int quantiteLancee;
   final int tempsCycleIdealS;
-  const OrdresFabricationData({
+  const OrdreFabricationData({
     required this.id,
     required this.numeroOf,
     required this.produit,
@@ -955,8 +912,8 @@ class OrdresFabricationData extends DataClass
     return map;
   }
 
-  OrdresFabricationCompanion toCompanion(bool nullToAbsent) {
-    return OrdresFabricationCompanion(
+  OrdreFabricationCompanion toCompanion(bool nullToAbsent) {
+    return OrdreFabricationCompanion(
       id: Value(id),
       numeroOf: Value(numeroOf),
       produit: Value(produit),
@@ -965,12 +922,12 @@ class OrdresFabricationData extends DataClass
     );
   }
 
-  factory OrdresFabricationData.fromJson(
+  factory OrdreFabricationData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return OrdresFabricationData(
+    return OrdreFabricationData(
       id: serializer.fromJson<int>(json['id']),
       numeroOf: serializer.fromJson<String>(json['numeroOf']),
       produit: serializer.fromJson<String>(json['produit']),
@@ -990,21 +947,21 @@ class OrdresFabricationData extends DataClass
     };
   }
 
-  OrdresFabricationData copyWith({
+  OrdreFabricationData copyWith({
     int? id,
     String? numeroOf,
     String? produit,
     int? quantiteLancee,
     int? tempsCycleIdealS,
-  }) => OrdresFabricationData(
+  }) => OrdreFabricationData(
     id: id ?? this.id,
     numeroOf: numeroOf ?? this.numeroOf,
     produit: produit ?? this.produit,
     quantiteLancee: quantiteLancee ?? this.quantiteLancee,
     tempsCycleIdealS: tempsCycleIdealS ?? this.tempsCycleIdealS,
   );
-  OrdresFabricationData copyWithCompanion(OrdresFabricationCompanion data) {
-    return OrdresFabricationData(
+  OrdreFabricationData copyWithCompanion(OrdreFabricationCompanion data) {
+    return OrdreFabricationData(
       id: data.id.present ? data.id.value : this.id,
       numeroOf: data.numeroOf.present ? data.numeroOf.value : this.numeroOf,
       produit: data.produit.present ? data.produit.value : this.produit,
@@ -1019,7 +976,7 @@ class OrdresFabricationData extends DataClass
 
   @override
   String toString() {
-    return (StringBuffer('OrdresFabricationData(')
+    return (StringBuffer('OrdreFabricationData(')
           ..write('id: $id, ')
           ..write('numeroOf: $numeroOf, ')
           ..write('produit: $produit, ')
@@ -1035,7 +992,7 @@ class OrdresFabricationData extends DataClass
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is OrdresFabricationData &&
+      (other is OrdreFabricationData &&
           other.id == this.id &&
           other.numeroOf == this.numeroOf &&
           other.produit == this.produit &&
@@ -1043,21 +1000,20 @@ class OrdresFabricationData extends DataClass
           other.tempsCycleIdealS == this.tempsCycleIdealS);
 }
 
-class OrdresFabricationCompanion
-    extends UpdateCompanion<OrdresFabricationData> {
+class OrdreFabricationCompanion extends UpdateCompanion<OrdreFabricationData> {
   final Value<int> id;
   final Value<String> numeroOf;
   final Value<String> produit;
   final Value<int> quantiteLancee;
   final Value<int> tempsCycleIdealS;
-  const OrdresFabricationCompanion({
+  const OrdreFabricationCompanion({
     this.id = const Value.absent(),
     this.numeroOf = const Value.absent(),
     this.produit = const Value.absent(),
     this.quantiteLancee = const Value.absent(),
     this.tempsCycleIdealS = const Value.absent(),
   });
-  OrdresFabricationCompanion.insert({
+  OrdreFabricationCompanion.insert({
     this.id = const Value.absent(),
     required String numeroOf,
     required String produit,
@@ -1067,7 +1023,7 @@ class OrdresFabricationCompanion
        produit = Value(produit),
        quantiteLancee = Value(quantiteLancee),
        tempsCycleIdealS = Value(tempsCycleIdealS);
-  static Insertable<OrdresFabricationData> custom({
+  static Insertable<OrdreFabricationData> custom({
     Expression<int>? id,
     Expression<String>? numeroOf,
     Expression<String>? produit,
@@ -1083,14 +1039,14 @@ class OrdresFabricationCompanion
     });
   }
 
-  OrdresFabricationCompanion copyWith({
+  OrdreFabricationCompanion copyWith({
     Value<int>? id,
     Value<String>? numeroOf,
     Value<String>? produit,
     Value<int>? quantiteLancee,
     Value<int>? tempsCycleIdealS,
   }) {
-    return OrdresFabricationCompanion(
+    return OrdreFabricationCompanion(
       id: id ?? this.id,
       numeroOf: numeroOf ?? this.numeroOf,
       produit: produit ?? this.produit,
@@ -1122,7 +1078,7 @@ class OrdresFabricationCompanion
 
   @override
   String toString() {
-    return (StringBuffer('OrdresFabricationCompanion(')
+    return (StringBuffer('OrdreFabricationCompanion(')
           ..write('id: $id, ')
           ..write('numeroOf: $numeroOf, ')
           ..write('produit: $produit, ')
@@ -1133,12 +1089,12 @@ class OrdresFabricationCompanion
   }
 }
 
-class DeclarationsProduction extends Table
-    with TableInfo<DeclarationsProduction, DeclarationsProductionData> {
+class DeclarationProduction extends Table
+    with TableInfo<DeclarationProduction, DeclarationProductionData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  DeclarationsProduction(this.attachedDatabase, [this._alias]);
+  DeclarationProduction(this.attachedDatabase, [this._alias]);
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -1148,21 +1104,21 @@ class DeclarationsProduction extends Table
     requiredDuringInsert: false,
     $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
   );
-  late final GeneratedColumn<int> quartId = GeneratedColumn<int>(
-    'quart_id',
+  late final GeneratedColumn<int> quart = GeneratedColumn<int>(
+    'quart',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES quarts(id)',
+    $customConstraints: 'NOT NULL REFERENCES quart(id)',
   );
-  late final GeneratedColumn<int> ordreId = GeneratedColumn<int>(
-    'ordre_id',
+  late final GeneratedColumn<int> ordreFabrication = GeneratedColumn<int>(
+    'ordre_fabrication',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES ordres_fabrication(id)',
+    $customConstraints: 'NOT NULL REFERENCES ordre_fabrication(id)',
   );
   late final GeneratedColumn<int> piecesProduites = GeneratedColumn<int>(
     'pieces_produites',
@@ -1178,13 +1134,13 @@ class DeclarationsProduction extends Table
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (pieces_rebutees >= 0 AND pieces_rebutees <= pieces_produites)',
+    $customConstraints: 'NOT NULL CHECK (pieces_rebutees >= 0)',
   );
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    quartId,
-    ordreId,
+    quart,
+    ordreFabrication,
     piecesProduites,
     piecesRebutees,
   ];
@@ -1192,31 +1148,31 @@ class DeclarationsProduction extends Table
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'declarations_production';
+  static const String $name = 'declaration_production';
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
   List<Set<GeneratedColumn>> get uniqueKeys => [
-    {quartId, ordreId},
+    {quart, ordreFabrication},
   ];
   @override
-  DeclarationsProductionData map(
+  DeclarationProductionData map(
     Map<String, dynamic> data, {
     String? tablePrefix,
   }) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return DeclarationsProductionData(
+    return DeclarationProductionData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      quartId: attachedDatabase.typeMapping.read(
+      quart: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}quart_id'],
+        data['${effectivePrefix}quart'],
       )!,
-      ordreId: attachedDatabase.typeMapping.read(
+      ordreFabrication: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}ordre_id'],
+        data['${effectivePrefix}ordre_fabrication'],
       )!,
       piecesProduites: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -1230,27 +1186,30 @@ class DeclarationsProduction extends Table
   }
 
   @override
-  DeclarationsProduction createAlias(String alias) {
-    return DeclarationsProduction(attachedDatabase, alias);
+  DeclarationProduction createAlias(String alias) {
+    return DeclarationProduction(attachedDatabase, alias);
   }
 
   @override
-  List<String> get customConstraints => const ['UNIQUE(quart_id, ordre_id)'];
+  List<String> get customConstraints => const [
+    'UNIQUE(quart, ordre_fabrication)',
+    'CHECK(pieces_rebutees <= pieces_produites)',
+  ];
   @override
   bool get dontWriteConstraints => true;
 }
 
-class DeclarationsProductionData extends DataClass
-    implements Insertable<DeclarationsProductionData> {
+class DeclarationProductionData extends DataClass
+    implements Insertable<DeclarationProductionData> {
   final int id;
-  final int quartId;
-  final int ordreId;
+  final int quart;
+  final int ordreFabrication;
   final int piecesProduites;
   final int piecesRebutees;
-  const DeclarationsProductionData({
+  const DeclarationProductionData({
     required this.id,
-    required this.quartId,
-    required this.ordreId,
+    required this.quart,
+    required this.ordreFabrication,
     required this.piecesProduites,
     required this.piecesRebutees,
   });
@@ -1258,32 +1217,32 @@ class DeclarationsProductionData extends DataClass
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['quart_id'] = Variable<int>(quartId);
-    map['ordre_id'] = Variable<int>(ordreId);
+    map['quart'] = Variable<int>(quart);
+    map['ordre_fabrication'] = Variable<int>(ordreFabrication);
     map['pieces_produites'] = Variable<int>(piecesProduites);
     map['pieces_rebutees'] = Variable<int>(piecesRebutees);
     return map;
   }
 
-  DeclarationsProductionCompanion toCompanion(bool nullToAbsent) {
-    return DeclarationsProductionCompanion(
+  DeclarationProductionCompanion toCompanion(bool nullToAbsent) {
+    return DeclarationProductionCompanion(
       id: Value(id),
-      quartId: Value(quartId),
-      ordreId: Value(ordreId),
+      quart: Value(quart),
+      ordreFabrication: Value(ordreFabrication),
       piecesProduites: Value(piecesProduites),
       piecesRebutees: Value(piecesRebutees),
     );
   }
 
-  factory DeclarationsProductionData.fromJson(
+  factory DeclarationProductionData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return DeclarationsProductionData(
+    return DeclarationProductionData(
       id: serializer.fromJson<int>(json['id']),
-      quartId: serializer.fromJson<int>(json['quartId']),
-      ordreId: serializer.fromJson<int>(json['ordreId']),
+      quart: serializer.fromJson<int>(json['quart']),
+      ordreFabrication: serializer.fromJson<int>(json['ordreFabrication']),
       piecesProduites: serializer.fromJson<int>(json['piecesProduites']),
       piecesRebutees: serializer.fromJson<int>(json['piecesRebutees']),
     );
@@ -1293,33 +1252,35 @@ class DeclarationsProductionData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'quartId': serializer.toJson<int>(quartId),
-      'ordreId': serializer.toJson<int>(ordreId),
+      'quart': serializer.toJson<int>(quart),
+      'ordreFabrication': serializer.toJson<int>(ordreFabrication),
       'piecesProduites': serializer.toJson<int>(piecesProduites),
       'piecesRebutees': serializer.toJson<int>(piecesRebutees),
     };
   }
 
-  DeclarationsProductionData copyWith({
+  DeclarationProductionData copyWith({
     int? id,
-    int? quartId,
-    int? ordreId,
+    int? quart,
+    int? ordreFabrication,
     int? piecesProduites,
     int? piecesRebutees,
-  }) => DeclarationsProductionData(
+  }) => DeclarationProductionData(
     id: id ?? this.id,
-    quartId: quartId ?? this.quartId,
-    ordreId: ordreId ?? this.ordreId,
+    quart: quart ?? this.quart,
+    ordreFabrication: ordreFabrication ?? this.ordreFabrication,
     piecesProduites: piecesProduites ?? this.piecesProduites,
     piecesRebutees: piecesRebutees ?? this.piecesRebutees,
   );
-  DeclarationsProductionData copyWithCompanion(
-    DeclarationsProductionCompanion data,
+  DeclarationProductionData copyWithCompanion(
+    DeclarationProductionCompanion data,
   ) {
-    return DeclarationsProductionData(
+    return DeclarationProductionData(
       id: data.id.present ? data.id.value : this.id,
-      quartId: data.quartId.present ? data.quartId.value : this.quartId,
-      ordreId: data.ordreId.present ? data.ordreId.value : this.ordreId,
+      quart: data.quart.present ? data.quart.value : this.quart,
+      ordreFabrication: data.ordreFabrication.present
+          ? data.ordreFabrication.value
+          : this.ordreFabrication,
       piecesProduites: data.piecesProduites.present
           ? data.piecesProduites.value
           : this.piecesProduites,
@@ -1331,10 +1292,10 @@ class DeclarationsProductionData extends DataClass
 
   @override
   String toString() {
-    return (StringBuffer('DeclarationsProductionData(')
+    return (StringBuffer('DeclarationProductionData(')
           ..write('id: $id, ')
-          ..write('quartId: $quartId, ')
-          ..write('ordreId: $ordreId, ')
+          ..write('quart: $quart, ')
+          ..write('ordreFabrication: $ordreFabrication, ')
           ..write('piecesProduites: $piecesProduites, ')
           ..write('piecesRebutees: $piecesRebutees')
           ..write(')'))
@@ -1343,69 +1304,69 @@ class DeclarationsProductionData extends DataClass
 
   @override
   int get hashCode =>
-      Object.hash(id, quartId, ordreId, piecesProduites, piecesRebutees);
+      Object.hash(id, quart, ordreFabrication, piecesProduites, piecesRebutees);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is DeclarationsProductionData &&
+      (other is DeclarationProductionData &&
           other.id == this.id &&
-          other.quartId == this.quartId &&
-          other.ordreId == this.ordreId &&
+          other.quart == this.quart &&
+          other.ordreFabrication == this.ordreFabrication &&
           other.piecesProduites == this.piecesProduites &&
           other.piecesRebutees == this.piecesRebutees);
 }
 
-class DeclarationsProductionCompanion
-    extends UpdateCompanion<DeclarationsProductionData> {
+class DeclarationProductionCompanion
+    extends UpdateCompanion<DeclarationProductionData> {
   final Value<int> id;
-  final Value<int> quartId;
-  final Value<int> ordreId;
+  final Value<int> quart;
+  final Value<int> ordreFabrication;
   final Value<int> piecesProduites;
   final Value<int> piecesRebutees;
-  const DeclarationsProductionCompanion({
+  const DeclarationProductionCompanion({
     this.id = const Value.absent(),
-    this.quartId = const Value.absent(),
-    this.ordreId = const Value.absent(),
+    this.quart = const Value.absent(),
+    this.ordreFabrication = const Value.absent(),
     this.piecesProduites = const Value.absent(),
     this.piecesRebutees = const Value.absent(),
   });
-  DeclarationsProductionCompanion.insert({
+  DeclarationProductionCompanion.insert({
     this.id = const Value.absent(),
-    required int quartId,
-    required int ordreId,
+    required int quart,
+    required int ordreFabrication,
     required int piecesProduites,
     required int piecesRebutees,
-  }) : quartId = Value(quartId),
-       ordreId = Value(ordreId),
+  }) : quart = Value(quart),
+       ordreFabrication = Value(ordreFabrication),
        piecesProduites = Value(piecesProduites),
        piecesRebutees = Value(piecesRebutees);
-  static Insertable<DeclarationsProductionData> custom({
+  static Insertable<DeclarationProductionData> custom({
     Expression<int>? id,
-    Expression<int>? quartId,
-    Expression<int>? ordreId,
+    Expression<int>? quart,
+    Expression<int>? ordreFabrication,
     Expression<int>? piecesProduites,
     Expression<int>? piecesRebutees,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (quartId != null) 'quart_id': quartId,
-      if (ordreId != null) 'ordre_id': ordreId,
+      if (quart != null) 'quart': quart,
+      if (ordreFabrication != null) 'ordre_fabrication': ordreFabrication,
       if (piecesProduites != null) 'pieces_produites': piecesProduites,
       if (piecesRebutees != null) 'pieces_rebutees': piecesRebutees,
     });
   }
 
-  DeclarationsProductionCompanion copyWith({
+  DeclarationProductionCompanion copyWith({
     Value<int>? id,
-    Value<int>? quartId,
-    Value<int>? ordreId,
+    Value<int>? quart,
+    Value<int>? ordreFabrication,
     Value<int>? piecesProduites,
     Value<int>? piecesRebutees,
   }) {
-    return DeclarationsProductionCompanion(
+    return DeclarationProductionCompanion(
       id: id ?? this.id,
-      quartId: quartId ?? this.quartId,
-      ordreId: ordreId ?? this.ordreId,
+      quart: quart ?? this.quart,
+      ordreFabrication: ordreFabrication ?? this.ordreFabrication,
       piecesProduites: piecesProduites ?? this.piecesProduites,
       piecesRebutees: piecesRebutees ?? this.piecesRebutees,
     );
@@ -1417,11 +1378,11 @@ class DeclarationsProductionCompanion
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (quartId.present) {
-      map['quart_id'] = Variable<int>(quartId.value);
+    if (quart.present) {
+      map['quart'] = Variable<int>(quart.value);
     }
-    if (ordreId.present) {
-      map['ordre_id'] = Variable<int>(ordreId.value);
+    if (ordreFabrication.present) {
+      map['ordre_fabrication'] = Variable<int>(ordreFabrication.value);
     }
     if (piecesProduites.present) {
       map['pieces_produites'] = Variable<int>(piecesProduites.value);
@@ -1434,10 +1395,10 @@ class DeclarationsProductionCompanion
 
   @override
   String toString() {
-    return (StringBuffer('DeclarationsProductionCompanion(')
+    return (StringBuffer('DeclarationProductionCompanion(')
           ..write('id: $id, ')
-          ..write('quartId: $quartId, ')
-          ..write('ordreId: $ordreId, ')
+          ..write('quart: $quart, ')
+          ..write('ordreFabrication: $ordreFabrication, ')
           ..write('piecesProduites: $piecesProduites, ')
           ..write('piecesRebutees: $piecesRebutees')
           ..write(')'))
@@ -1445,11 +1406,11 @@ class DeclarationsProductionCompanion
   }
 }
 
-class Arrets extends Table with TableInfo<Arrets, ArretsData> {
+class Arret extends Table with TableInfo<Arret, ArretData> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  Arrets(this.attachedDatabase, [this._alias]);
+  Arret(this.attachedDatabase, [this._alias]);
   late final GeneratedColumn<int> id = GeneratedColumn<int>(
     'id',
     aliasedName,
@@ -1459,13 +1420,13 @@ class Arrets extends Table with TableInfo<Arrets, ArretsData> {
     requiredDuringInsert: false,
     $customConstraints: 'NOT NULL PRIMARY KEY AUTOINCREMENT',
   );
-  late final GeneratedColumn<int> quartId = GeneratedColumn<int>(
-    'quart_id',
+  late final GeneratedColumn<int> quart = GeneratedColumn<int>(
+    'quart',
     aliasedName,
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL REFERENCES quarts(id)',
+    $customConstraints: 'NOT NULL REFERENCES quart(id)',
   );
   late final GeneratedColumn<int> debutUtc = GeneratedColumn<int>(
     'debut_utc',
@@ -1481,7 +1442,7 @@ class Arrets extends Table with TableInfo<Arrets, ArretsData> {
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL CHECK (fin_utc > debut_utc)',
+    $customConstraints: 'NOT NULL',
   );
   late final GeneratedColumn<String> categorie = GeneratedColumn<String>(
     'categorie',
@@ -1489,16 +1450,15 @@ class Arrets extends Table with TableInfo<Arrets, ArretsData> {
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-    $customConstraints: 'NOT NULL',
+    $customConstraints: 'NOT NULL CHECK (categorie IN (\'pause\', \'maintenance_preventive\', \'etalonnage\', \'panne\', \'changement_serie\', \'attente_matiere\', \'micro_arret\'))',
   );
   late final GeneratedColumn<String> commentaire = GeneratedColumn<String>(
     'commentaire',
     aliasedName,
-    false,
+    true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
-    $customConstraints: 'NOT NULL DEFAULT \'\'',
-    defaultValue: const CustomExpression('\'\''),
+    $customConstraints: 'NULL',
   );
   late final GeneratedColumn<String> ticketGmao = GeneratedColumn<String>(
     'ticket_gmao',
@@ -1511,7 +1471,7 @@ class Arrets extends Table with TableInfo<Arrets, ArretsData> {
   @override
   List<GeneratedColumn> get $columns => [
     id,
-    quartId,
+    quart,
     debutUtc,
     finUtc,
     categorie,
@@ -1522,20 +1482,20 @@ class Arrets extends Table with TableInfo<Arrets, ArretsData> {
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'arrets';
+  static const String $name = 'arret';
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  ArretsData map(Map<String, dynamic> data, {String? tablePrefix}) {
+  ArretData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return ArretsData(
+    return ArretData(
       id: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}id'],
       )!,
-      quartId: attachedDatabase.typeMapping.read(
+      quart: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
-        data['${effectivePrefix}quart_id'],
+        data['${effectivePrefix}quart'],
       )!,
       debutUtc: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
@@ -1552,7 +1512,7 @@ class Arrets extends Table with TableInfo<Arrets, ArretsData> {
       commentaire: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}commentaire'],
-      )!,
+      ),
       ticketGmao: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}ticket_gmao'],
@@ -1561,72 +1521,78 @@ class Arrets extends Table with TableInfo<Arrets, ArretsData> {
   }
 
   @override
-  Arrets createAlias(String alias) {
-    return Arrets(attachedDatabase, alias);
+  Arret createAlias(String alias) {
+    return Arret(attachedDatabase, alias);
   }
 
+  @override
+  List<String> get customConstraints => const ['CHECK(fin_utc > debut_utc)'];
   @override
   bool get dontWriteConstraints => true;
 }
 
-class ArretsData extends DataClass implements Insertable<ArretsData> {
+class ArretData extends DataClass implements Insertable<ArretData> {
   final int id;
-  final int quartId;
+  final int quart;
   final int debutUtc;
   final int finUtc;
   final String categorie;
-  final String commentaire;
+  final String? commentaire;
   final String? ticketGmao;
-  const ArretsData({
+  const ArretData({
     required this.id,
-    required this.quartId,
+    required this.quart,
     required this.debutUtc,
     required this.finUtc,
     required this.categorie,
-    required this.commentaire,
+    this.commentaire,
     this.ticketGmao,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
-    map['quart_id'] = Variable<int>(quartId);
+    map['quart'] = Variable<int>(quart);
     map['debut_utc'] = Variable<int>(debutUtc);
     map['fin_utc'] = Variable<int>(finUtc);
     map['categorie'] = Variable<String>(categorie);
-    map['commentaire'] = Variable<String>(commentaire);
+    if (!nullToAbsent || commentaire != null) {
+      map['commentaire'] = Variable<String>(commentaire);
+    }
     if (!nullToAbsent || ticketGmao != null) {
       map['ticket_gmao'] = Variable<String>(ticketGmao);
     }
     return map;
   }
 
-  ArretsCompanion toCompanion(bool nullToAbsent) {
-    return ArretsCompanion(
+  ArretCompanion toCompanion(bool nullToAbsent) {
+    return ArretCompanion(
       id: Value(id),
-      quartId: Value(quartId),
+      quart: Value(quart),
       debutUtc: Value(debutUtc),
       finUtc: Value(finUtc),
       categorie: Value(categorie),
-      commentaire: Value(commentaire),
+      commentaire: commentaire == null && nullToAbsent
+          ? const Value.absent()
+          : Value(commentaire),
       ticketGmao: ticketGmao == null && nullToAbsent
           ? const Value.absent()
           : Value(ticketGmao),
     );
   }
 
-  factory ArretsData.fromJson(
+  factory ArretData.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return ArretsData(
+    return ArretData(
       id: serializer.fromJson<int>(json['id']),
-      quartId: serializer.fromJson<int>(json['quartId']),
+      quart: serializer.fromJson<int>(json['quart']),
       debutUtc: serializer.fromJson<int>(json['debutUtc']),
       finUtc: serializer.fromJson<int>(json['finUtc']),
       categorie: serializer.fromJson<String>(json['categorie']),
-      commentaire: serializer.fromJson<String>(json['commentaire']),
+      commentaire: serializer.fromJson<String?>(json['commentaire']),
       ticketGmao: serializer.fromJson<String?>(json['ticketGmao']),
     );
   }
@@ -1635,36 +1601,36 @@ class ArretsData extends DataClass implements Insertable<ArretsData> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
-      'quartId': serializer.toJson<int>(quartId),
+      'quart': serializer.toJson<int>(quart),
       'debutUtc': serializer.toJson<int>(debutUtc),
       'finUtc': serializer.toJson<int>(finUtc),
       'categorie': serializer.toJson<String>(categorie),
-      'commentaire': serializer.toJson<String>(commentaire),
+      'commentaire': serializer.toJson<String?>(commentaire),
       'ticketGmao': serializer.toJson<String?>(ticketGmao),
     };
   }
 
-  ArretsData copyWith({
+  ArretData copyWith({
     int? id,
-    int? quartId,
+    int? quart,
     int? debutUtc,
     int? finUtc,
     String? categorie,
-    String? commentaire,
+    Value<String?> commentaire = const Value.absent(),
     Value<String?> ticketGmao = const Value.absent(),
-  }) => ArretsData(
+  }) => ArretData(
     id: id ?? this.id,
-    quartId: quartId ?? this.quartId,
+    quart: quart ?? this.quart,
     debutUtc: debutUtc ?? this.debutUtc,
     finUtc: finUtc ?? this.finUtc,
     categorie: categorie ?? this.categorie,
-    commentaire: commentaire ?? this.commentaire,
+    commentaire: commentaire.present ? commentaire.value : this.commentaire,
     ticketGmao: ticketGmao.present ? ticketGmao.value : this.ticketGmao,
   );
-  ArretsData copyWithCompanion(ArretsCompanion data) {
-    return ArretsData(
+  ArretData copyWithCompanion(ArretCompanion data) {
+    return ArretData(
       id: data.id.present ? data.id.value : this.id,
-      quartId: data.quartId.present ? data.quartId.value : this.quartId,
+      quart: data.quart.present ? data.quart.value : this.quart,
       debutUtc: data.debutUtc.present ? data.debutUtc.value : this.debutUtc,
       finUtc: data.finUtc.present ? data.finUtc.value : this.finUtc,
       categorie: data.categorie.present ? data.categorie.value : this.categorie,
@@ -1679,9 +1645,9 @@ class ArretsData extends DataClass implements Insertable<ArretsData> {
 
   @override
   String toString() {
-    return (StringBuffer('ArretsData(')
+    return (StringBuffer('ArretData(')
           ..write('id: $id, ')
-          ..write('quartId: $quartId, ')
+          ..write('quart: $quart, ')
           ..write('debutUtc: $debutUtc, ')
           ..write('finUtc: $finUtc, ')
           ..write('categorie: $categorie, ')
@@ -1694,7 +1660,7 @@ class ArretsData extends DataClass implements Insertable<ArretsData> {
   @override
   int get hashCode => Object.hash(
     id,
-    quartId,
+    quart,
     debutUtc,
     finUtc,
     categorie,
@@ -1704,9 +1670,9 @@ class ArretsData extends DataClass implements Insertable<ArretsData> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is ArretsData &&
+      (other is ArretData &&
           other.id == this.id &&
-          other.quartId == this.quartId &&
+          other.quart == this.quart &&
           other.debutUtc == this.debutUtc &&
           other.finUtc == this.finUtc &&
           other.categorie == this.categorie &&
@@ -1714,38 +1680,38 @@ class ArretsData extends DataClass implements Insertable<ArretsData> {
           other.ticketGmao == this.ticketGmao);
 }
 
-class ArretsCompanion extends UpdateCompanion<ArretsData> {
+class ArretCompanion extends UpdateCompanion<ArretData> {
   final Value<int> id;
-  final Value<int> quartId;
+  final Value<int> quart;
   final Value<int> debutUtc;
   final Value<int> finUtc;
   final Value<String> categorie;
-  final Value<String> commentaire;
+  final Value<String?> commentaire;
   final Value<String?> ticketGmao;
-  const ArretsCompanion({
+  const ArretCompanion({
     this.id = const Value.absent(),
-    this.quartId = const Value.absent(),
+    this.quart = const Value.absent(),
     this.debutUtc = const Value.absent(),
     this.finUtc = const Value.absent(),
     this.categorie = const Value.absent(),
     this.commentaire = const Value.absent(),
     this.ticketGmao = const Value.absent(),
   });
-  ArretsCompanion.insert({
+  ArretCompanion.insert({
     this.id = const Value.absent(),
-    required int quartId,
+    required int quart,
     required int debutUtc,
     required int finUtc,
     required String categorie,
     this.commentaire = const Value.absent(),
     this.ticketGmao = const Value.absent(),
-  }) : quartId = Value(quartId),
+  }) : quart = Value(quart),
        debutUtc = Value(debutUtc),
        finUtc = Value(finUtc),
        categorie = Value(categorie);
-  static Insertable<ArretsData> custom({
+  static Insertable<ArretData> custom({
     Expression<int>? id,
-    Expression<int>? quartId,
+    Expression<int>? quart,
     Expression<int>? debutUtc,
     Expression<int>? finUtc,
     Expression<String>? categorie,
@@ -1754,7 +1720,7 @@ class ArretsCompanion extends UpdateCompanion<ArretsData> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
-      if (quartId != null) 'quart_id': quartId,
+      if (quart != null) 'quart': quart,
       if (debutUtc != null) 'debut_utc': debutUtc,
       if (finUtc != null) 'fin_utc': finUtc,
       if (categorie != null) 'categorie': categorie,
@@ -1763,18 +1729,18 @@ class ArretsCompanion extends UpdateCompanion<ArretsData> {
     });
   }
 
-  ArretsCompanion copyWith({
+  ArretCompanion copyWith({
     Value<int>? id,
-    Value<int>? quartId,
+    Value<int>? quart,
     Value<int>? debutUtc,
     Value<int>? finUtc,
     Value<String>? categorie,
-    Value<String>? commentaire,
+    Value<String?>? commentaire,
     Value<String?>? ticketGmao,
   }) {
-    return ArretsCompanion(
+    return ArretCompanion(
       id: id ?? this.id,
-      quartId: quartId ?? this.quartId,
+      quart: quart ?? this.quart,
       debutUtc: debutUtc ?? this.debutUtc,
       finUtc: finUtc ?? this.finUtc,
       categorie: categorie ?? this.categorie,
@@ -1789,8 +1755,8 @@ class ArretsCompanion extends UpdateCompanion<ArretsData> {
     if (id.present) {
       map['id'] = Variable<int>(id.value);
     }
-    if (quartId.present) {
-      map['quart_id'] = Variable<int>(quartId.value);
+    if (quart.present) {
+      map['quart'] = Variable<int>(quart.value);
     }
     if (debutUtc.present) {
       map['debut_utc'] = Variable<int>(debutUtc.value);
@@ -1812,9 +1778,9 @@ class ArretsCompanion extends UpdateCompanion<ArretsData> {
 
   @override
   String toString() {
-    return (StringBuffer('ArretsCompanion(')
+    return (StringBuffer('ArretCompanion(')
           ..write('id: $id, ')
-          ..write('quartId: $quartId, ')
+          ..write('quart: $quart, ')
           ..write('debutUtc: $debutUtc, ')
           ..write('finUtc: $finUtc, ')
           ..write('categorie: $categorie, ')
@@ -1828,23 +1794,23 @@ class ArretsCompanion extends UpdateCompanion<ArretsData> {
 class DatabaseAtV2 extends GeneratedDatabase {
   DatabaseAtV2(QueryExecutor e) : super(e);
   late final Jets jets = Jets(this);
-  late final Postes postes = Postes(this);
-  late final Quarts quarts = Quarts(this);
-  late final OrdresFabrication ordresFabrication = OrdresFabrication(this);
-  late final DeclarationsProduction declarationsProduction =
-      DeclarationsProduction(this);
-  late final Arrets arrets = Arrets(this);
+  late final Poste poste = Poste(this);
+  late final Quart quart = Quart(this);
+  late final OrdreFabrication ordreFabrication = OrdreFabrication(this);
+  late final DeclarationProduction declarationProduction =
+      DeclarationProduction(this);
+  late final Arret arret = Arret(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     jets,
-    postes,
-    quarts,
-    ordresFabrication,
-    declarationsProduction,
-    arrets,
+    poste,
+    quart,
+    ordreFabrication,
+    declarationProduction,
+    arret,
   ];
   @override
   int get schemaVersion => 2;

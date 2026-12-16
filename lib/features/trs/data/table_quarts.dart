@@ -1,5 +1,4 @@
-// Définition drift de la table `quarts` : un quart d'un poste, borné par deux instants UTC.
-// Une contrainte CHECK cite sa propre colonne : c'est l'écriture prévue par drift.
+// Table `quart` : une période de travail d'un poste. Horodatages en UTC.
 // ignore_for_file: recursive_getters
 import 'package:drift/drift.dart';
 
@@ -7,14 +6,17 @@ import 'table_postes.dart';
 
 @DataClassName('QuartLigne')
 class Quarts extends Table {
+  @override
+  String get tableName => 'quart';
+
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get posteId => integer().references(Postes, #id)();
+
+  IntColumn get poste => integer().references(Postes, #id)();
+
   DateTimeColumn get debutUtc => dateTime()();
-  DateTimeColumn get finUtc =>
-      dateTime().check(finUtc.isBiggerThan(debutUtc))();
+
+  DateTimeColumn get finUtc => dateTime()();
 
   @override
-  List<Set<Column>> get uniqueKeys => [
-    {posteId, debutUtc},
-  ];
+  List<String> get customConstraints => ['CHECK (fin_utc > debut_utc)'];
 }

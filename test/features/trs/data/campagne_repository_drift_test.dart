@@ -7,6 +7,7 @@ import 'package:projet_fil_rouge/core/data/base_de_donnees.dart';
 import 'package:projet_fil_rouge/features/trs/data/campagne_fictive.dart';
 import 'package:projet_fil_rouge/features/trs/data/campagne_repository_drift.dart';
 import 'package:projet_fil_rouge/features/trs/data/lecteur_csv_texte.dart';
+import 'package:projet_fil_rouge/features/trs/data/table_arrets.dart';
 import 'package:projet_fil_rouge/features/trs/domain/entities/arret.dart';
 import 'package:projet_fil_rouge/features/trs/domain/entities/campagne.dart';
 import 'package:projet_fil_rouge/features/trs/domain/entities/declaration.dart';
@@ -37,6 +38,16 @@ void main() {
 
   final matin6 = DateTime.utc(2026, 10, 6, 4);
   final nuit24 = DateTime.utc(2026, 10, 24, 20);
+
+  test('les catégories de la base sont celles du domaine, même ordre', () {
+    expect(categoriesArret, [
+      for (final c in CategorieArret.values)
+        c.name.replaceAllMapped(
+          RegExp('[A-Z]'),
+          (m) => '_${m[0]!.toLowerCase()}',
+        ),
+    ]);
+  });
 
   group('campagne fictive', () {
     final campagne = campagneFictive();
@@ -133,7 +144,7 @@ void main() {
           f,
           Arret(
             categorie: categorie,
-            debutUtc: debut.subtract(const Duration(minutes: 60)),
+            debutUtc: debut.subtract(const Duration(minutes: 15)),
             finUtc: debut,
           ),
         );
@@ -251,9 +262,9 @@ void main() {
     test('accepte le point-virgule, les guillemets et Windows', () async {
       final rapport = await importer(
         '﻿"poste";"quart_debut_utc";"numero_of";"pieces_produites";"pieces_rebutees"\r\n'
-        'L4-P1;2026-10-24T20:00:00Z;OF-417;700;7\r\n'
-        'L4-P2;2026-10-24T20:00:00;OF-417;700;7\r\n'
-        'L4-P3;2026-10-24T20:00:00Z;OF-417\r\n',
+        'P1;2026-10-24T20:00:00Z;OF-CT-20;700;7\r\n'
+        'P2;2026-10-24T20:00:00;OF-CT-20;700;7\r\n'
+        'P3;2026-10-24T20:00:00Z;OF-CT-20\r\n',
       );
       expect(rapport.importees, 1);
       expect(rapport.rejets, [
@@ -263,7 +274,7 @@ void main() {
     });
 
     test('refuse un fichier sans les colonnes attendues, ou vide', () async {
-      for (final contenu in ['', 'poste,numero_of\nL4-P1,OF-417']) {
+      for (final contenu in ['', 'poste,numero_of\nP1,OF-CT-20']) {
         await expectLater(importer(contenu), throwsA(isA<SaisieRefusee>()));
       }
     });

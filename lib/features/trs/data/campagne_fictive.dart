@@ -1,12 +1,15 @@
 // Campagne FICTIVE de démonstration, d'après docs/usine_fictive.md : 6 postes, 90 quarts par
-// poste du 28 septembre au 27 octobre 2026. Graine fixe : toujours les mêmes données.
+// poste du 1er au 30 octobre 2026, un modèle différent à chaque quart. Graine fixe : toujours
+// les mêmes données. `jeu_demonstration.dart` l'enregistre dans la base.
 //
 // Quarts remarquables, au poste 1 sauf mention contraire :
-// - 6 octobre : matin, panne tronquée (D 93,8 %) ; après-midi, arrêts de référence (D 86,7 %) ;
+// - 6 octobre : matin, une panne (D 93,8 %) ; après-midi, arrêts de référence (D 86,7 %) ;
 //   nuit, sans arrêt (D 100,0 %) ;
 // - 7 octobre matin : maintenance pendant tout le quart, TRS non calculable ;
 // - nuit du 24 au 25 octobre, tous les postes : 540 min et aucune déclaration, à importer
 //   depuis docs/exemples/declarations_nuit_24_octobre.csv ; poste 2 : arrêts à saisir.
+import 'dart:math';
+
 import '../../../core/heure_de_paris.dart';
 import '../../../core/unites.dart';
 import '../domain/entities/arret.dart';
@@ -14,9 +17,11 @@ import '../domain/entities/campagne.dart';
 import '../domain/entities/declaration.dart';
 import '../domain/entities/quart.dart';
 
+const grainesDemonstration = 2026;
+
 /// Générateur congruentiel (Lehmer) : même suite dans le navigateur et dans les tests.
 class _Hasard {
-  int _etat = 2026;
+  int _etat = grainesDemonstration;
 
   int entre(int min, int max) {
     _etat = _etat * 16807 % 2147483647;
@@ -25,34 +30,49 @@ class _Hasard {
 }
 
 const _postes = [
-  ('Approvisionnement', 'Magasin robotisé de composants'),
+  ('Approvisionnement', 'Magasin robotisé'),
   ('Brasage', 'Îlot de brasage sélectif'),
   ('Contrôle visuel', 'Station de vision'),
   ('Vissage', 'Cobot de vissage'),
-  ('Étalonnage', 'Banc d’étalonnage automatique'),
+  ('Étalonnage et test', "Banc d'étalonnage automatique"),
   ('Conditionnement', 'Étiqueteuse et conditionneuse automatique'),
 ];
 
-/// Modèle, temps de cycle idéal en secondes (goulot de la ligne) et quantité d'un OF.
-const _modeles = [
-  ('CT-12', 25, 13000),
-  ('CT-15', 32, 10000),
-  ('CT-20', 40, 8000),
+/// Les 3 modèles : plage de mesure (°C), secondes par pièce sur chaque machine dans l'ordre des
+/// postes, et quantité lancée de leur OF. Le goulot est le temps le plus long : 25, 32 et 40 s.
+const modelesLigne4 = [
+  (
+    code: 'CT-12',
+    plageMaxC: 120,
+    tempsCycleS: [6, 22, 8, 14, 25, 10],
+    quantite: 28000,
+  ),
+  (
+    code: 'CT-15',
+    plageMaxC: 150,
+    tempsCycleS: [7, 26, 8, 14, 32, 10],
+    quantite: 20000,
+  ),
+  (
+    code: 'CT-20',
+    plageMaxC: 200,
+    tempsCycleS: [8, 30, 9, 15, 40, 10],
+    quantite: 18000,
+  ),
 ];
 
 const _quartsDeCampagne = 90;
-const _quartsParOf = 15;
 
 Campagne campagneFictive() {
   final hasard = _Hasard();
   final ordres = [
-    for (var i = 0; i < _quartsDeCampagne ~/ _quartsParOf; i++)
+    for (final (i, m) in modelesLigne4.indexed)
       OrdreFabrication(
         id: i + 1,
-        numero: 'OF-${412 + i}',
-        produit: 'Capteur ${_modeles[i % 3].$1}',
-        tempsCycleIdealS: _modeles[i % 3].$2,
-        quantiteLancee: _modeles[i % 3].$3,
+        numero: 'OF-${m.code}',
+        produit: 'Capteur ${m.code}',
+        tempsCycleIdealS: m.tempsCycleS.reduce(max),
+        quantiteLancee: m.quantite,
       ),
   ];
   final fiches = <FicheQuart>[];
@@ -60,7 +80,7 @@ Campagne campagneFictive() {
   var pannes = 0;
 
   for (var rang = 0; rang < _quartsDeCampagne; rang++) {
-    final jour = DateTime.utc(2026, 9, 28 + rang ~/ 3);
+    final jour = DateTime.utc(2026, 10, 1 + rang ~/ 3);
     final creneau = rang % 3; // matin, après-midi, nuit
     DateTime a(int heure) =>
         depuisParis(jour.year, jour.month, jour.day, heure);
@@ -69,11 +89,11 @@ Campagne campagneFictive() {
       finUtc: a(14 + 8 * creneau),
     );
     final dureeMin = quart.finUtc.difference(quart.debutUtc).inMinutes;
-    final ordre = ordres[rang ~/ _quartsParOf];
-    final nuitAImporter = jour.month == 10 && jour.day == 24 && creneau == 2;
+    final ordre = ordres[rang % ordres.length];
+    final nuitAImporter = jour.day == 24 && creneau == 2;
 
     for (var poste = 1; poste <= _postes.length; poste++) {
-      final reference = poste == 1 && jour.month == 10
+      final reference = poste == 1
           ? _quartDeReference(jour.day, creneau)
           : null;
       final prevus =
@@ -128,7 +148,7 @@ Campagne campagneFictive() {
   return Campagne(
     postes: [
       for (final (i, (nom, machine)) in _postes.indexed)
-        Poste(id: i + 1, code: 'L4-P${i + 1}', nom: nom, machine: machine),
+        Poste(id: i + 1, code: 'P${i + 1}', nom: nom, machine: machine),
     ],
     ordres: ordres,
     fiches: fiches,
@@ -142,7 +162,7 @@ List<_ArretPrevu>? _quartDeReference(int jour, int creneau) => switch ((
   jour,
   creneau,
 )) {
-  (6, 0) => [(categorie: .panne, debutMin: 450, dureeMin: 60)],
+  (6, 0) => [(categorie: .panne, debutMin: 450, dureeMin: 30)],
   (6, 1) => [
     (categorie: .pause, debutMin: 150, dureeMin: 30),
     (categorie: .panne, debutMin: 280, dureeMin: 45),
@@ -161,9 +181,8 @@ List<_ArretPrevu> _arretsAuHasard(
   int rang,
 ) {
   final prevus = <(CategorieArret, int)>[
-    // Nouvel OF : les composants changent aux postes 1 et 2.
-    if (rang > 0 && rang % _quartsParOf == 0 && poste <= 2)
-      (.changementSerie, hasard.entre(10, 20)),
+    // Nouveau modèle à chaque quart : les composants changent aux postes 1 et 2.
+    if (rang > 0 && poste <= 2) (.changementSerie, hasard.entre(10, 20)),
     if (poste == 5 && rang % 3 == 0) (.etalonnage, 20),
     for (var i = hasard.entre(1, 2); i > 0; i--) _imprevu(hasard),
     (.pause, 30),

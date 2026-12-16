@@ -1,25 +1,36 @@
-// Définition drift de la table `declarations_production` : une ligne par quart et par OF.
-// Une contrainte CHECK cite sa propre colonne : c'est l'écriture prévue par drift.
+// Table `declaration_production` : pièces produites et rebutées d'un quart pour un OF.
 // ignore_for_file: recursive_getters
 import 'package:drift/drift.dart';
 
 import 'table_ordres_fabrication.dart';
 import 'table_quarts.dart';
 
-@DataClassName('DeclarationLigne')
+@DataClassName('DeclarationProductionLigne')
 class DeclarationsProduction extends Table {
+  @override
+  String get tableName => 'declaration_production';
+
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get quartId => integer().references(Quarts, #id)();
-  IntColumn get ordreId => integer().references(OrdresFabrication, #id)();
+
+  IntColumn get quart => integer().references(Quarts, #id)();
+
+  IntColumn get ordreFabrication =>
+      integer().references(OrdresFabrication, #id)();
+
   IntColumn get piecesProduites =>
       integer().check(piecesProduites.isBiggerOrEqualValue(0))();
-  IntColumn get piecesRebutees => integer().check(
-    piecesRebutees.isBiggerOrEqualValue(0) &
-        piecesRebutees.isSmallerOrEqual(piecesProduites),
-  )();
 
+  IntColumn get piecesRebutees =>
+      integer().check(piecesRebutees.isBiggerOrEqualValue(0))();
+
+  /// Une seule déclaration par quart et par OF (motif d'import `declaration_en_double`).
   @override
   List<Set<Column>> get uniqueKeys => [
-    {quartId, ordreId},
+    {quart, ordreFabrication},
+  ];
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (pieces_rebutees <= pieces_produites)',
   ];
 }

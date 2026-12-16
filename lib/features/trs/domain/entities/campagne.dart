@@ -15,7 +15,7 @@ class Poste extends Equatable {
 
   final int id;
 
-  /// Code utilisé dans les fichiers CSV (ex. : `L4-P2`).
+  /// Code utilisé dans les fichiers CSV (ex. : `P2`).
   final String code;
   final String nom;
   final String machine;

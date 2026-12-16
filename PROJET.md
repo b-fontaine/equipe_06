@@ -54,7 +54,7 @@ Au 04/12/2026, sur une branche de travail, pas encore fusionné dans `main`.
 | 6 (TRS complet) | Calcul et cas non calculables codés et testés, nuit de 540 minutes testée | Cas d'acceptation (humains) ; valider les cas dégénérés |
 | 1, 2, 3 et socle S1, S2, S4, S5 | Pas commencées sur cette branche | Voir les points à trancher |
 
-Au 16/12/2026, sur la branche `feat/socle-trs` (elle contient la précédente), pas encore fusionné dans `main` : base version 2 (postes, quarts, ordres de fabrication, déclarations, arrêts), campagne fictive de 6 postes × 90 quarts, saisie des quarts, OF, pièces et arrêts, import CSV avec motifs de rejet, tableau de bord branché sur les calculs. Reste à faire : rôles `responsable` et `operateur`, export CSV des TRS, cas d'acceptation (humains).
+Au 16/12/2026, sur la branche `feat/socle-trs` (elle contient la précédente), pas encore fusionné dans `main` : base version 3 (tables de la PR 22 : postes, quarts, OF, déclarations, arrêts, machines, modèles, temps par machine, composants), campagne fictive de 6 postes × 90 quarts du 1er au 30 octobre 2026, saisie des quarts, OF, pièces et arrêts, import CSV avec motifs de rejet, tableau de bord branché sur les calculs. Reste à faire : rôles `responsable` et `operateur`, export CSV des TRS, cas d'acceptation (humains).
 
 À trancher par le gardien produit : `calculerTrsDuQuart` (écran d'accueil) applique les cas limites de l'énoncé (temps de marche nul ou aucune pièce : composantes à 0, TRS 0), alors que l'écran `/disponibilite` les affiche encore « non calculables » (dernière hypothèse ci-dessous).
 

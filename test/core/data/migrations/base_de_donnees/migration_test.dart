@@ -37,12 +37,25 @@ void main() {
     }
   });
 
-  test('le passage en version 2 garde les jets déjà enregistrés', () async {
-    const oldJetsData = [
-      v1.JetsData(id: 1, valeur: 12, dd: 10, reussi: 1, lanceLe: 1764633600),
+  // Les jets enregistrés en version 1 doivent survivre au passage en version 2.
+  test('migration from v1 to v2 does not corrupt data', () async {
+    final oldJetsData = <v1.JetsData>[
+      const v1.JetsData(
+        id: 1,
+        valeur: 12,
+        dd: 10,
+        reussi: 1,
+        lanceLe: 1764633600,
+      ),
     ];
-    const expectedNewJetsData = [
-      v2.JetsData(id: 1, valeur: 12, dd: 10, reussi: 1, lanceLe: 1764633600),
+    final expectedNewJetsData = <v2.JetsData>[
+      const v2.JetsData(
+        id: 1,
+        valeur: 12,
+        dd: 10,
+        reussi: 1,
+        lanceLe: 1764633600,
+      ),
     ];
 
     await verifier.testWithDataIntegrity(

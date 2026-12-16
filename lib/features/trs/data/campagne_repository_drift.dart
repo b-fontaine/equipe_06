@@ -7,7 +7,8 @@ import '../domain/entities/campagne.dart';
 import '../domain/entities/declaration.dart';
 import '../domain/entities/quart.dart';
 import '../domain/repositories/campagne_repository.dart';
-import 'campagne_fictive.dart';
+import 'jeu_demonstration.dart';
+import 'table_arrets.dart';
 
 class CampagneRepositoryDrift implements CampagneRepository {
   CampagneRepositoryDrift(this._base);
@@ -16,17 +17,18 @@ class CampagneRepositoryDrift implements CampagneRepository {
 
   @override
   Future<Campagne> lire() => _base.transaction(() async {
-    final postes = await _base.select(_base.postes).get();
-    if (postes.isEmpty) {
-      final campagne = campagneFictive();
-      await _remplir(campagne);
-      return campagne;
+    if (await _base.postes.count().getSingle() == 0) {
+      await chargerJeuDemonstration(_base);
     }
+    final postes = await _base.select(_base.postes).get();
+    final machines = {
+      for (final m in await _base.select(_base.machines).get()) m.poste: m.nom,
+    };
     final ordres = await _base.select(_base.ordresFabrication).get();
     final quarts =
         await (_base.select(_base.quarts)..orderBy([
               (t) => OrderingTerm.asc(t.debutUtc),
-              (t) => OrderingTerm.asc(t.posteId),
+              (t) => OrderingTerm.asc(t.poste),
             ]))
             .get();
     final arrets = await (_base.select(
@@ -37,32 +39,38 @@ class CampagneRepositoryDrift implements CampagneRepository {
     final cycles = {for (final o in ordres) o.id: o.tempsCycleIdealS};
     final arretsParQuart = <int, List<Arret>>{};
     for (final a in arrets) {
-      (arretsParQuart[a.quartId] ??= []).add(
+      (arretsParQuart[a.quart] ??= []).add(
         Arret(
           id: a.id,
-          categorie: a.categorie,
+          categorie:
+              CategorieArret.values[categoriesArret.indexOf(a.categorie)],
           debutUtc: a.debutUtc.toUtc(),
           finUtc: a.finUtc.toUtc(),
-          commentaire: a.commentaire,
+          commentaire: a.commentaire ?? '',
           ticketGmao: a.ticketGmao,
         ),
       );
     }
     final declarationsParQuart = <int, List<Declaration>>{};
     for (final d in declarations) {
-      (declarationsParQuart[d.quartId] ??= []).add(
+      (declarationsParQuart[d.quart] ??= []).add(
         Declaration(
           piecesProduites: d.piecesProduites,
           piecesRebutees: d.piecesRebutees,
-          tempsCycleIdealS: cycles[d.ordreId]!,
-          ordreId: d.ordreId,
+          tempsCycleIdealS: cycles[d.ordreFabrication]!,
+          ordreId: d.ordreFabrication,
         ),
       );
     }
     return Campagne(
       postes: [
         for (final p in postes)
-          Poste(id: p.id, code: p.code, nom: p.nom, machine: p.machine),
+          Poste(
+            id: p.id,
+            code: p.code,
+            nom: p.nom,
+            machine: machines[p.id] ?? '',
+          ),
       ],
       ordres: [
         for (final o in ordres)
@@ -78,7 +86,7 @@ class CampagneRepositoryDrift implements CampagneRepository {
         for (final q in quarts)
           FicheQuart(
             id: q.id,
-            posteId: q.posteId,
+            posteId: q.poste,
             quart: Quart(
               debutUtc: q.debutUtc.toUtc(),
               finUtc: q.finUtc.toUtc(),
@@ -90,52 +98,12 @@ class CampagneRepositoryDrift implements CampagneRepository {
     );
   });
 
-  Future<void> _remplir(Campagne c) => _base.batch((lot) {
-    lot.insertAll(_base.postes, [
-      for (final p in c.postes)
-        PostesCompanion.insert(
-          id: Value(p.id),
-          code: p.code,
-          nom: p.nom,
-          machine: p.machine,
-          ligne: 4,
-        ),
-    ]);
-    lot.insertAll(_base.ordresFabrication, [
-      for (final o in c.ordres)
-        OrdresFabricationCompanion.insert(
-          id: Value(o.id),
-          numeroOf: o.numero,
-          produit: o.produit,
-          quantiteLancee: o.quantiteLancee,
-          tempsCycleIdealS: o.tempsCycleIdealS,
-        ),
-    ]);
-    lot.insertAll(_base.quarts, [
-      for (final f in c.fiches)
-        QuartsCompanion.insert(
-          id: Value(f.id),
-          posteId: f.posteId,
-          debutUtc: f.quart.debutUtc,
-          finUtc: f.quart.finUtc,
-        ),
-    ]);
-    lot.insertAll(_base.arrets, [
-      for (final f in c.fiches)
-        for (final a in f.arrets) _ligneArret(f.id, a),
-    ]);
-    lot.insertAll(_base.declarationsProduction, [
-      for (final f in c.fiches)
-        for (final d in f.declarations) _ligneDeclaration(f.id, d),
-    ]);
-  });
-
   @override
   Future<void> creerQuart(int posteId, Quart quart) => _base
       .into(_base.quarts)
       .insert(
         QuartsCompanion.insert(
-          posteId: posteId,
+          poste: posteId,
           debutUtc: quart.debutUtc,
           finUtc: quart.finUtc,
         ),
@@ -161,7 +129,7 @@ class CampagneRepositoryDrift implements CampagneRepository {
   @override
   Future<void> enregistrerArret(int quartId, Arret arret) => _base
       .into(_base.arrets)
-      .insertOnConflictUpdate(_ligneArret(quartId, arret));
+      .insertOnConflictUpdate(ligneArret(quartId, arret));
 
   @override
   Future<void> supprimerArret(int arretId) =>
@@ -171,38 +139,18 @@ class CampagneRepositoryDrift implements CampagneRepository {
   Future<void> enregistrerDeclarations(List<DeclarationDeQuart> lignes) =>
       _base.batch((lot) {
         for (final (:quartId, :declaration) in lignes) {
-          final ligne = _ligneDeclaration(quartId, declaration);
+          final ligne = ligneDeclaration(quartId, declaration);
           lot.insert(
             _base.declarationsProduction,
             ligne,
             onConflict: DoUpdate(
               (_) => ligne,
               target: [
-                _base.declarationsProduction.quartId,
-                _base.declarationsProduction.ordreId,
+                _base.declarationsProduction.quart,
+                _base.declarationsProduction.ordreFabrication,
               ],
             ),
           );
         }
       });
-
-  ArretsCompanion _ligneArret(int quartId, Arret a) => ArretsCompanion.insert(
-    id: Value.absentIfNull(a.id),
-    quartId: quartId,
-    debutUtc: a.debutUtc.toUtc(),
-    finUtc: a.finUtc.toUtc(),
-    categorie: a.categorie,
-    commentaire: Value(a.commentaire),
-    ticketGmao: Value(a.ticketGmao),
-  );
-
-  DeclarationsProductionCompanion _ligneDeclaration(
-    int quartId,
-    Declaration d,
-  ) => DeclarationsProductionCompanion.insert(
-    quartId: quartId,
-    ordreId: d.ordreId!,
-    piecesProduites: d.piecesProduites,
-    piecesRebutees: d.piecesRebutees,
-  );
 }

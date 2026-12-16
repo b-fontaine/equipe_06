@@ -124,7 +124,7 @@
       "references": [],
       "type": "table",
       "data": {
-        "name": "postes",
+        "name": "poste",
         "was_declared_in_moor": false,
         "columns": [
           {
@@ -170,16 +170,6 @@
             "dsl_features": []
           },
           {
-            "name": "machine",
-            "getter_name": "machine",
-            "moor_type": "string",
-            "nullable": false,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
             "name": "ligne",
             "getter_name": "ligne",
             "moor_type": "int",
@@ -202,7 +192,7 @@
       ],
       "type": "table",
       "data": {
-        "name": "quarts",
+        "name": "quart",
         "was_declared_in_moor": false,
         "columns": [
           {
@@ -222,14 +212,14 @@
             ]
           },
           {
-            "name": "poste_id",
-            "getter_name": "posteId",
+            "name": "poste",
+            "getter_name": "poste",
             "moor_type": "int",
             "nullable": false,
             "customConstraints": null,
-            "defaultConstraints": "REFERENCES postes (id)",
+            "defaultConstraints": "REFERENCES poste (id)",
             "dialectAwareDefaultConstraints": {
-              "sqlite": "REFERENCES postes (id)"
+              "sqlite": "REFERENCES poste (id)"
             },
             "default_dart": null,
             "default_client_dart": null,
@@ -237,7 +227,7 @@
               {
                 "foreign_key": {
                   "to": {
-                    "table": "postes",
+                    "table": "poste",
                     "column": "id"
                   },
                   "initially_deferred": false,
@@ -265,41 +255,13 @@
             "customConstraints": null,
             "default_dart": null,
             "default_client_dart": null,
-            "dsl_features": [
-              {
-                "check": {
-                  "dart_expression": {
-                    "elements": [
-                      {
-                        "lexeme": "ComparableExpr",
-                        "import_uri": "package:drift/src/runtime/query_builder/query_builder.dart"
-                      },
-                      "(",
-                      {
-                        "lexeme": "finUtc",
-                        "tag": "finUtc"
-                      },
-                      ").isBiggerThan(",
-                      {
-                        "lexeme": "debutUtc",
-                        "tag": "debutUtc"
-                      },
-                      ")"
-                    ]
-                  }
-                }
-              }
-            ]
+            "dsl_features": []
           }
         ],
         "is_virtual": false,
         "without_rowid": false,
-        "constraints": [],
-        "unique_keys": [
-          [
-            "poste_id",
-            "debut_utc"
-          ]
+        "constraints": [
+          "CHECK (fin_utc > debut_utc)"
         ]
       }
     },
@@ -308,7 +270,7 @@
       "references": [],
       "type": "table",
       "data": {
-        "name": "ordres_fabrication",
+        "name": "ordre_fabrication",
         "was_declared_in_moor": false,
         "columns": [
           {
@@ -375,7 +337,7 @@
                         "lexeme": "quantiteLancee",
                         "tag": "quantiteLancee"
                       },
-                      ").isBiggerThanValue(0)"
+                      ").isBiggerOrEqualValue(1)"
                     ]
                   }
                 }
@@ -404,7 +366,7 @@
                         "lexeme": "tempsCycleIdealS",
                         "tag": "tempsCycleIdealS"
                       },
-                      ").isBiggerThanValue(0)"
+                      ").isBiggerOrEqualValue(1)"
                     ]
                   }
                 }
@@ -425,7 +387,7 @@
       ],
       "type": "table",
       "data": {
-        "name": "declarations_production",
+        "name": "declaration_production",
         "was_declared_in_moor": false,
         "columns": [
           {
@@ -445,14 +407,14 @@
             ]
           },
           {
-            "name": "quart_id",
-            "getter_name": "quartId",
+            "name": "quart",
+            "getter_name": "quart",
             "moor_type": "int",
             "nullable": false,
             "customConstraints": null,
-            "defaultConstraints": "REFERENCES quarts (id)",
+            "defaultConstraints": "REFERENCES quart (id)",
             "dialectAwareDefaultConstraints": {
-              "sqlite": "REFERENCES quarts (id)"
+              "sqlite": "REFERENCES quart (id)"
             },
             "default_dart": null,
             "default_client_dart": null,
@@ -460,7 +422,7 @@
               {
                 "foreign_key": {
                   "to": {
-                    "table": "quarts",
+                    "table": "quart",
                     "column": "id"
                   },
                   "initially_deferred": false,
@@ -471,14 +433,14 @@
             ]
           },
           {
-            "name": "ordre_id",
-            "getter_name": "ordreId",
+            "name": "ordre_fabrication",
+            "getter_name": "ordreFabrication",
             "moor_type": "int",
             "nullable": false,
             "customConstraints": null,
-            "defaultConstraints": "REFERENCES ordres_fabrication (id)",
+            "defaultConstraints": "REFERENCES ordre_fabrication (id)",
             "dialectAwareDefaultConstraints": {
-              "sqlite": "REFERENCES ordres_fabrication (id)"
+              "sqlite": "REFERENCES ordre_fabrication (id)"
             },
             "default_dart": null,
             "default_client_dart": null,
@@ -486,7 +448,7 @@
               {
                 "foreign_key": {
                   "to": {
-                    "table": "ordres_fabrication",
+                    "table": "ordre_fabrication",
                     "column": "id"
                   },
                   "initially_deferred": false,
@@ -547,22 +509,7 @@
                         "lexeme": "piecesRebutees",
                         "tag": "piecesRebutees"
                       },
-                      ").isBiggerOrEqualValue(0) & ",
-                      {
-                        "lexeme": "ComparableExpr",
-                        "import_uri": "package:drift/src/runtime/query_builder/query_builder.dart"
-                      },
-                      "(",
-                      {
-                        "lexeme": "piecesRebutees",
-                        "tag": "piecesRebutees"
-                      },
-                      ").isSmallerOrEqual(",
-                      {
-                        "lexeme": "piecesProduites",
-                        "tag": "piecesProduites"
-                      },
-                      ")"
+                      ").isBiggerOrEqualValue(0)"
                     ]
                   }
                 }
@@ -572,11 +519,13 @@
         ],
         "is_virtual": false,
         "without_rowid": false,
-        "constraints": [],
+        "constraints": [
+          "CHECK (pieces_rebutees <= pieces_produites)"
+        ],
         "unique_keys": [
           [
-            "quart_id",
-            "ordre_id"
+            "quart",
+            "ordre_fabrication"
           ]
         ]
       }
@@ -588,7 +537,7 @@
       ],
       "type": "table",
       "data": {
-        "name": "arrets",
+        "name": "arret",
         "was_declared_in_moor": false,
         "columns": [
           {
@@ -608,14 +557,14 @@
             ]
           },
           {
-            "name": "quart_id",
-            "getter_name": "quartId",
+            "name": "quart",
+            "getter_name": "quart",
             "moor_type": "int",
             "nullable": false,
             "customConstraints": null,
-            "defaultConstraints": "REFERENCES quarts (id)",
+            "defaultConstraints": "REFERENCES quart (id)",
             "dialectAwareDefaultConstraints": {
-              "sqlite": "REFERENCES quarts (id)"
+              "sqlite": "REFERENCES quart (id)"
             },
             "default_dart": null,
             "default_client_dart": null,
@@ -623,7 +572,7 @@
               {
                 "foreign_key": {
                   "to": {
-                    "table": "quarts",
+                    "table": "quart",
                     "column": "id"
                   },
                   "initially_deferred": false,
@@ -651,31 +600,7 @@
             "customConstraints": null,
             "default_dart": null,
             "default_client_dart": null,
-            "dsl_features": [
-              {
-                "check": {
-                  "dart_expression": {
-                    "elements": [
-                      {
-                        "lexeme": "ComparableExpr",
-                        "import_uri": "package:drift/src/runtime/query_builder/query_builder.dart"
-                      },
-                      "(",
-                      {
-                        "lexeme": "finUtc",
-                        "tag": "finUtc"
-                      },
-                      ").isBiggerThan(",
-                      {
-                        "lexeme": "debutUtc",
-                        "tag": "debutUtc"
-                      },
-                      ")"
-                    ]
-                  }
-                }
-              }
-            ]
+            "dsl_features": []
           },
           {
             "name": "categorie",
@@ -685,19 +610,34 @@
             "customConstraints": null,
             "default_dart": null,
             "default_client_dart": null,
-            "dsl_features": [],
-            "type_converter": {
-              "dart_expr": "const EnumNameConverter<CategorieArret>(CategorieArret.values)",
-              "dart_type_name": "CategorieArret"
-            }
+            "dsl_features": [
+              {
+                "check": {
+                  "dart_expression": {
+                    "elements": [
+                      {
+                        "lexeme": "categorie",
+                        "tag": "categorie"
+                      },
+                      ".isIn(",
+                      {
+                        "lexeme": "categoriesArret",
+                        "import_uri": "package:projet_fil_rouge/features/trs/data/table_arrets.dart"
+                      },
+                      ")"
+                    ]
+                  }
+                }
+              }
+            ]
           },
           {
             "name": "commentaire",
             "getter_name": "commentaire",
             "moor_type": "string",
-            "nullable": false,
+            "nullable": true,
             "customConstraints": null,
-            "default_dart": "const CustomExpression('\\'\\'')",
+            "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
           },
@@ -714,7 +654,9 @@
         ],
         "is_virtual": false,
         "without_rowid": false,
-        "constraints": []
+        "constraints": [
+          "CHECK (fin_utc > debut_utc)"
+        ]
       }
     }
   ],
@@ -729,47 +671,47 @@
       ]
     },
     {
-      "name": "postes",
+      "name": "poste",
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"postes\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"code\" TEXT NOT NULL UNIQUE, \"nom\" TEXT NOT NULL, \"machine\" TEXT NOT NULL, \"ligne\" INTEGER NOT NULL);"
+          "sql": "CREATE TABLE IF NOT EXISTS \"poste\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"code\" TEXT NOT NULL UNIQUE, \"nom\" TEXT NOT NULL, \"ligne\" INTEGER NOT NULL);"
         }
       ]
     },
     {
-      "name": "quarts",
+      "name": "quart",
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"quarts\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"poste_id\" INTEGER NOT NULL REFERENCES postes (id), \"debut_utc\" INTEGER NOT NULL, \"fin_utc\" INTEGER NOT NULL CHECK(\"fin_utc\" > \"debut_utc\"), UNIQUE (\"poste_id\", \"debut_utc\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"quart\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"poste\" INTEGER NOT NULL REFERENCES poste (id), \"debut_utc\" INTEGER NOT NULL, \"fin_utc\" INTEGER NOT NULL, CHECK (fin_utc > debut_utc));"
         }
       ]
     },
     {
-      "name": "ordres_fabrication",
+      "name": "ordre_fabrication",
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"ordres_fabrication\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"numero_of\" TEXT NOT NULL UNIQUE, \"produit\" TEXT NOT NULL, \"quantite_lancee\" INTEGER NOT NULL CHECK(\"quantite_lancee\" > 0), \"temps_cycle_ideal_s\" INTEGER NOT NULL CHECK(\"temps_cycle_ideal_s\" > 0));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"ordre_fabrication\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"numero_of\" TEXT NOT NULL UNIQUE, \"produit\" TEXT NOT NULL, \"quantite_lancee\" INTEGER NOT NULL CHECK(\"quantite_lancee\" >= 1), \"temps_cycle_ideal_s\" INTEGER NOT NULL CHECK(\"temps_cycle_ideal_s\" >= 1));"
         }
       ]
     },
     {
-      "name": "declarations_production",
+      "name": "declaration_production",
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"declarations_production\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"quart_id\" INTEGER NOT NULL REFERENCES quarts (id), \"ordre_id\" INTEGER NOT NULL REFERENCES ordres_fabrication (id), \"pieces_produites\" INTEGER NOT NULL CHECK(\"pieces_produites\" >= 0), \"pieces_rebutees\" INTEGER NOT NULL CHECK(\"pieces_rebutees\" >= 0 AND \"pieces_rebutees\" <= \"pieces_produites\"), UNIQUE (\"quart_id\", \"ordre_id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"declaration_production\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"quart\" INTEGER NOT NULL REFERENCES quart (id), \"ordre_fabrication\" INTEGER NOT NULL REFERENCES ordre_fabrication (id), \"pieces_produites\" INTEGER NOT NULL CHECK(\"pieces_produites\" >= 0), \"pieces_rebutees\" INTEGER NOT NULL CHECK(\"pieces_rebutees\" >= 0), UNIQUE (\"quart\", \"ordre_fabrication\"), CHECK (pieces_rebutees <= pieces_produites));"
         }
       ]
     },
     {
-      "name": "arrets",
+      "name": "arret",
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"arrets\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"quart_id\" INTEGER NOT NULL REFERENCES quarts (id), \"debut_utc\" INTEGER NOT NULL, \"fin_utc\" INTEGER NOT NULL CHECK(\"fin_utc\" > \"debut_utc\"), \"categorie\" TEXT NOT NULL, \"commentaire\" TEXT NOT NULL DEFAULT '', \"ticket_gmao\" TEXT NULL);"
+          "sql": "CREATE TABLE IF NOT EXISTS \"arret\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"quart\" INTEGER NOT NULL REFERENCES quart (id), \"debut_utc\" INTEGER NOT NULL, \"fin_utc\" INTEGER NOT NULL, \"categorie\" TEXT NOT NULL CHECK(\"categorie\" IN ('pause', 'maintenance_preventive', 'etalonnage', 'panne', 'changement_serie', 'attente_matiere', 'micro_arret')), \"commentaire\" TEXT NULL, \"ticket_gmao\" TEXT NULL, CHECK (fin_utc > debut_utc));"
         }
       ]
     }
