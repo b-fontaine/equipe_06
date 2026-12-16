@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bibliothèque 3D des machines</title>
 <meta name="claude:search" content="Catalogue interactif de 65 machines de production et du bureau des méthodes modélisées en 3D et animées : tours, centres d'usinage, presses, lasers, robots, imprimantes 3D, fours, métrologie. Un showroom 3D sombre présente chaque machine en mouvement avec repères d'organes, fiche technique et téléchargement du fichier CAO au format STEP, à l'unité ou en archive complète. Sorte de catalogue industriel numérique ou de configurateur produit, avec filtres par domaine et matrice d'aide au choix des procédés.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/fonts/archivo.css">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1416);--ink:light-dark(#111618,#eef2f3);--mute:light-dark(#5a666c,#9fadb3);--line:light-dark(#e2e6e8,#263035);--panel:light-dark(#f2f4f5,#151c1f);--acc:#ff6a2b;--acc2:#ff8b55;--deep:#0d1a1d;--deep2:#16292d;--on:#eef4f5;--onm:#93a8ad}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -260,10 +258,10 @@ footer p{margin:0;max-width:95ch}
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/GLTFLoader.js"></script>
+<script src="vendor/three/OrbitControls.js"></script>
+<script src="vendor/three/RoomEnvironment.js"></script>
 <script>
 {
 const DOMC={'1':'#4aa3c8','2':'#9b72d6','3':'#e2553a','4':'#f0a020','5':'#2fb58a','6':'#d0569a','7':'#c47a3c','8':'#5b7ff0','9':'#8a99a2'};
@@ -516,8 +514,8 @@ function renderGrid(){
   if(dlState==='none')disableDl();
 }
 function renderGrille(){
-  const [h,...rows]=D.grille;
-  $('tab').innerHTML='<thead><tr>'+h.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,j)=>`<td class="${j===2||j===3?'it':''}">${esc(c)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+  const [[titre],h,...rows]=D.grille;
+  $('tab').innerHTML='<caption>'+esc(titre)+'</caption><thead><tr>'+h.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,j)=>`<td class="${j===2||j===3?'it':''}">${esc(c)}</td>`).join('')+'</tr>').join('')+'</tbody>';
 }
 function fromHash(){const id=decodeURIComponent(location.hash.slice(1));const i=D.machines.findIndex(m=>m.id===id);if(i>=0){if(i!==cur)load(i)}else if(cur<0)load(0)}
 function go(i){const n=D.machines.length;location.hash=D.machines[(i+n)%n].id}
@@ -542,7 +540,7 @@ async function saveStep(id){
     await d.save({filename:fname(m),data:txt});toast(fname(m)+' enregistré');
   }catch(e){toast(e&&e.code==='declined'?'Téléchargement annulé':'Échec du téléchargement'+(e&&e.code?' ('+e.code+')':''))}
 }
-function loadZip(){return window.JSZip?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+function loadZip(){return window.JSZip?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/jszip/jszip.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
 async function saveAll(){
   const d=await getDl();if(!d){toast('Le téléchargement n’est pas disponible dans cette vue.');return}
   const b=$('dl-all'),lab=b.querySelector('span'),old=lab.textContent;b.disabled=true;
