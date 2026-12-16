@@ -37,6 +37,12 @@ class JetsPage extends StatelessWidget {
           ),
         ],
       ),
+      // Hors de la barre : sur mobile, elle n'a pas la place pour un bouton de plus.
+      floatingActionButton: FloatingActionButton(
+        tooltip: 'Disponibilité du quart',
+        onPressed: () => Navigator.pushNamed(context, '/disponibilite'),
+        child: const Icon(Icons.timer_outlined),
+      ),
       body: BlocConsumer<JetsCubit, JetsState>(
         // Effet ponctuel : listenWhen choisit les états à écouter (ceux qui portent une
         // alerte) ; le motif du listener refait le test pour lire le message sans « ! ».
@@ -99,7 +105,7 @@ class _Contenu extends StatelessWidget {
         final large = contraintes.maxWidth >= 900;
         final marge = large ? 32.0 : 16.0;
         return SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(marge, haut, marge, 32),
+          padding: EdgeInsets.fromLTRB(marge, haut, marge, 96),
           child: Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: large ? 1040 : 640),
