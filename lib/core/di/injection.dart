@@ -32,6 +32,7 @@ import '../../features/trs/domain/usecases/enregistrer_arret.dart';
 import '../../features/trs/domain/usecases/enregistrer_declaration.dart';
 import '../../features/trs/domain/usecases/importer_declarations.dart';
 import '../../features/trs/domain/usecases/lire_campagne.dart';
+import '../../features/trs/domain/usecases/reinitialiser_donnees.dart';
 import '../../features/trs/domain/usecases/supprimer_arret.dart';
 import '../../features/trs/presentation/campagne_cubit.dart';
 import '../../features/trs/presentation/disponibilite_cubit.dart';
@@ -134,6 +135,9 @@ void configurerDependances({
   sl.registerFactory<SupprimerDeclaration>(
     () => SupprimerDeclaration(sl(), utilisateur: sl()),
   );
+  sl.registerFactory<ReinitialiserDonnees>(
+    () => ReinitialiserDonnees(sl(), utilisateur: sl()),
+  );
   sl.registerFactory<CampagneCubit>(
     () => CampagneCubit(
       lireCampagne: sl(),
@@ -150,6 +154,7 @@ void configurerDependances({
       modifierOrdre: sl(),
       supprimerOrdre: sl(),
       supprimerDeclaration: sl(),
+      reinitialiserDonnees: sl(),
     ),
   );
 }

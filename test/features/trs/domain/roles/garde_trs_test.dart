@@ -24,6 +24,8 @@ class _Depot implements CampagneRepository {
   @override
   Future<Campagne> lire() async => throw UnimplementedError();
   @override
+  Future<void> reinitialiser() async => ecritures++;
+  @override
   Future<void> creerQuart(int posteId, Quart quart) async => ecritures++;
   @override
   Future<void> creerOrdre({

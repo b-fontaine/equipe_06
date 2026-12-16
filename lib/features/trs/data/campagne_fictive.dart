@@ -181,13 +181,21 @@ List<_ArretPrevu> _arretsAuHasard(
   int rang,
 ) {
   final prevus = <(CategorieArret, int)>[
-    // Nouveau modèle à chaque quart : les composants changent aux postes 1 et 2.
+    // Nouveau modèle à chaque quart : les composants changent aux postes 1, 2 et 4.
     if (rang > 0 && poste <= 2) (.changementSerie, hasard.entre(10, 20)),
     if (poste == 5 && rang % 3 == 0) (.etalonnage, 20),
     for (var i = hasard.entre(1, 2); i > 0; i--) _imprevu(hasard),
     (.pause, 30),
     for (var i = hasard.entre(1, 3); i > 0; i--) _imprevu(hasard),
   ];
+  if (rang > 0 && poste == 4) {
+    // Remplace un petit arrêt, sans nouveau tirage : le volume du jeu et le TRS des autres
+    // postes ne changent pas.
+    final petit = prevus.indexWhere(
+      (p) => p.$1 == .microArret || p.$1 == .attenteMatiere,
+    );
+    prevus[max(petit, 0)] = (.changementSerie, 10 + rang * 7 % 11);
+  }
   final trancheMin = dureeQuartMin ~/ prevus.length;
   return [
     for (final (i, (categorie, dureeMin)) in prevus.indexed)
