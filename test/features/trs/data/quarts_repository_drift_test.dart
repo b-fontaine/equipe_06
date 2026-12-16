@@ -7,6 +7,7 @@ import 'package:projet_fil_rouge/features/trs/data/quarts_repository_drift.dart'
 import 'package:projet_fil_rouge/features/trs/domain/entities/arret.dart';
 import 'package:projet_fil_rouge/features/trs/domain/entities/quart.dart';
 import 'package:projet_fil_rouge/features/trs/domain/regles/disponibilite.dart';
+import 'package:projet_fil_rouge/features/trs/domain/regles/trs.dart';
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -137,4 +138,20 @@ void main() {
     expect(lu.arrets, isEmpty);
     expect(lu.declarations, isEmpty);
   });
+  test(
+    'performance, qualité et TRS lus en base : 85,5 %, 97,5 %, 72,2 %',
+    () async {
+      final id = await quartDeReference();
+      final lu = await QuartsRepositoryDrift(base, quartId: id).quartConsulte();
+
+      final trs = calculerTrs(
+        calculerTemps(lu.quart, lu.arrets),
+        lu.declarations,
+      );
+
+      expect(trs.performance, 855);
+      expect(trs.qualite, 975);
+      expect(trs.trs, 722);
+    },
+  );
 }
