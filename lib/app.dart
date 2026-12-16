@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/di/injection.dart';
+import 'core/domain/roles/role.dart';
+import 'core/domain/roles/utilisateur_courant.dart';
 import 'core/presentation/role_cubit.dart';
 import 'core/presentation/theme_app.dart';
 import 'features/jets/presentation/jets_cubit.dart';
@@ -20,6 +22,8 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // L'accueil TRS démarre en responsable ; l'exemple jets garde le rôle de départ de l'utilisateur simulé.
+    if (accueilTrs) sl<UtilisateurCourantSimule>().role = Role.responsable;
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => sl<RoleCubit>()),

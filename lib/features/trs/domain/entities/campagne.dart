@@ -84,6 +84,16 @@ class Campagne extends Equatable {
   /// Triées par début de quart.
   final List<FicheQuart> fiches;
 
+  /// Vue réduite à un poste (ce que voit un opérateur).
+  Campagne pourPoste(int posteId) => Campagne(
+    postes: postes,
+    ordres: ordres,
+    fiches: [
+      for (final f in fiches)
+        if (f.posteId == posteId) f,
+    ],
+  );
+
   @override
   List<Object?> get props => [postes, ordres, fiches];
 }

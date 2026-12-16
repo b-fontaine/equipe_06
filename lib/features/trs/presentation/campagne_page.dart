@@ -5,7 +5,17 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'dart:typed_data';
+
+import '../../../core/di/injection.dart';
+import '../../../core/domain/roles/role.dart';
+import '../../../core/domain/roles/require_role.dart';
+import '../../../core/domain/roles/utilisateur_courant.dart';
 import '../../../core/heure_de_paris.dart';
+import '../../../core/presentation/role_cubit.dart';
+import '../../../core/presentation/selecteur_de_role.dart';
+import '../domain/usecases/choisir_identite.dart';
+import '../domain/usecases/exporter_trs.dart';
 import '../domain/entities/arret.dart';
 import '../domain/entities/campagne.dart';
 import '../domain/entities/declaration.dart';
@@ -22,7 +32,17 @@ class CampagnePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('TRS de la ligne 4')),
+      appBar: AppBar(
+        title: const Text('TRS de la ligne 4'),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8),
+            child: SelecteurDeRole(roles: [Role.responsable, Role.operateur]),
+          ),
+          _ChoixPosteOperateur(),
+          _BoutonExport(),
+        ],
+      ),
       body: BlocBuilder<CampagneCubit, CampagneState>(
         builder: (context, etat) => switch (etat) {
           CampagneChargement() => const Center(
@@ -43,8 +63,30 @@ class _Contenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<CampagneCubit>();
-    final quarts = quartsDuJour(etat.campagne, etat.jour);
-    final entete = _Choix(etat);
+    final role = context.watch<RoleCubit>().state;
+    final poste = sl<UtilisateurCourant>().posteId;
+    if (role == Role.operateur && poste == null) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: Text(
+            'Choisissez votre poste dans la barre du haut.',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
+    // L'opérateur ne voit que son poste ; le responsable voit toute la ligne.
+    final vue = role == Role.operateur
+        ? CampagnePret(
+            campagne: etat.campagne.pourPoste(poste!),
+            jour: etat.jour,
+            posteId: poste,
+            debutUtc: etat.debutUtc,
+          )
+        : etat;
+    final quarts = quartsDuJour(vue.campagne, vue.jour);
+    final entete = _Choix(vue);
     if (quarts.isEmpty) {
       return ListView(
         padding: const EdgeInsets.all(32),
@@ -56,10 +98,18 @@ class _Contenu extends StatelessWidget {
       );
     }
     return TableauTrs(
-      donnees: donneesDuTableau(etat),
-      choisi: rangDuQuart(etat, quarts),
+      donnees: donneesDuTableau(vue),
+      choisi: rangDuQuart(vue, quarts),
       surQuart: (i) => cubit.choisirQuart(quarts[i].debutUtc),
       surRegulariser: (panne) {
+        if (role != Role.responsable) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Régulariser une panne : réservé au responsable.'),
+            ),
+          );
+          return;
+        }
         for (final fiche in etat.campagne.fiches) {
           for (final arret in fiche.arrets) {
             if (arret.id == panne.arretId) {
@@ -70,9 +120,9 @@ class _Contenu extends StatelessWidget {
         }
       },
       entete: entete,
-      saisie: switch (ficheChoisie(etat)) {
+      saisie: switch (ficheChoisie(vue)) {
         null => null,
-        final fiche => _Saisie(etat.campagne, fiche),
+        final fiche => _Saisie(vue.campagne, fiche),
       },
     );
   }
@@ -87,6 +137,7 @@ class _Choix extends StatelessWidget {
   Widget build(BuildContext context) {
     final cubit = context.read<CampagneCubit>();
     final theme = Theme.of(context);
+    final responsable = context.watch<RoleCubit>().state == Role.responsable;
     final CampagnePret(:campagne, :jour, :posteId) = etat;
     final jours = [
       for (final f in [campagne.fiches.first, campagne.fiches.last])
@@ -140,40 +191,45 @@ class _Choix extends StatelessWidget {
                         ),
                   icon: const Icon(Icons.chevron_right_rounded),
                 ),
-                FilledButton.icon(
-                  onPressed: () => _importer(context, cubit),
-                  icon: const Icon(Icons.upload_file_rounded),
-                  label: const Text('Importer un CSV'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () =>
-                      saisirQuart(context, cubit, campagne, posteId),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Nouveau quart'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () => saisirOrdre(context, cubit),
-                  icon: const Icon(Icons.add_rounded),
-                  label: const Text('Nouvel OF'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                Text('Poste', style: theme.textTheme.titleMedium),
-                for (final p in campagne.postes)
-                  ChoiceChip(
-                    label: Text('${p.id} · ${p.nom}'),
-                    selected: p.id == posteId,
-                    shape: const StadiumBorder(),
-                    onSelected: (_) => cubit.choisirPoste(p.id),
+                if (responsable)
+                  FilledButton.icon(
+                    onPressed: () => _importer(context, cubit),
+                    icon: const Icon(Icons.upload_file_rounded),
+                    label: const Text('Importer un CSV'),
+                  ),
+                if (responsable)
+                  OutlinedButton.icon(
+                    onPressed: () =>
+                        saisirQuart(context, cubit, campagne, posteId),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('Nouveau quart'),
+                  ),
+                if (responsable)
+                  OutlinedButton.icon(
+                    onPressed: () => saisirOrdre(context, cubit),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('Nouvel OF'),
                   ),
               ],
             ),
+            if (responsable) ...[
+              const SizedBox(height: 16),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  Text('Poste', style: theme.textTheme.titleMedium),
+                  for (final p in campagne.postes)
+                    ChoiceChip(
+                      label: Text('${p.id} · ${p.nom}'),
+                      selected: p.id == posteId,
+                      shape: const StadiumBorder(),
+                      onSelected: (_) => cubit.choisirPoste(p.id),
+                    ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
@@ -242,6 +298,7 @@ class _Saisie extends StatelessWidget {
     final cubit = context.read<CampagneCubit>();
     final theme = Theme.of(context);
     final ordres = {for (final o in campagne.ordres) o.id: o};
+    final responsable = context.watch<RoleCubit>().state == Role.responsable;
 
     Future<void> supprimer(Arret arret) async {
       final messager = ScaffoldMessenger.of(context);
@@ -266,21 +323,23 @@ class _Saisie extends StatelessWidget {
           if (a.commentaire.isNotEmpty) a.commentaire,
         ].join(' · '),
       ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            tooltip: 'Modifier l’arrêt',
-            onPressed: () => saisirArret(context, cubit, fiche, a),
-            icon: const Icon(Icons.edit_rounded),
-          ),
-          IconButton(
-            tooltip: 'Supprimer l’arrêt',
-            onPressed: () => supprimer(a),
-            icon: const Icon(Icons.delete_outline_rounded),
-          ),
-        ],
-      ),
+      trailing: !responsable
+          ? null
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'Modifier l’arrêt',
+                  onPressed: () => saisirArret(context, cubit, fiche, a),
+                  icon: const Icon(Icons.edit_rounded),
+                ),
+                IconButton(
+                  tooltip: 'Supprimer l’arrêt',
+                  onPressed: () => supprimer(a),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                ),
+              ],
+            ),
     );
 
     Widget ligneDeclaration(Declaration d) => ListTile(
@@ -292,11 +351,14 @@ class _Saisie extends StatelessWidget {
         '${d.piecesRebutees} rebutées · ${ordres[d.ordreId]!.produit} · '
         'cycle ${d.tempsCycleIdealS} s',
       ),
-      trailing: IconButton(
-        tooltip: 'Corriger la déclaration',
-        onPressed: () => saisirDeclaration(context, cubit, campagne, fiche, d),
-        icon: const Icon(Icons.edit_rounded),
-      ),
+      trailing: !responsable
+          ? null
+          : IconButton(
+              tooltip: 'Corriger la déclaration',
+              onPressed: () =>
+                  saisirDeclaration(context, cubit, campagne, fiche, d),
+              icon: const Icon(Icons.edit_rounded),
+            ),
     );
 
     final arrets = _Bloc(
@@ -383,4 +445,82 @@ class _Bloc extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Pour l'opérateur : son poste, choisi dans la barre (il ne saisit que là).
+class _ChoixPosteOperateur extends StatelessWidget {
+  const _ChoixPosteOperateur();
+
+  @override
+  Widget build(BuildContext context) {
+    final role = context.watch<RoleCubit>().state;
+    if (role != Role.operateur) return const SizedBox.shrink();
+    return BlocBuilder<CampagneCubit, CampagneState>(
+      builder: (context, etat) {
+        if (etat is! CampagnePret) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(right: 8),
+          child: SizedBox(
+            width: 260,
+            child: DropdownButton<int>(
+              isExpanded: true,
+              hint: const Text('Choisir mon poste'),
+              value: sl<UtilisateurCourant>().posteId,
+              items: [
+                for (final p in etat.campagne.postes)
+                  DropdownMenuItem(
+                    value: p.id,
+                    child: Text('${p.code} · ${p.nom}'),
+                  ),
+              ],
+              onChanged: (id) {
+                sl<ChoisirPoste>()(id);
+                context.read<CampagneCubit>().choisirPoste(id!);
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Export CSV des TRS : réservé au responsable.
+class _BoutonExport extends StatelessWidget {
+  const _BoutonExport();
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.watch<RoleCubit>().state != Role.responsable) {
+      return const SizedBox.shrink();
+    }
+    return BlocBuilder<CampagneCubit, CampagneState>(
+      builder: (context, etat) => IconButton(
+        tooltip: 'Exporter les TRS en CSV',
+        icon: const Icon(Icons.file_download_outlined),
+        onPressed: etat is CampagnePret
+            ? () => _exporter(context, etat.campagne)
+            : null,
+      ),
+    );
+  }
+}
+
+Future<void> _exporter(BuildContext context, Campagne campagne) async {
+  final messager = ScaffoldMessenger.of(context);
+  try {
+    final csv = sl<ExporterTrs>()(campagne);
+    final lieu = await FilePicker.saveFile(
+      dialogTitle: 'Exporter les TRS',
+      fileName: 'trs_ligne_4.csv',
+      bytes: Uint8List.fromList(utf8.encode(csv)),
+    );
+    messager.showSnackBar(
+      SnackBar(
+        content: Text(lieu == null ? 'Export annulé.' : 'TRS exportés.'),
+      ),
+    );
+  } on AccesRefuse catch (refus) {
+    messager.showSnackBar(SnackBar(content: Text('$refus')));
+  }
 }

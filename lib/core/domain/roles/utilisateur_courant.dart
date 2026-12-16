@@ -8,13 +8,17 @@ abstract interface class UtilisateurCourant {
   String get identifiant;
 
   Role get role;
+
+  /// Poste de l'opérateur (identifiant du poste dans la campagne) ; nul sinon.
+  int? get posteId;
 }
 
-/// Implémentation de démonstration : le rôle est modifiable à tout moment.
+/// Implémentation de démonstration : le rôle et le poste sont modifiables à tout moment.
 class UtilisateurCourantSimule implements UtilisateurCourant {
   UtilisateurCourantSimule({
     this.identifiant = 'pseudo-demo-1',
     this.role = Role.joueur,
+    this.posteId,
   });
 
   @override
@@ -22,4 +26,7 @@ class UtilisateurCourantSimule implements UtilisateurCourant {
 
   @override
   Role role;
+
+  @override
+  int? posteId;
 }

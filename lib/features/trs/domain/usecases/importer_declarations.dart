@@ -2,6 +2,8 @@
 import '../entities/declaration.dart';
 import '../entities/saisie_refusee.dart';
 import '../repositories/campagne_repository.dart';
+import '../../../../core/domain/roles/utilisateur_courant.dart';
+import '../roles/garde_trs.dart';
 import '../services/lecteur_csv.dart';
 
 /// Motifs de rejet de l'énoncé, plus `of_inconnu` (que l'énoncé ne prévoit pas).
@@ -22,7 +24,11 @@ typedef Rejet = ({int ligne, MotifRejet motif});
 typedef RapportImport = ({int importees, List<Rejet> rejets});
 
 class ImporterDeclarations {
-  ImporterDeclarations(this._repository, this._lecteur);
+  ImporterDeclarations(
+    this._repository,
+    this._lecteur, {
+    UtilisateurCourant? utilisateur,
+  }) : _utilisateur = utilisateur ?? utilisateurParDefaut();
 
   static const colonnes = {
     'poste',
@@ -37,9 +43,11 @@ class ImporterDeclarations {
 
   final CampagneRepository _repository;
   final LecteurCsv _lecteur;
+  final UtilisateurCourant _utilisateur;
 
   /// Les lignes valides sont importées, les autres reviennent avec leur motif.
   Future<RapportImport> call(String contenu) async {
+    gardeResponsable.verifier(_utilisateur);
     if (contenu.length > tailleMaxCaracteres) {
       throw const SaisieRefusee('Fichier refusé : plus de 200 Ko.');
     }

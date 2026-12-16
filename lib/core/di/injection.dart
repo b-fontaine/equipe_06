@@ -18,6 +18,8 @@ import '../../features/trs/domain/services/lecteur_csv.dart';
 import '../../features/trs/domain/usecases/consulter_disponibilite.dart';
 import '../../features/trs/domain/usecases/creer_ordre.dart';
 import '../../features/trs/domain/usecases/creer_quart.dart';
+import '../../features/trs/domain/usecases/choisir_identite.dart';
+import '../../features/trs/domain/usecases/exporter_trs.dart';
 import '../../features/trs/domain/usecases/enregistrer_arret.dart';
 import '../../features/trs/domain/usecases/enregistrer_declaration.dart';
 import '../../features/trs/domain/usecases/importer_declarations.dart';
@@ -86,16 +88,24 @@ void configurerDependances({
   );
   sl.registerLazySingleton<LecteurCsv>(LecteurCsvTexte.new);
   sl.registerFactory<LireCampagne>(() => LireCampagne(sl()));
-  sl.registerFactory<EnregistrerArret>(() => EnregistrerArret(sl()));
-  sl.registerFactory<SupprimerArret>(() => SupprimerArret(sl()));
+  sl.registerFactory<EnregistrerArret>(
+    () => EnregistrerArret(sl(), utilisateur: sl()),
+  );
+  sl.registerFactory<SupprimerArret>(
+    () => SupprimerArret(sl(), utilisateur: sl()),
+  );
   sl.registerFactory<EnregistrerDeclaration>(
-    () => EnregistrerDeclaration(sl()),
+    () => EnregistrerDeclaration(sl(), utilisateur: sl()),
   );
-  sl.registerFactory<CreerQuart>(() => CreerQuart(sl()));
-  sl.registerFactory<CreerOrdre>(() => CreerOrdre(sl()));
+  sl.registerFactory<CreerQuart>(() => CreerQuart(sl(), utilisateur: sl()));
+  sl.registerFactory<CreerOrdre>(() => CreerOrdre(sl(), utilisateur: sl()));
   sl.registerFactory<ImporterDeclarations>(
-    () => ImporterDeclarations(sl(), sl()),
+    () => ImporterDeclarations(sl(), sl(), utilisateur: sl()),
   );
+  sl.registerFactory<ChoisirPoste>(
+    () => ChoisirPoste(sl<UtilisateurCourantSimule>()),
+  );
+  sl.registerFactory<ExporterTrs>(() => ExporterTrs(utilisateur: sl()));
   sl.registerFactory<CampagneCubit>(
     () => CampagneCubit(
       lireCampagne: sl(),

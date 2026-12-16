@@ -1,12 +1,16 @@
-// Cas d'usage : créer un ordre de fabrication (OF) avec son temps de cycle idéal.
+// Cas d'usage : créer un ordre de fabrication (OF) avec son temps de cycle idéal. Réservé au responsable.
+import '../../../../core/domain/roles/utilisateur_courant.dart';
 import '../entities/campagne.dart';
 import '../entities/saisie_refusee.dart';
 import '../repositories/campagne_repository.dart';
+import '../roles/garde_trs.dart';
 
 class CreerOrdre {
-  CreerOrdre(this._repository);
+  CreerOrdre(this._repository, {UtilisateurCourant? utilisateur})
+    : _utilisateur = utilisateur ?? utilisateurParDefaut();
 
   final CampagneRepository _repository;
+  final UtilisateurCourant _utilisateur;
 
   Future<void> call(
     Campagne campagne, {
@@ -15,6 +19,7 @@ class CreerOrdre {
     required int quantiteLancee,
     required int tempsCycleIdealS,
   }) async {
+    gardeResponsable.verifier(_utilisateur);
     if (numero.trim().isEmpty || produit.trim().isEmpty) {
       throw const SaisieRefusee('Le numéro et le produit sont obligatoires.');
     }
