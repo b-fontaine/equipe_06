@@ -2,6 +2,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:projet_fil_rouge/core/data/base_de_donnees.dart';
+import 'package:projet_fil_rouge/features/trs/domain/entities/arret.dart';
 
 void main() {
   late BaseDeDonnees base;
@@ -64,4 +65,42 @@ void main() {
 
     await expectLater(insertion, throwsA(isA<SqliteException>()));
   });
+
+  test(
+    'la base refuse un arrêt sans quart et plus de rebuts que de pièces',
+    () async {
+      final arret = base
+          .into(base.arrets)
+          .insert(
+            ArretsCompanion.insert(
+              quartId: 999,
+              debutUtc: DateTime.utc(2026, 10, 6, 4),
+              finUtc: DateTime.utc(2026, 10, 6, 5),
+              categorie: CategorieArret.panne,
+            ),
+          );
+      await expectLater(arret, throwsA(isA<SqliteException>()));
+
+      final declaration = base
+          .into(base.declarationsProduction)
+          .insert(
+            DeclarationsProductionCompanion.insert(
+              quartId: 1,
+              ordreId: 1,
+              piecesProduites: 10,
+              piecesRebutees: 11,
+            ),
+          );
+      await expectLater(
+        declaration,
+        throwsA(
+          isA<SqliteException>().having(
+            (e) => e.message,
+            'contrainte',
+            contains('CHECK'),
+          ),
+        ),
+      );
+    },
+  );
 }
