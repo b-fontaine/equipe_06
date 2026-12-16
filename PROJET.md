@@ -70,11 +70,11 @@ Hypothèses de calcul, à valider par le gardien produit :
 
 ## Rôles dans l'équipe
 
-À compléter. Dans une équipe de 3, les rôles se cumulent ; dans une équipe de 5, le dernier rôle s'ajoute. Dans tous les cas, chacun relit au moins une PR d'un autre.
+L'équipe 06 compte 5 membres : chacun tient un rôle distinct, présenté ci-dessous. Dans une équipe de 3, les rôles se cumulent ; dans une équipe de 5, le dernier rôle s'ajoute. Dans tous les cas, chacun relit au moins une PR d'un autre membre.
 
 | Rôle | Ce qu'il tient | Identifiant GitHub |
 |---|---|---|
-| Gardien produit | ce fichier, le glossaire d'équipe, les cas d'acceptation | legoasduffkillian-cmyk |
+| Gardien produit | ce fichier, le glossaire d'équipe ([`docs/glossaire.md`](docs/glossaire.md)), les cas d'acceptation | legoasduffkillian-cmyk |
 | Gardien des données | modèle, migrations, seed, import CSV, fuseaux et UTC | evancomaguennou |
 | Gardien du harnais et de la CI | `AGENTS.md`, garde-fous de l'agent (permissions et hooks : `.claude/settings.json`, `.agents/hooks.json`), test d'architecture sur les unités, GitHub Actions | Swarty199 |
 | Gardien conformité (équipe de 4 ou 5) | fiche de conformité, anonymisation des opérateurs, contact avec le RSSI | baptoeuf |
