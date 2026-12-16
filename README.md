@@ -207,6 +207,17 @@ Cet extrait est le hook réellement utilisé. Le mode de permission (`permission
 
 `"onFailure": "block"` bloque l'appel quand le hook échoue pour une raison que Claude Code détecte lui-même (délai de 30 secondes dépassé, par exemple). Le `|| exit 2` final rend le hook « fail-closed » : si `dart` est absent du PATH ou si le script ne compile pas, le code de sortie devient 2 et l'appel est bloqué (sans lui, seul un refus explicite du script bloque, et toute autre erreur laisse passer). Les règles `deny` de `.claude/settings.json` restent actives : le hook s'y ajoute. Il a les mêmes limites que le moteur dont il hérite (chaînes de texte examinées, scripts et chemins construits dynamiquement non vus, terminal humain hors contrôle). Vérification manuelle sans risque, dans Git Bash : `echo '{"hook_event_name":"PreToolUse","cwd":"<racine>","tool_name":"Bash","tool_input":{"command":"cat .env"}}' | dart tool/garde_fou_claude.dart`, puis `echo $?`. Elle doit afficher le motif « les fichiers .env contiennent les secrets locaux… » et le code 2. Un refus pour un autre motif ne prouve pas que cette règle fonctionne : l'entrée vide, par exemple, est elle aussi refusée.
 
+### Hook PostToolUse : `flutter test` après chaque modification de code
+
+Exigence du thème B. Déclaré dans `.claude/settings.json` (partagé : tout le monde l'a), il lance `flutter test` après un `Edit`, un `Write` ou un `MultiEdit`.
+
+- **Quand.** Seulement si le fichier modifié peut changer le résultat : `.dart` de `lib/`, `test/` et `tool/`, scénarios `.feature` de `test/`, `pubspec.yaml`. Une retouche de `README.md`, de `JOURNAL.md` ou de la documentation ne lance rien. Un appel illisible lance la suite. Le chemin est jugé depuis la racine du projet (`CLAUDE_PROJECT_DIR`, sinon le `cwd` de l'appel, sinon le dossier courant) : `docs/exemples/lib/demo.dart` ne lance rien. Un chemin absolu hors de la racine lance la suite (dans le doute, on vérifie). La casse du chemin est ignorée, comme sous Windows.
+- **Quoi.** Toujours la suite complète, jamais un sous-ensemble.
+- **Résultat.** Succès : silence. Échec : code de sortie 2, la fin de la sortie de `flutter test` (60 lignes) est renvoyée à l'agent. Le hook s'exécute après l'outil : il ne bloque rien.
+- **Coût.** Environ 25 secondes par modification de code une fois le projet généré (`build_runner`) ; le délai maximal est de 300 secondes : au-delà, Claude Code abandonne le hook et perd sa sortie, sans diagnostic ; la suite doit donc rester sous cinq minutes. Sans fichiers générés, les tests échouent à la compilation et l'agent reçoit cette erreur.
+- **Limites.** Les fichiers modifiés par une commande shell (`Bash`, `PowerShell`) ne déclenchent rien ; la CI reste le contrôle qui fait foi. `dart` doit être dans le PATH de Git Bash, comme pour le garde-fou.
+- **Fichiers.** `tool/hook_post_edition.dart` (modifier ce script demande une confirmation, règle `ask`), `test/tool/hook_post_edition_test.dart`.
+
 ### Limites connues du garde-fou Claude Code
 
 Relevées par une revue automatisée de la branche (04/12/2026) et laissées telles quelles, car les corriger alourdirait le harnais. La revue peut avoir manqué d'autres cas.
@@ -260,7 +271,7 @@ Relevées par une revue automatisée de la branche (04/12/2026) et laissées tel
 ├── tool/
 │   ├── drift_worker.dart         source du worker drift du web
 │   └── garde_fou_agent.dart      garde-fou de l'agent pour Antigravity (testé par test/tool/)
-└── web/                          page d'accueil web, sqlite3.wasm, drift_worker.dart.js
+└── web/                          page d'accueil web, sqlite3.wasm, drift_worker.dart.js, catalogue-machines-3d/ (65 machines)
 ```
 
 ## Fichiers binaires du web

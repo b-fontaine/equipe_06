@@ -38,7 +38,7 @@ Les six règles de calcul du TRS sont celles de l'énoncé du projet. Les formul
 | **Campagne de mesure** | Période de collecte des données de production. Environ 30 jours, soit 90 quarts par poste. | — |
 | **Goulot** | Poste qui fixe le rythme de la ligne, car c'est le plus lent. Ici, le banc d'étalonnage. | 25 s, 32 s ou 40 s selon le capteur |
 | **Temps de cycle idéal** | Temps nécessaire pour produire une pièce sans aucun arrêt, en secondes. Celui de la ligne est celui du goulot. | 25 s pour le CT-12 |
-| **Changement de série** | Arrêt pour passer d'un capteur à un autre : il faut changer les composants aux postes 1 et 2. | 10 à 20 min (proposition) |
+| **Changement de série** | Arrêt pour passer d'un capteur à un autre : il faut changer les composants aux postes 1, 2 et 4. | 10 à 20 min (proposition) |
 | **Cause d'arrêt** | Catégorie d'un arrêt, saisie avec lui. | `changement_serie`, `attente_matiere` |
 | **Ordre de fabrication (OF)** | Commande de production : produit, quantité et temps de cycle idéal. Reporté au sprint. | — |
 | **Déclaration** | Donnée de production d'un quart : pièces produites et rebutées. Saisie par un opérateur, ou importée depuis un fichier CSV. | — |
