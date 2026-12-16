@@ -18,7 +18,7 @@ HotVision fabrique une gamme de trois capteurs de température (fictifs). Ils so
 | CT-15 | jusqu'à 150 °C | voir « Composants par modèle » | 32 s |
 | CT-20 | jusqu'à 200 °C | voir « Composants par modèle » | 40 s |
 
-Passer d'un modèle à l'autre demande de changer les composants aux postes 1 (approvisionnement) et 2 (brasage) : ces arrêts relèvent de la catégorie `changement_serie`.
+Passer d'un modèle à l'autre demande de changer les composants aux postes 1 (approvisionnement), 2 (brasage) et 4 (vissage) : ces arrêts relèvent de la catégorie `changement_serie` (décidé dans l'issue #21).
 
 ## La ligne 4
 
@@ -61,7 +61,7 @@ Les temps de cycle idéaux sont en secondes (suffixe `S` dans le code). Ce sont 
 - Le brasage est plus long pour les modèles plus chauds (profil de température plus long).
 - L'étalonnage a plus de points de mesure pour les modèles plus chauds : c'est lui qui fixe le rythme de la ligne.
 - Capacité théorique sur 8 h (480 min, sans arrêt) : CT-12, 1 152 pièces ; CT-15, 900 pièces ; CT-20, 720 pièces.
-- Un changement de modèle dure 10 à 20 minutes aux postes 1 et 2 (proposition, à compter comme `changement_serie`).
+- Un changement de modèle dure 10 à 20 minutes aux postes 1, 2 et 4 (proposition, à compter comme `changement_serie`).
 
 ## Composants par modèle
 
@@ -79,7 +79,7 @@ Composants fictifs : aucune référence de fournisseur réel. Les quantités son
 | Étiquette de modèle | 1 | 1 | 1 |
 
 - Les composants communs (carte, petits composants passifs, étiquette) restent identiques d'un modèle à l'autre.
-- Le changement de modèle impose de changer le boîtier, le connecteur, le joint et l'élément sensible : d'où les 10 à 20 minutes de changement aux postes 1 et 2.
+- Le changement de modèle impose de changer le boîtier, le connecteur, le joint et l'élément sensible : d'où les 10 à 20 minutes de changement aux postes 1, 2 et 4.
 
 ## Campagne de mesure
 
@@ -129,8 +129,8 @@ Direction générale
 
 ## Points à trancher par l'équipe
 
-- Validation des temps par machine (proposition ci-dessus).
-- Validation des composants par modèle (proposition dans « Composants par modèle »).
-- Répartition des volumes entre les trois modèles (égale par défaut).
-- Liste des causes d'arrêt par machine (par exemple `attente_matiere` au poste 1, `changement_serie` aux postes 2 et 4).
-- Validation des machines ajoutées par rapport au spec (magasin robotisé, banc d'étalonnage, étiqueteuse).
+- Temps par machine : validés (accord du gardien produit, issue #21).
+- Composants par modèle : à valider par le gardien produit (proposition dans « Composants par modèle »).
+- Répartition des volumes entre les trois modèles : égale, validée (issue #21).
+- Causes d'arrêt, décidées dans l'issue #21 : `attente_matiere` au poste 1 ; `changement_serie` aux postes 1, 2 et 4 ; `etalonnage` au poste 5. Il n'y a pas de cause `reglage`.
+- Machines ajoutées par rapport au spec (magasin robotisé, banc d'étalonnage, étiqueteuse) : à valider par le gardien produit.
