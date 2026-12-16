@@ -34,13 +34,21 @@ class CampagnePage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('TRS de la ligne 4'),
-        actions: const [
-          Padding(
+        actions: [
+          const Padding(
             padding: EdgeInsets.symmetric(horizontal: 8),
             child: SelecteurDeRole(roles: [Role.responsable, Role.operateur]),
           ),
-          _ChoixPosteOperateur(),
-          _BoutonExport(),
+          const _ChoixPosteOperateur(),
+          if (context.watch<RoleCubit>().state == Role.responsable)
+            IconButton(
+              tooltip: 'Gestion des données',
+              icon: const Icon(Icons.edit_note),
+              onPressed: () => Navigator.of(
+                context,
+              ).pushNamed('/gestion', arguments: context.read<CampagneCubit>()),
+            ),
+          const _BoutonExport(),
         ],
       ),
       body: BlocBuilder<CampagneCubit, CampagneState>(

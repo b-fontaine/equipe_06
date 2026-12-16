@@ -39,6 +39,34 @@ class _Depot implements CampagneRepository {
   @override
   Future<void> enregistrerDeclarations(List<DeclarationDeQuart> lignes) async =>
       ecritures++;
+  @override
+  Future<int> creerPoste({
+    required String code,
+    required String nom,
+    required String machine,
+  }) async => ecritures++;
+  @override
+  Future<void> modifierPoste(
+    int posteId, {
+    required String nom,
+    required String machine,
+  }) async => ecritures++;
+  @override
+  Future<void> supprimerPoste(int posteId) async => ecritures++;
+  @override
+  Future<void> supprimerQuart(int quartId) async => ecritures++;
+  @override
+  Future<void> modifierOrdre(
+    int ordreId, {
+    required String produit,
+    required int quantiteLancee,
+    required int tempsCycleIdealS,
+  }) async => ecritures++;
+  @override
+  Future<void> supprimerOrdre(int ordreId) async => ecritures++;
+  @override
+  Future<void> supprimerDeclaration(int quartId, int ordreId) async =>
+      ecritures++;
 }
 
 UtilisateurCourant _utilisateur(Role role, {int? poste}) =>
