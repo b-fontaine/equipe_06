@@ -45,6 +45,19 @@ void main() {
     expect(find.text('requis 480 min, marche 360 min'), findsOneWidget);
   });
 
+  testWidgets(
+    'le texte cite les postes 1, 2 et 4 pour le changement de série',
+    (tester) async {
+      await ouvrir(tester);
+      expect(
+        find.textContaining(
+          'postes 1 (approvisionnement), 2 (brasage) et 4 (vissage)',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('une saisie refusée garde le formulaire ouvert avec le motif', (
     tester,
   ) async {
