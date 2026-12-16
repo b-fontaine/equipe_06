@@ -17,6 +17,7 @@ class DisponibilitePage extends StatelessWidget {
           DisponibiliteChargement() => const Center(
             child: CircularProgressIndicator(),
           ),
+          DisponibiliteErreur(:final message) => Center(child: Text(message)),
           DisponibilitePret(
             :final requis,
             :final marche,

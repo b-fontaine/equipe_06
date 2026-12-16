@@ -30,7 +30,8 @@ class QuartsRepositoryDrift implements QuartsRepository {
   Future<QuartObserve> quartConsulte() async {
     final ligne = await (_base.select(
       _base.quarts,
-    )..where((q) => q.id.equals(_quartId))).getSingle();
+    )..where((q) => q.id.equals(_quartId))).getSingleOrNull();
+    if (ligne == null) throw Exception('Quart $_quartId introuvable.');
 
     final arrets =
         await (_base.select(_base.arrets)

@@ -15,6 +15,16 @@ final class DisponibiliteChargement extends DisponibiliteState {
   const DisponibiliteChargement();
 }
 
+/// La lecture a échoué (quart introuvable, base indisponible).
+final class DisponibiliteErreur extends DisponibiliteState {
+  const DisponibiliteErreur(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}
+
 /// La disponibilité est calculée ; [dixiemes] est nul si elle ne peut pas l'être.
 final class DisponibilitePret extends DisponibiliteState {
   const DisponibilitePret({

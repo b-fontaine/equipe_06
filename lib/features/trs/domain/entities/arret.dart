@@ -21,12 +21,29 @@ class Arret extends Equatable {
     required this.categorie,
     required this.debutUtc,
     required this.finUtc,
+    this.id,
+    this.commentaire = '',
+    this.ticketGmao,
   });
 
   final CategorieArret categorie;
   final DateTime debutUtc;
   final DateTime finUtc;
 
+  /// Nul tant que l'arrêt n'est pas enregistré.
+  final int? id;
+
+  /// Texte libre ; jamais de nom de personne.
+  final String commentaire;
+  final String? ticketGmao;
+
   @override
-  List<Object?> get props => [categorie, debutUtc, finUtc];
+  List<Object?> get props => [
+    categorie,
+    debutUtc,
+    finUtc,
+    id,
+    commentaire,
+    ticketGmao,
+  ];
 }
