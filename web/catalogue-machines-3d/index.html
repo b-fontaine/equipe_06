@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bibliothèque 3D des machines</title>
+<meta name="claude:search" content="Catalogue interactif de 65 machines de production et du bureau des méthodes modélisées en 3D et animées : tours, centres d'usinage, presses, lasers, robots, imprimantes 3D, fours, métrologie. Un showroom 3D sombre présente chaque machine en mouvement avec repères d'organes, fiche technique et téléchargement du fichier CAO au format STEP, à l'unité ou en archive complète. Sorte de catalogue industriel numérique ou de configurateur produit, avec filtres par domaine et matrice d'aide au choix des procédés.">
+<link rel="stylesheet" href="vendor/fonts/archivo.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1416);--ink:light-dark(#111618,#eef2f3);--mute:light-dark(#5a666c,#9fadb3);--line:light-dark(#e2e6e8,#263035);--panel:light-dark(#f2f4f5,#151c1f);--acc:#ff6a2b;--acc2:#ff8b55;--deep:#0d1a1d;--deep2:#16292d;--on:#eef4f5;--onm:#93a8ad}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Arial,sans-serif;font-stretch:115%;font-weight:750;line-height:1.05;margin:0;letter-spacing:-0.01em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1480px;margin-inline:auto}
+.scroll{overflow-x:auto}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,106,43,.55)}100%{box-shadow:0 0 0 12px rgba(255,106,43,0)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--deep) 92%,transparent);backdrop-filter:blur(10px);color:var(--on);border-bottom:1px solid #22383c}
+.nav .wrap{display:flex;align-items:center;gap:18px;min-height:60px;flex-wrap:wrap;padding-block:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:120%;font-size:18px;margin-right:auto}
+.brand svg{flex:none}
+.nav nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav nav button{background:none;border:0;min-height:44px;padding:0 12px;border-radius:6px;color:var(--onm);font-weight:600}
+.nav nav button:hover{color:var(--on);background:#1d3236}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid transparent;font-weight:650;display:inline-flex;align-items:center;gap:8px;transition:transform .15s,background .15s,border-color .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.pri{background:var(--acc);color:#1a0a03}
+.btn.pri:hover{background:var(--acc2)}
+.btn.gho{background:transparent;border-color:#3a5257;color:var(--on)}
+.btn.gho:hover{border-color:var(--on)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
+@media(max-width:700px){.nav nav{display:none}.nav .btn span{font-size:14px}}
+</style>
+<header class="nav band">
+  <div class="wrap">
+    <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="6" fill="#ff6a2b"/><path d="M7 20V9l7 5 7-5v11" fill="none" stroke="#1a0a03" stroke-width="2.6" stroke-linejoin="round"/></svg>Atelier 3D</div>
+    <nav aria-label="Sections"><button data-go="show">Showroom</button><button data-go="fiche">Fiche</button><button data-go="cat">Catalogue</button><button data-go="grille">Aide au choix</button></nav>
+    <button class="btn pri" id="dl-all"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Les 65 STEP (.zip)</span></button>
+  </div>
+</header>
+
+<style>
+#show{position:relative;background:radial-gradient(120% 90% at 65% 40%,#22393e 0%,#132226 45%,#0a1214 100%);color:var(--on);overflow:hidden;padding:0}
+#stage{position:relative;height:clamp(520px,78vh,860px)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;transition:opacity .45s}
+#cv.fade{opacity:0}
+.info{position:absolute;left:max(4vw,16px);top:28px;width:min(440px,40%);z-index:3;display:flex;flex-direction:column;gap:14px}
+.info.anim>*{animation:rise .55s both}
+.info.anim>*:nth-child(2){animation-delay:.05s}.info.anim>*:nth-child(3){animation-delay:.1s}.info.anim>*:nth-child(4){animation-delay:.15s}.info.anim>*:nth-child(5){animation-delay:.2s}
+.tags{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--onm)}
+.tags b{color:var(--on);font-weight:700;background:#1f3337;border:1px solid #2f474c;padding:3px 9px;border-radius:999px}
+.tags i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
+#h-nom{font-size:clamp(32px,3.6vw,52px)}
+#h-fonc{margin:0;color:#c3d1d4;font-size:16px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.specs div{background:rgba(255,255,255,.05);border:1px solid #2a4146;border-radius:10px;padding:10px 12px}
+.specs small{display:block;color:var(--onm);font-size:13px;line-height:1.2}
+.specs strong{display:block;font-weight:700;font-size:15px;line-height:1.25;margin-top:3px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.tools{position:absolute;right:max(4vw,16px);top:28px;z-index:3;display:flex;flex-direction:column;gap:6px;background:rgba(9,18,20,.55);border:1px solid #24393d;border-radius:12px;padding:6px;backdrop-filter:blur(8px)}
+.tools button{min-height:44px;min-width:44px;padding:0 12px;border-radius:8px;border:0;background:transparent;color:var(--onm);display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;text-align:start}
+.tools button:hover{color:var(--on);background:#1d3236}
+.tools button.on{color:var(--on)}
+.tools button.on svg{color:var(--acc)}
+.tools svg{flex:none}
+.tools label{display:flex;align-items:center;gap:8px;padding:0 12px;min-height:44px;font-size:14px;color:var(--onm)}
+.tools input{width:84px;accent-color:var(--acc)}
+#hot{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#stage{overflow:hidden}
+.pin{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);border:0;background:none;padding:10px;display:flex;align-items:center;gap:8px}
+.pin span:first-child{width:14px;height:14px;border-radius:50%;background:var(--acc);border:2px solid #fff;flex:none;animation:pulse 1.8s infinite}
+.pin span:last-child{opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s;background:rgba(9,18,20,.85);color:#fff;font-size:13px;font-weight:600;padding:4px 8px;border-radius:6px;white-space:nowrap}
+.pin:hover span:last-child,.pin:focus-visible span:last-child,.pin.lit span:last-child{opacity:1;transform:none}
+.pin.mv span:first-child{background:var(--acc)}
+.pin:not(.mv) span:first-child{background:#7fb3bd;animation:none}
+#prog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;background:rgba(9,18,20,.8);border:1px solid #2a4146;padding:12px 18px;border-radius:10px;font-size:15px}
+#prog[hidden]{display:none}
+#tip{position:absolute;z-index:4;pointer-events:none;background:#fff;color:#111;font-size:13px;font-weight:600;padding:4px 9px;border-radius:6px;transform:translate(-50%,-140%);white-space:nowrap}
+#tip[hidden]{display:none}
+.strip{position:relative;z-index:3;border-top:1px solid #213539;background:rgba(7,14,16,.7);display:flex;align-items:center;gap:8px;padding:10px max(4vw,16px)}
+.strip>button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #2f474c;background:#13242a;color:var(--on);font-size:20px}
+#film{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:2px;flex:1}
+#film button{flex:none;scroll-snap-align:start;width:96px;border:2px solid transparent;border-radius:8px;padding:0;background:#0f1d21;overflow:hidden;position:relative;transition:border-color .2s,transform .2s}
+#film button:hover{transform:translateY(-2px)}
+#film button[aria-current=true]{border-color:var(--acc)}
+#film img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+#film small{position:absolute;left:4px;bottom:3px;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000}
+@media(max-width:860px){
+  #stage{height:auto;display:flex;flex-direction:column}
+  #cv{position:relative;height:58vh;min-height:340px}
+  #hot{height:58vh;min-height:340px}
+  .tools{top:10px;right:10px;flex-direction:row;flex-wrap:wrap;max-width:calc(100% - 20px)}
+  .tools button span,.tools label span{display:none}
+  .info{position:static;width:auto;padding:18px max(4vw,16px) 22px;order:2}
+}
+@media(max-width:480px){.specs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="show" aria-label="Showroom 3D">
+  <div id="stage">
+    <canvas id="cv" aria-label="Modèle 3D animé de la machine sélectionnée"></canvas>
+    <div id="hot"></div>
+    <div id="tip" hidden></div>
+    <div id="prog">Préparation du showroom…</div>
+    <div class="info" id="info">
+      <div class="tags"><b id="h-id"></b><span id="h-dom"></span><span id="h-aff"></span></div>
+      <h1 id="h-nom">Bibliothèque 3D des machines</h1>
+      <p id="h-fonc">65 équipements de production et du bureau des méthodes, recréés en 3D et animés.</p>
+      <div class="specs" id="h-specs"></div>
+      <div class="cta">
+        <button class="btn pri" data-dl="" id="h-dl"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Télécharger le STEP</span></button>
+        <button class="btn gho" data-go="fiche">Fiche technique</button>
+      </div>
+    </div>
+    <div class="tools" role="toolbar" aria-label="Commandes de la vue 3D">
+      <button id="t-play" class="on" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path id="t-play-i" d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor"/></svg><span>Animation</span></button>
+      <label for="t-speed"><span>Vitesse</span><input id="t-speed" type="range" min="0.25" max="2" step="0.25" value="1"></label>
+      <button id="t-pins" class="on" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="3.2" fill="currentColor"/><path d="M12 21s-7-6.3-7-11a7 7 0 0 1 14 0c0 4.7-7 11-7 11z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Repères</span></button>
+      <button id="t-ghost" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2.5"/><rect x="8" y="9" width="8" height="6" fill="currentColor"/></svg><span>Écorché</span></button>
+      <button id="t-rot" class="on" aria-pressed="true"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Rotation auto</span></button>
+      <button id="t-fit"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Recentrer</span></button>
+      <button id="t-full"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>Plein écran</span></button>
+    </div>
+  </div>
+  <div class="strip">
+    <button id="f-prev" aria-label="Machine précédente">‹</button>
+    <div id="film" aria-label="Toutes les machines"></div>
+    <button id="f-next" aria-label="Machine suivante">›</button>
+  </div>
+</section>
+
+<style>
+#fiche{padding-block:44px 48px}
+#fiche .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px 48px}
+@media(max-width:900px){#fiche .wrap{grid-template-columns:minmax(0,1fr)}}
+#fiche h2{font-size:clamp(30px,3vw,42px);margin-bottom:6px}
+#fiche .lead{color:var(--mute);margin:0 0 22px}
+.blk{border-top:1px solid var(--line);padding-block:16px;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:8px 24px}
+@media(max-width:600px){.blk{grid-template-columns:minmax(0,1fr)}}
+.blk h3{font-size:18px;font-stretch:105%}
+.blk p{margin:0;max-width:68ch}
+#crit{list-style:none;margin:0 0 22px;padding:0}
+#crit li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);animation:rise .4s both}
+#crit li span{color:var(--mute)}
+#crit li b{font-weight:700;text-align:end;font-size:17px}
+#organes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px;margin-top:10px}
+#organes button{text-align:start;min-height:44px;padding:10px 12px;border:1px solid var(--line);background:var(--panel);border-radius:10px;display:flex;gap:10px;align-items:flex-start;transition:border-color .15s,transform .15s}
+#organes button:hover{border-color:var(--acc);transform:translateY(-1px)}
+#organes i{flex:none;width:10px;height:10px;border-radius:50%;background:#8fb3ba;margin-top:6px}
+#organes .mv i{background:var(--acc)}
+#organes small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.cad{margin-top:22px;border-radius:14px;padding:18px 20px;background:var(--deep);color:var(--on);display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.cad svg{color:var(--acc)}
+.cad strong{display:block;font-size:18px;font-stretch:110%;overflow-wrap:anywhere}
+.cad small{color:var(--onm);font-size:14px}
+.cad .btn{grid-column:1/-1;justify-self:start}
+.cad a{color:#9ad1dc}
+</style>
+<section id="fiche" class="band" aria-label="Fiche technique">
+  <div class="wrap">
+    <div>
+      <h2 id="f-nom"></h2>
+      <p class="lead" id="f-meta"></p>
+      <div class="blk"><h3>Architecture et organes</h3><p id="f-phys"></p></div>
+      <div class="blk"><h3>Principe d'action</h3><p id="f-fonc"></p></div>
+      <div class="blk"><h3>Applications industrielles</h3><p id="f-usage"></p></div>
+      <div class="blk"><h3>Organes du modèle</h3><div><p class="lead" style="margin:0;font-size:14px">Point orange : organe animé. Cliquez pour le repérer sur la machine.</p><div id="organes"></div></div></div>
+    </div>
+    <div>
+      <h3 style="font-size:22px;margin-bottom:8px">Critères techniques clés</h3>
+      <ul id="crit"></ul>
+      <div class="cad">
+        <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z M3 7l9 5 9-5M12 12v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        <div><strong id="c-name">Fichier CAO STEP</strong><small id="c-meta"></small></div>
+        <button class="btn pri" data-dl="" id="c-dl"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Télécharger le STEP</span></button>
+        <small style="grid-column:1/-1">AP214, solides B-Rep fermés nommés par organe, unités en millimètres. <a id="c-ref" href="#" target="_blank" rel="noopener">Voir des photos réelles ↗</a></small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#cat{padding-block:44px 52px;background:var(--panel)}
+.cat-h{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-end;justify-content:space-between}
+#cat h2{font-size:clamp(30px,3vw,42px)}
+#count{color:var(--mute)}
+.filters{position:sticky;top:60px;z-index:10;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);padding-block:12px;margin-block:12px 8px;display:flex;flex-direction:column;gap:10px}
+#q{min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;width:min(100%,420px)}
+#doms{display:flex;gap:6px;padding-bottom:2px}
+#doms button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:background .15s,color .15s}
+#doms button i{width:10px;height:10px;border-radius:50%}
+#doms button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px;margin-top:8px}
+.card{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden;animation:rise .45s both;animation-delay:calc(var(--i)*22ms);transition:transform .2s,box-shadow .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px -14px rgba(0,0,0,.35);border-color:transparent}
+.card .im{position:relative;background:radial-gradient(110% 90% at 60% 35%,#22393e,#0b1517);overflow:hidden;border:0;padding:0;display:block;width:100%}
+.card .im img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .5s}
+.card:hover .im img{transform:scale(1.06)}
+.card .im span{position:absolute;left:10px;top:10px;background:rgba(9,18,20,.75);color:#fff;font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px}
+.card .bd{padding:12px 14px 6px;flex:1}
+.card .bd small{color:var(--mute);font-size:13px;display:flex;align-items:center;gap:6px}
+.card .bd small i{width:8px;height:8px;border-radius:50%;flex:none}
+.card .bd b{display:block;font-weight:650;line-height:1.25;margin-top:4px}
+.card .ft{display:flex;gap:6px;padding:8px 10px 12px}
+.card .ft button{min-height:44px;flex:1;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-size:14px;font-weight:600}
+.card .ft button:hover{border-color:var(--acc)}
+.card[aria-current=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.empty{color:var(--mute);padding:30px 0}
+</style>
+<section id="cat" class="band" aria-label="Catalogue">
+  <div class="wrap">
+    <div class="cat-h"><h2>Catalogue complet</h2><span id="count"></span></div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Rechercher une machine, un procédé, un ID…" aria-label="Rechercher une machine">
+      <div id="doms" class="scroll" role="group" aria-label="Filtrer par domaine"></div>
+    </div>
+    <div id="grid"></div>
+  </div>
+</section>
+
+<style>
+#grille{padding-block:44px 52px}
+#grille h2{font-size:clamp(30px,3vw,42px)}
+#grille>div>p{color:var(--mute);margin:8px 0 18px;max-width:75ch}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-stretch:105%;font-weight:700;text-align:start;padding:12px 10px;border-bottom:2px solid var(--ink);vertical-align:bottom}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--panel)}
+td:first-child{font-weight:650}
+td.it{white-space:nowrap;color:var(--acc);font-weight:700}
+@media(max-width:760px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mute);font-weight:500}}
+footer{background:var(--deep);color:var(--onm);padding-block:26px 32px;font-size:14px}
+footer p{margin:0;max-width:95ch}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:50;background:var(--deep);color:var(--on);border:1px solid #2a4146;padding:12px 18px;border-radius:10px;font-size:15px;transition:opacity .25s,transform .25s;pointer-events:none;max-width:calc(100% - 32px)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<section id="grille" class="band" aria-label="Aide au choix">
+  <div class="wrap">
+    <h2>Matrice d'aide au choix des procédés</h2>
+    <p>Le comparatif du bureau des méthodes : tolérance IT, rugosité Ra, taille de série, coût d'outillage et flexibilité de changement de série.</p>
+    <div class="scroll"><table class="stack" id="tab"></table></div>
+  </div>
+</section>
+<footer class="band"><div class="wrap"><p>Données issues du fichier « Catalogue Machines Production et Méthodes ». Modèles 3D et fichiers STEP construits avec le moteur Sculta : géométrie simplifiée à visée pédagogique, proportions et cinématique représentatives d'une machine type, sans reproduire un modèle de constructeur ni ses cotes exactes.</p></div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/GLTFLoader.js"></script>
+<script src="vendor/three/OrbitControls.js"></script>
+<script src="vendor/three/RoomEnvironment.js"></script>
+<script>
+{
+const DOMC={'1':'#4aa3c8','2':'#9b72d6','3':'#e2553a','4':'#f0a020','5':'#2fb58a','6':'#d0569a','7':'#c47a3c','8':'#5b7ff0','9':'#8a99a2'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const dk=d=>String(d).trim().charAt(0), dn=d=>String(d).replace(/^\d+\.\s*/,'');
+const col=m=>DOMC[dk(m.dom)]||'#8a99a2';
+const mo=b=>(b/1048576).toLocaleString('fr-FR',{maximumFractionDigits:1})+' Mo';
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+const fname=m=>m.id+'_'+slug(m.nom).slice(0,60)+'.step';
+const AX={x:[1,0,0],y:[0,0,-1],z:[0,1,0]};
+const GHOST=/^(hotte|carter|toit|porte|vitre|capot|cabine|enceinte|cloisons|grillage|rideau|chambre|protect|ecran_protection|carters_lat|bati_o|pare_eclats)/;
+const ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const WAVE={sin:u=>Math.sin(2*Math.PI*u)/2,saw:u=>u<.85?u/.85:1-(u-.85)/.15,press:u=>u<.15?0:u<.4?ss((u-.15)/.25):u<.55?1:u<.85?1-ss((u-.55)/.3):0};
+const MOVEW={sin:'aller-retour',saw:'avance lente, retour rapide',press:'descente, maintien, retour',step:'indexation pas à pas',trap:'mouvement séquencé dans le cycle',stair:'avance poste par poste'};
+
+let D=null,cur=-1,playing=true,speed=1,ghost=false,pins=true,autoRot=true,simT=0,last=performance.now(),dom='',dl,dlState='wait';
+let renderer,scene,camera,controls,root=null,anims=[],nodes={},labels={},hiT=null,radius=5,fly=null,hot=[];
+
+function toast(t,ms=3200){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),ms)}
+
+/* ---------- 3D ---------- */
+function initThree(){
+  const cv=$('cv');
+  renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.72;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  scene=new THREE.Scene();
+  scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new THREE.RoomEnvironment(),0.04).texture;
+  camera=new THREE.PerspectiveCamera(34,1,0.01,500);
+  controls=new THREE.OrbitControls(camera,cv);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.495;controls.autoRotateSpeed=0.7;
+  controls.addEventListener('start',()=>{fly=null;if(autoRot)setRot(false)});
+  scene.add(new THREE.HemisphereLight(0xdfeff2,0x1a2a2e,0.2));
+  const key=new THREE.DirectionalLight(0xffffff,1.7);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.bias=-0.0004;key.shadow.normalBias=0.02;
+  scene.add(key,key.target);scene.userData.key=key;
+  const rim=new THREE.DirectionalLight(0x7fd0ff,0.6);scene.add(rim);scene.userData.rim=rim;
+  const g=new THREE.Mesh(new THREE.CircleGeometry(1,96),new THREE.ShadowMaterial({opacity:0.45}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);scene.userData.ground=g;
+  const disc=new THREE.Mesh(new THREE.RingGeometry(0.985,1,128),new THREE.MeshBasicMaterial({color:0xff6a2b,transparent:true,opacity:0.55}));disc.rotation.x=-Math.PI/2;disc.position.y=0.002;scene.add(disc);scene.userData.disc=disc;
+  const grid=new THREE.PolarGridHelper(1,16,6,96,0x3d5a60,0x2a4247);grid.material.transparent=true;grid.material.opacity=0.5;grid.position.y=0.001;scene.add(grid);scene.userData.grid=grid;
+  const ro=new ResizeObserver(resize);ro.observe($('stage'));
+  cv.addEventListener('pointermove',hover);cv.addEventListener('pointerleave',()=>{$('tip').hidden=true});
+  renderer.setAnimationLoop(tick);
+}
+function wide(){return innerWidth>860}
+function resize(){
+  const cv=$('cv'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+  renderer.setSize(w,h,false);camera.aspect=w/h;
+  if(wide())camera.setViewOffset(w,h,-w*0.17,0,w,h);else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+function frame(animate){
+  if(!root)return;
+  const box=new THREE.Box3().setFromObject(root),size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
+  radius=size.length()*0.5;
+  const asp=Math.min(1,camera.aspect*(wide()?0.66:1)),d=radius/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(asp,0.55)*0.9;
+  const v=new THREE.Vector3(0.6,0.4,0.7).normalize(),to=c.clone().addScaledVector(v,d);
+  camera.near=radius/50;camera.far=radius*60;camera.updateProjectionMatrix();
+  controls.minDistance=radius*0.35;controls.maxDistance=radius*8;
+  if(animate){
+    const v0=v.clone().applyAxisAngle(new THREE.Vector3(0,1,0),-0.9);v0.y+=0.25;
+    fly={t0:performance.now(),from:c.clone().addScaledVector(v0.normalize(),d*1.7),to,c};
+    camera.position.copy(fly.from);
+  }else{camera.position.copy(to);fly=null}
+  controls.target.copy(c);controls.update();
+  const R=Math.max(size.x,size.z)*0.5*1.25,k=scene.userData;
+  for(const o of [k.ground,k.disc,k.grid]){o.scale.setScalar(R);o.position.x=c.x;o.position.z=c.z}
+  k.key.position.set(c.x+radius*1.6,radius*3.6,c.z+radius*2.2);k.key.target.position.copy(c);
+  k.rim.position.set(c.x-radius*2,radius*1.5,c.z-radius*2);
+  const sc=k.key.shadow.camera;sc.left=sc.bottom=-radius*1.5;sc.right=sc.top=radius*1.5;sc.near=0.1;sc.far=radius*12;sc.updateProjectionMatrix();
+}
+const trap=(f,a,b,r)=>ss((f-a)/r)-ss((f-(b-r))/r);
+function wave(a,u){
+  const f=u-Math.floor(u);
+  if(a.wave==='step'){const n=Math.floor(u);return n+(f<.8?0:ss((f-.8)/.2))}
+  if(a.wave==='trap')return trap(f,a.a,a.b,a.r);
+  if(a.wave==='stair'){const n=a.n||2,m=f*n,k=Math.floor(m),g=m-k,s=ss((g-.75)/.25);return k<n-1?(k+s)/(n-1):1-s}
+  return (WAVE[a.wave]||WAVE.sin)(f)}
+const spinCache=new Map();
+function spinTurns(a,t){
+  if(!a.cyc)return t/a.period;
+  let mean=spinCache.get(a);if(mean===undefined){mean=0;for(let i=0;i<400;i++)mean+=trap((i+.5)/400,a.a,a.b,a.r)/400;spinCache.set(a,mean)}
+  const c=t/a.cyc,n=Math.floor(c),f=c-n,steps=Math.max(1,Math.round(f*120));let part=0;
+  for(let i=0;i<steps;i++)part+=trap((i+.5)/steps*f,a.a,a.b,a.r)*f/steps;
+  return (n*mean+part)*a.cyc/a.period;
+}
+function applyAnims(t){
+  for(const n of Object.values(nodes))if(n.userData.rp){n.position.copy(n.userData.rp);n.quaternion.copy(n.userData.rq)}
+  for(const a of anims){
+    const n=nodes[a.part];if(!n)continue;const u=t/a.period+(a.phase||0);
+    if(a.type==='blink'){n.visible=(u-Math.floor(u))<(a.duty||0.55);continue}
+    const ax=new THREE.Vector3(...AX[a.axis]);
+    if(a.type==='spin'){n.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(ax,Math.sign(a.amp)*2*Math.PI*spinTurns(a,t)));continue}
+    const v=a.amp*wave(a,u);
+    if(a.type==='move')n.position.addScaledVector(ax,v/1000);else n.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(ax,v*Math.PI/180));
+  }
+}
+const tmpV=new THREE.Vector3();
+function placePins(){
+  if(!pins||!root)return;
+  const cv=$('cv'),w=cv.clientWidth,h=cv.clientHeight;
+  for(const p of hot){
+    p.n.updateWorldMatrix(true,false);tmpV.copy(p.c);p.n.localToWorld(tmpV);tmpV.project(camera);
+    const off=tmpV.z>1||Math.abs(tmpV.x)>1.05||Math.abs(tmpV.y)>1.05;
+    p.el.style.display=off?'none':'';
+    if(!off)p.el.style.transform=`translate(${(tmpV.x*.5+.5)*w}px,${(-tmpV.y*.5+.5)*h}px) translate(-50%,-50%)`;
+  }
+}
+function tick(now){
+  const dt=Math.min(0.1,(now-last)/1000);last=now;
+  if(playing)simT+=dt*speed;
+  if(root)applyAnims(simT);
+  if(fly){const k=Math.min(1,(now-fly.t0)/1300),e=1-(1-k)**3;camera.position.lerpVectors(fly.from,fly.to,e);if(k>=1)fly=null}
+  controls.autoRotate=autoRot&&!fly;
+  controls.update();renderer.render(scene,camera);placePins();
+}
+const TEX=['map','emissiveMap','normalMap','roughnessMap','metalnessMap','aoMap'];
+function prep(){
+  const aniso=renderer.capabilities.getMaxAnisotropy();
+  root.traverse(o=>{
+    if(!o.isMesh)return;o.material=o.material.clone();const m=o.material;
+    for(const t of TEX)if(m[t])m[t].anisotropy=aniso;
+    m.userData.op=m.opacity;m.userData.tr=m.transparent;m.envMapIntensity=0.85;
+    if(m.transparent||m.opacity<1){m.depthWrite=false;m.side=THREE.DoubleSide;o.castShadow=false}else o.castShadow=true;
+    o.receiveShadow=true;
+    if(m.emissive&&m.emissive.getHex()!==0)m.emissiveIntensity=m.emissiveMap?0.85:3;
+    m.userData.em=m.emissive?m.emissive.clone():null;m.userData.ei=m.emissiveIntensity;
+  });
+}
+
+function setGhost(on){
+  ghost=on;const b=$('t-ghost');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+  if(!root)return;
+  for(const n of root.children){if(!GHOST.test(n.name))continue;
+    n.traverse(o=>{if(!o.isMesh)return;const m=o.material;
+      if(on){m.transparent=true;m.opacity=Math.min(m.userData.op,0.1);m.depthWrite=false;o.castShadow=false}
+      else{m.opacity=m.userData.op;m.transparent=m.userData.tr;m.depthWrite=!m.userData.tr;o.castShadow=!m.userData.tr}
+      m.needsUpdate=true})}
+}
+function setRot(on){autoRot=on;const b=$('t-rot');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+function clearHi(){clearTimeout(hiT);if(!root)return;root.traverse(o=>{if(o.isMesh&&o.material.userData.em){o.material.emissive.copy(o.material.userData.em);o.material.emissiveIntensity=o.material.userData.ei}});hot.forEach(p=>p.el.classList.remove('lit'))}
+function highlight(name){
+  const n=nodes[name];if(!n)return;clearHi();
+  n.traverse(o=>{if(o.isMesh&&o.material.emissive){o.material.emissive.set(0xff6a2b);o.material.emissiveIntensity=1}});
+  const p=hot.find(p=>p.name===name);if(p)p.el.classList.add('lit');
+  hiT=setTimeout(clearHi,2600);
+}
+function partName(o){while(o&&o!==root){if(labels[o.name])return labels[o.name];if(o.parent===root)break;o=o.parent}return o?o.name.replace(/_/g,' '):''}
+function topNode(o){while(o&&o.parent&&o.parent!==root)o=o.parent;return o}
+const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
+function hover(e){
+  if(!root)return;const r=$('cv').getBoundingClientRect();
+  ptr.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ptr,camera);
+  const hit=ray.intersectObjects(root.children,true).find(h=>h.object.visible&&!(ghost&&GHOST.test(topNode(h.object).name)));
+  const tip=$('tip');if(!hit){tip.hidden=true;return}
+  tip.textContent=partName(hit.object);tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.hidden=false;
+}
+function buildPins(m){
+  const box=$('hot');box.innerHTML='';hot=[];
+  const mv=new Set(m.anims.map(a=>a.part));
+  for(const [name,lab] of Object.entries(m.labels)){
+    const n=nodes[name];if(!n)continue;
+    const b=new THREE.Box3().setFromObject(n);if(b.isEmpty())continue;
+    const c=b.getCenter(new THREE.Vector3());n.updateWorldMatrix(true,false);n.worldToLocal(c);
+    const el=document.createElement('button');el.className='pin'+(mv.has(name)?' mv':'');el.type='button';
+    el.style.left='0';el.style.top='0';
+    el.innerHTML='<span></span><span></span>';el.lastChild.textContent=lab;el.setAttribute('aria-label',lab);
+    el.onclick=()=>highlight(name);box.appendChild(el);hot.push({name,n,c,el});
+  }
+  box.style.display=pins?'':'none';
+}
+
+/* ---------- contenu ---------- */
+function describe(a){
+  const d=a.axis.toUpperCase();
+  if(a.type==='spin')return a.cyc?`rotation par cycles (axe ${d})`:`rotation continue (axe ${d})`;
+  if(a.type==='blink')return a.duty&&a.period>0.5?'apparaît pendant une phase du cycle':'effet lumineux (arc, laser, étincelles)';
+  if(a.type==='move')return `translation ${d} · ${Math.abs(a.amp)} mm · ${MOVEW[a.wave]||'aller-retour'}`;
+  return `rotation ${d} · ${Math.abs(a.amp)}° · ${MOVEW[a.wave]||'oscillation'}`;
+}
+function splitCrit(s){const i=s.indexOf(':');return i>0?[s.slice(0,i).trim(),s.slice(i+1).trim().replace(/\.$/,'')]:['',s.trim().replace(/\.$/,'')]}
+function render(m){
+  const c=col(m);
+  $('h-id').textContent=m.id;
+  $('h-dom').innerHTML=`<i style="background:${c}"></i>`+esc(dn(m.dom));$('h-aff').textContent='· '+m.aff;
+  $('h-nom').textContent=m.nom;$('h-fonc').textContent=m.fonc;
+  $('h-specs').innerHTML=m.crit.slice(0,3).map(s=>{const [k,v]=splitCrit(s);return `<div><small>${esc(k||'Critère')}</small><strong>${esc(v)}</strong></div>`}).join('');
+  const info=$('info');info.classList.remove('anim');void info.offsetWidth;info.classList.add('anim');
+  $('f-nom').textContent=m.nom;
+  $('f-meta').textContent=`${m.id} · ${dn(m.dom)} · ${m.aff}`;
+  $('f-phys').textContent=m.phys;$('f-fonc').textContent=m.fonc;$('f-usage').textContent=m.usage;
+  $('crit').innerHTML=m.crit.map((s,i)=>{const [k,v]=splitCrit(s);return `<li style="animation-delay:${i*40}ms"><span>${esc(k)}</span><b>${esc(v)}</b></li>`}).join('');
+  const mv={};for(const a of m.anims)(mv[a.part]=mv[a.part]||[]).push(describe(a));
+  $('organes').innerHTML=Object.entries(m.labels).map(([p,l])=>`<button data-p="${esc(p)}" class="${mv[p]?'mv':''}"><i></i><span>${esc(l)}<small>${esc((mv[p]||['organe fixe']).join(' — '))}</small></span></button>`).join('');
+  $('c-name').textContent=fname(m);
+  $('c-meta').textContent=`${mo(m.step)} · ${m.nparts} solides · STEP AP214 · mm`;
+  $('c-ref').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(m.nom+' machine industrielle');
+  document.querySelectorAll('[data-dl]').forEach(b=>{if(b.id==='h-dl'||b.id==='c-dl')b.dataset.dl=m.id});
+  document.querySelectorAll('#film button,.card').forEach(b=>b.setAttribute('aria-current',b.dataset.id===m.id));
+  const fb=document.querySelector(`#film button[data-id="${m.id}"]`);if(fb)fb.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+  document.title=m.nom+' — Bibliothèque 3D des machines';
+}
+function loadModel(url,onp,ok,ko){
+  fetch(url).then(async r=>{
+    if(!r.ok)throw new Error(r.status);
+    const tot=+r.headers.get('Content-Length')||0,rd=r.body.getReader(),parts=[];let n=0;
+    for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;onp(`Chargement ${Math.round(n/1024)}${tot?' / '+Math.round(tot/1024):''} Ko`)}
+    const j=JSON.parse(await new Blob(parts).text());
+    const b64=j.buffers[0].uri.split(',')[1];delete j.buffers[0].uri;
+    const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+    const enc=new TextEncoder().encode(JSON.stringify(j)),jl=Math.ceil(enc.length/4)*4,bl=Math.ceil(bin.length/4)*4;
+    const glb=new Uint8Array(12+8+jl+8+bl),dv=new DataView(glb.buffer);
+    dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,glb.length,true);
+    dv.setUint32(12,jl,true);dv.setUint32(16,0x4E4F534A,true);glb.fill(32,20,20+jl);glb.set(enc,20);
+    const o=20+jl;dv.setUint32(o,bl,true);dv.setUint32(o+4,0x004E4942,true);glb.set(bin,o+8);
+    onp('Chargement des textures…');new THREE.GLTFLoader().parse(glb.buffer,'',ok,ko);
+  }).catch(ko);
+}
+function load(i){
+  if(i<0||i>=D.machines.length)return;
+  cur=i;const m=D.machines[i];render(m);
+  if(!renderer)return;
+  const prog=$('prog'),cv=$('cv');prog.hidden=false;prog.textContent='Chargement du modèle…';cv.classList.add('fade');
+  loadModel('models/'+m.id+'.gltf.json',t=>{prog.textContent=t},g=>{
+    if(D.machines[cur].id!==m.id)return;
+    if(root){scene.remove(root);root.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const t of TEX)o.material[t]?.dispose();o.material.dispose()}})}
+    root=g.scene;scene.add(root);nodes={};labels=m.labels;anims=m.anims;
+    for(const c of [...root.children])nodes[c.name]=c;
+    for(const [c,p] of m.parents)if(nodes[c]&&nodes[p])nodes[p].attach(nodes[c]);
+    for(const n of Object.values(nodes)){n.userData.rp=n.position.clone();n.userData.rq=n.quaternion.clone()}
+    prep();setGhost(ghost);simT=0;applyAnims(0);frame(true);buildPins(m);
+    prog.hidden=true;requestAnimationFrame(()=>cv.classList.remove('fade'));
+  },()=>{prog.textContent='Modèle indisponible'});
+}
+function renderFilm(){
+  $('film').innerHTML=D.machines.map(m=>`<button data-id="${esc(m.id)}" aria-label="${esc(m.id+' '+m.nom)}" aria-current="false"><img loading="lazy" src="thumbs/${esc(m.id)}.jpg" alt=""><small>${esc(m.id)}</small></button>`).join('');
+}
+function renderDoms(){
+  const ds=[...new Set(D.machines.map(m=>m.dom))];
+  $('doms').innerHTML=`<button data-d="" aria-pressed="${!dom}">Tous · ${D.machines.length}</button>`+ds.map(d=>`<button data-d="${dk(d)}" aria-pressed="${dom===dk(d)}"><i style="background:${DOMC[dk(d)]}"></i>${esc(dn(d))} · ${D.machines.filter(m=>m.dom===d).length}</button>`).join('');
+}
+function renderGrid(){
+  const q=$('q').value.trim().toLowerCase();
+  const it=D.machines.filter(m=>(!dom||dk(m.dom)===dom)&&(!q||(m.id+' '+m.nom+' '+m.dom+' '+m.usage+' '+m.fonc+' '+m.phys).toLowerCase().includes(q)));
+  $('grid').innerHTML=it.length?it.map((m,i)=>`<article class="card" data-id="${esc(m.id)}" style="--i:${Math.min(i,24)}" aria-current="${D.machines[cur]?.id===m.id}">
+<button class="im" data-open="${esc(m.id)}" aria-label="Voir ${esc(m.nom)} en 3D"><img loading="lazy" src="thumbs/${esc(m.id)}.jpg" alt=""><span>${esc(m.id)}</span></button>
+<div class="bd"><small><i style="background:${col(m)}"></i>${esc(dn(m.dom))}</small><b>${esc(m.nom)}</b></div>
+<div class="ft"><button data-open="${esc(m.id)}">Voir en 3D</button><button data-dl="${esc(m.id)}">STEP · ${mo(m.step)}</button></div></article>`).join(''):'<p class="empty">Aucune machine ne correspond à cette recherche.</p>';
+  $('count').textContent=`${it.length} machine${it.length>1?'s':''} affichée${it.length>1?'s':''}`;
+  if(dlState==='none')disableDl();
+}
+function renderGrille(){
+  const [[titre],h,...rows]=D.grille;
+  $('tab').innerHTML='<caption>'+esc(titre)+'</caption><thead><tr>'+h.map(c=>`<th>${esc(c)}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,j)=>`<td class="${j===2||j===3?'it':''}">${esc(c)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+}
+function fromHash(){const id=decodeURIComponent(location.hash.slice(1));const i=D.machines.findIndex(m=>m.id===id);if(i>=0){if(i!==cur)load(i)}else if(cur<0)load(0)}
+function go(i){const n=D.machines.length;location.hash=D.machines[(i+n)%n].id}
+function open(id){location.hash=id;$('show').scrollIntoView({behavior:'smooth'})}
+
+/* ---------- téléchargements ---------- */
+function disableDl(){document.querySelectorAll('[data-dl],#dl-all').forEach(b=>{b.disabled=true;b.title='Téléchargement indisponible dans cette vue'})}
+// hors de claude.ai : téléchargement classique du navigateur
+const saveNav={async save({filename,data}){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data]));a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
+async function getDl(){
+  if(dl)return dl;
+  try{dl=window.claude?.use?await window.claude.use('downloads'):saveNav}catch(e){dl=null}
+  if(!dl){dlState='none';disableDl()}else dlState='ok';
+  return dl;
+}
+async function saveStep(id){
+  const m=D.machines.find(x=>x.id===id);if(!m)return;
+  const d=await getDl();if(!d){toast('Le téléchargement n’est pas disponible dans cette vue.');return}
+  toast('Préparation de '+fname(m)+'…');
+  try{
+    const txt=await (await fetch('step/'+m.id+'.step.txt')).text();
+    await d.save({filename:fname(m),data:txt});toast(fname(m)+' enregistré');
+  }catch(e){toast(e&&e.code==='declined'?'Téléchargement annulé':'Échec du téléchargement'+(e&&e.code?' ('+e.code+')':''))}
+}
+function loadZip(){return window.JSZip?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement('script');s.src='vendor/jszip/jszip.min.js';s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
+async function saveAll(){
+  const d=await getDl();if(!d){toast('Le téléchargement n’est pas disponible dans cette vue.');return}
+  const b=$('dl-all'),lab=b.querySelector('span'),old=lab.textContent;b.disabled=true;
+  try{
+    await loadZip();const z=new JSZip();let n=0;const all=D.machines;
+    await Promise.all(all.map(async m=>{const t=await (await fetch('step/'+m.id+'.step.txt')).text();z.file(fname(m),t);n++;lab.textContent=`Préparation ${n} / ${all.length}`}));
+    lab.textContent='Compression…';
+    const blob=await z.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
+    await d.save({filename:'Bibliotheque_machines_STEP.zip',data:blob});toast('Archive des 65 fichiers STEP enregistrée');
+  }catch(e){toast(e&&e.code==='declined'?'Téléchargement annulé':'Échec de la préparation de l’archive'+(e&&e.code?' ('+e.code+')':''))}
+  lab.textContent=old;b.disabled=dlState==='none';
+}
+
+/* ---------- événements ---------- */
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){$(g.dataset.go).scrollIntoView({behavior:'smooth'});return}
+  const o=e.target.closest('[data-open]');if(o){open(o.dataset.open);return}
+  const s=e.target.closest('[data-dl]');if(s&&s.dataset.dl){saveStep(s.dataset.dl);return}
+});
+$('dl-all').onclick=saveAll;
+$('t-play').onclick=()=>{playing=!playing;const b=$('t-play');b.classList.toggle('on',playing);b.setAttribute('aria-pressed',playing);$('t-play-i').setAttribute('d',playing?'M8 5h3v14H8zM13 5h3v14h-3z':'M8 5l11 7-11 7z')};
+$('t-speed').oninput=e=>{speed=+e.target.value};
+$('t-pins').onclick=()=>{pins=!pins;const b=$('t-pins');b.classList.toggle('on',pins);b.setAttribute('aria-pressed',pins);$('hot').style.display=pins?'':'none'};
+$('t-ghost').onclick=()=>setGhost(!ghost);
+$('t-rot').onclick=()=>setRot(!autoRot);
+$('t-fit').onclick=()=>frame(true);
+$('t-full').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():$('show').requestFullscreen()).catch(()=>{})}catch(e){}};
+$('f-prev').onclick=()=>go(cur-1);$('f-next').onclick=()=>go(cur+1);
+$('film').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.id};
+$('organes').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('show').scrollIntoView({behavior:'smooth'});highlight(b.dataset.p)};
+$('doms').onclick=e=>{const b=e.target.closest('button');if(!b)return;dom=b.dataset.d;renderDoms();renderGrid()};
+$('q').oninput=renderGrid;
+addEventListener('hashchange',fromHash);
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+
+fetch('data.json').then(r=>r.json()).then(d=>{
+  D=d;renderFilm();renderDoms();renderGrille();
+  try{initThree();resize()}catch(e){$('prog').textContent='La 3D (WebGL) est indisponible sur cet appareil'}
+  fromHash();if(cur<0)load(0);renderGrid();
+  setTimeout(getDl,50);
+}).catch(()=>{$('prog').textContent='Impossible de charger le catalogue'});
+}
+</script>
+</body>
+</html>
