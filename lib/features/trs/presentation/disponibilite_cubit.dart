@@ -10,18 +10,20 @@ class DisponibiliteCubit extends Cubit<DisponibiliteState> {
 
   final ConsulterDisponibilite _consulterDisponibilite;
 
-  // ponytail: pas d'état d'erreur, la source en mémoire ne peut pas échouer ;
-  // en ajouter un avec la source drift.
   Future<void> charger() async {
     emit(const DisponibiliteChargement());
-    final d = await _consulterDisponibilite();
-    emit(
-      DisponibilitePret(
-        requis: d.requis,
-        marche: d.marche,
-        dixiemes: d.dixiemes,
-        trs: d.trs,
-      ),
-    );
+    try {
+      final d = await _consulterDisponibilite();
+      emit(
+        DisponibilitePret(
+          requis: d.requis,
+          marche: d.marche,
+          dixiemes: d.dixiemes,
+          trs: d.trs,
+        ),
+      );
+    } on Exception catch (e) {
+      emit(DisponibiliteErreur('Lecture impossible : $e'));
+    }
   }
 }

@@ -11,7 +11,6 @@ import 'features/jets/presentation/jets_cubit.dart';
 import 'features/jets/presentation/jets_page.dart';
 import 'features/trs/presentation/campagne_cubit.dart';
 import 'features/trs/presentation/campagne_page.dart';
-import 'features/trs/presentation/disponibilite_cubit.dart';
 import 'features/trs/presentation/disponibilite_page.dart';
 
 class App extends StatelessWidget {
@@ -46,10 +45,15 @@ class App extends StatelessWidget {
               )
             : const JetsPage(),
         routes: {
-          '/disponibilite': (_) => BlocProvider(
-            create: (_) => sl<DisponibiliteCubit>()..charger(),
-            child: const DisponibilitePage(),
-          ),
+          '/disponibilite': (context) {
+            final quartId = ModalRoute.of(context)?.settings.arguments;
+            return BlocProvider(
+              create: (_) =>
+                  disponibilitePourQuart(quartId is int ? quartId : null)
+                    ..charger(),
+              child: const DisponibilitePage(),
+            );
+          },
         },
       ),
     );
