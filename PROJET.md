@@ -43,6 +43,25 @@ Critères d'acceptation :
 - Un quart du mardi 6 octobre 2026, de 06:00 à 14:00 heure de Paris, avec une panne de 13:30 à 14:30 : l'arrêt est tronqué à 30 minutes, disponibilité affichée 93,8 %.
 - Un quart de 480 minutes sans aucun arrêt : disponibilité affichée 100,0 %.
 
+## Avancement
+
+Au 04/12/2026, sur une branche de travail, pas encore fusionné dans `main`.
+
+| Story | État | Reste à faire |
+|---|---|---|
+| 4 (disponibilité) | Codée et testée sur un quart fictif en mémoire | Choix du poste et du quart, lecture en base ; chevauchement des arrêts |
+| 5 (performance et qualité) | Codée et testée, mêmes conditions | Valider les hypothèses ci-dessous contre l'énoncé |
+| 6 (TRS complet) | Calcul et cas non calculables codés et testés, nuit de 540 minutes testée | Cas d'acceptation (humains) ; valider les cas dégénérés |
+| 1, 2, 3 et socle S1, S2, S4, S5 | Pas commencées sur cette branche | Voir les points à trancher |
+
+Hypothèses de calcul, à valider par le gardien produit :
+
+- Arrêts planifiés : `pause`, `maintenance_preventive`, `etalonnage`.
+- Performance : somme (temps de cycle idéal × pièces produites) / temps de marche.
+- Qualité : (pièces produites − rebutées) / pièces produites.
+- TRS : disponibilité × performance plafonnée × qualité, arrondi à la fin seulement.
+- « Non calculable » : temps requis nul (disponibilité, TRS), temps de marche nul (performance, TRS), aucune pièce produite (qualité, TRS) ; un quart sans déclaration affiche performance, qualité et TRS non calculables.
+
 ## Rôles dans l'équipe
 
 L'équipe 06 compte 5 membres : chacun tient un rôle distinct, présenté ci-dessous. Dans une équipe de 3, les rôles se cumulent ; dans une équipe de 5, le dernier rôle s'ajoute. Dans tous les cas, chacun relit au moins une PR d'un autre membre.
@@ -79,3 +98,4 @@ Une ligne par décision : date, ce qui est décidé, qui a décidé, pourquoi.
 
 - 04/12/2026 : l'équipe 06 compte 5 membres ; la fiche de conformité passe au gardien conformité, la ligne « Gardien produit et conformité » devient « Gardien produit », pour qu'un seul membre en réponde.
 - 04/12/2026 : stories retenues pour commencer : 4 (disponibilité, première story en séance 3), 5 (performance et qualité), 6 (TRS complet et cas dégénérés), qui forment ensemble le clou niveau 1 obligatoire, et 1 (postes et quarts), qui fournit les quarts à calculer. Stories 2 et 3 reportées au sprint : elles relèvent du CRUD du socle (S1), obligatoire, et le calcul se teste d'abord sans elles, sur des données en mémoire. Proposition à valider par l'équipe en relecture de cette PR.
+- 04/12/2026 : stories 4, 5 et 6 codées sur des données en mémoire, avec les hypothèses de la section « Avancement » ; hypothèses proposées par l’agent, à valider par l’équipe en relecture.

@@ -9,6 +9,10 @@ import '../../features/jets/domain/usecases/lancer_un_de.dart';
 import '../../features/jets/domain/usecases/lire_historique.dart';
 import '../../features/jets/domain/usecases/vider_historique.dart';
 import '../../features/jets/presentation/jets_cubit.dart';
+import '../../features/trs/data/quarts_repository_memoire.dart';
+import '../../features/trs/domain/repositories/quarts_repository.dart';
+import '../../features/trs/domain/usecases/consulter_disponibilite.dart';
+import '../../features/trs/presentation/disponibilite_cubit.dart';
 import '../data/base_de_donnees.dart';
 import '../data/horloge_systeme.dart';
 import '../domain/roles/utilisateur_courant.dart';
@@ -17,8 +21,13 @@ import '../presentation/role_cubit.dart';
 
 final sl = GetIt.instance;
 
-/// Enregistre toutes les pièces. Les tests peuvent fournir leur base et leur hasard.
-void configurerDependances({BaseDeDonnees? base, SourceDeHasard? hasard}) {
+/// Enregistre toutes les pièces. Les tests peuvent fournir leur base, leur
+/// hasard et leur quart.
+void configurerDependances({
+  BaseDeDonnees? base,
+  SourceDeHasard? hasard,
+  QuartsRepository? quarts,
+}) {
   // Commun : base de données, horloge et utilisateur courant simulé.
   sl.registerLazySingleton<BaseDeDonnees>(
     () => base ?? BaseDeDonnees(),
@@ -48,5 +57,16 @@ void configurerDependances({BaseDeDonnees? base, SourceDeHasard? hasard}) {
       lireHistorique: sl(),
       viderHistorique: sl(),
     ),
+  );
+
+  // Feature trs : data, puis domain, puis presentation.
+  sl.registerLazySingleton<QuartsRepository>(
+    () => quarts ?? QuartsRepositoryMemoire.demonstration(),
+  );
+  sl.registerFactory<ConsulterDisponibilite>(
+    () => ConsulterDisponibilite(sl()),
+  );
+  sl.registerFactory<DisponibiliteCubit>(
+    () => DisponibiliteCubit(consulterDisponibilite: sl()),
   );
 }
