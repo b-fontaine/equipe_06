@@ -11,6 +11,7 @@ import '../../features/jets/domain/usecases/vider_historique.dart';
 import '../../features/jets/presentation/jets_cubit.dart';
 import '../../features/trs/data/campagne_repository_drift.dart';
 import '../../features/trs/data/lecteur_csv_texte.dart';
+import '../../features/trs/data/quarts_repository_drift.dart';
 import '../../features/trs/data/quarts_repository_memoire.dart';
 import '../../features/trs/domain/repositories/campagne_repository.dart';
 import '../../features/trs/domain/repositories/quarts_repository.dart';
@@ -118,3 +119,13 @@ void configurerDependances({
     ),
   );
 }
+
+/// Disponibilité d'un quart : lu en base si [quartId] est donné (tableau de bord),
+/// sinon la source de l'injection (exemple jets et scénarios de test).
+DisponibiliteCubit disponibilitePourQuart(int? quartId) => quartId == null
+    ? sl<DisponibiliteCubit>()
+    : DisponibiliteCubit(
+        consulterDisponibilite: ConsulterDisponibilite(
+          QuartsRepositoryDrift(sl<BaseDeDonnees>(), quartId: quartId),
+        ),
+      );

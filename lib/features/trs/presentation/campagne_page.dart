@@ -383,6 +383,18 @@ class _Saisie extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Saisie du quart', style: theme.textTheme.titleLarge),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.pushNamed(
+                  context,
+                  '/disponibilite',
+                  arguments: fiche.id,
+                ),
+                icon: const Icon(Icons.insights_rounded),
+                label: const Text('Disponibilité du quart'),
+              ),
+            ),
             Text(
               'Tout est recalculé aussitôt. Une panne plus longue baisse la disponibilité '
               'et change le Pareto ; le TRS ne bouge que si les pièces ou un arrêt '
