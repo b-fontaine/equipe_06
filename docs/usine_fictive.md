@@ -33,7 +33,7 @@ Une ligne, six postes, six machines automatiques. Chaque machine est surveillée
 | 5 | Étalonnage et test | Banc d'étalonnage automatique | valide les écarts de mesure | **25 / 32 / 40** (goulot) |
 | 6 | Conditionnement | Étiqueteuse et conditionneuse automatique | contrôle les étiquettes et les cartons | 10 / 10 / 10 |
 
-Les temps de cycle idéaux sont en secondes (suffixe `S` dans le code). Ce sont les propositions du tableau « Temps par machine » ci-dessous : elles restent à valider par l'équipe, dans la fourchette du spec (20 à 60 s pour le produit entier).
+Les temps de cycle idéaux sont en secondes (suffixe `S` dans le code). Ce sont les temps du tableau « Temps par machine » ci-dessous, validés par l'équipe dans l'issue #21 ; ils restent dans la fourchette du spec (20 à 60 s pour le produit entier).
 
 ## Gamme de fabrication (commun aux trois modèles)
 
