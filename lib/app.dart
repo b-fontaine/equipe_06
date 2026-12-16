@@ -11,6 +11,7 @@ import 'features/jets/presentation/jets_cubit.dart';
 import 'features/jets/presentation/jets_page.dart';
 import 'features/trs/presentation/campagne_cubit.dart';
 import 'features/trs/presentation/campagne_page.dart';
+import 'features/trs/presentation/gestion_campagne_page.dart';
 import 'features/trs/presentation/disponibilite_page.dart';
 
 class App extends StatelessWidget {
@@ -45,6 +46,18 @@ class App extends StatelessWidget {
               )
             : const JetsPage(),
         routes: {
+          // Gestion (S1) : partage le cubit de l'accueil, pour qu'il soit à jour au retour.
+          // Sans argument (adresse ouverte directement), l'écran a le sien.
+          '/gestion': (context) {
+            final cubit = ModalRoute.of(context)?.settings.arguments;
+            const page = GestionCampagnePage();
+            return cubit is CampagneCubit
+                ? BlocProvider.value(value: cubit, child: page)
+                : BlocProvider(
+                    create: (_) => sl<CampagneCubit>()..charger(),
+                    child: page,
+                  );
+          },
           '/disponibilite': (context) {
             final quartId = ModalRoute.of(context)?.settings.arguments;
             return BlocProvider(

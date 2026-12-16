@@ -98,6 +98,98 @@ class CampagneRepositoryDrift implements CampagneRepository {
     );
   });
 
+  /// Ligne de production de la campagne (ligne 4).
+  static const _ligne = 4;
+
+  @override
+  Future<int> creerPoste({
+    required String code,
+    required String nom,
+    required String machine,
+  }) => _base.transaction(() async {
+    final id = await _base
+        .into(_base.postes)
+        .insert(PostesCompanion.insert(code: code, nom: nom, ligne: _ligne));
+    await _remplacerMachine(id, machine);
+    return id;
+  });
+
+  @override
+  Future<void> modifierPoste(
+    int posteId, {
+    required String nom,
+    required String machine,
+  }) => _base.transaction(() async {
+    await (_base.update(_base.postes)..where((t) => t.id.equals(posteId)))
+        .write(PostesCompanion(nom: Value(nom)));
+    // Machine vide : on garde la machine en place (elle peut être référencée par des modèles).
+    if (machine.isNotEmpty) {
+      final miseAJour =
+          await (_base.update(_base.machines)
+                ..where((t) => t.poste.equals(posteId)))
+              .write(MachinesCompanion(nom: Value(machine)));
+      if (miseAJour == 0) await _remplacerMachine(posteId, machine);
+    }
+  });
+
+  @override
+  Future<void> supprimerPoste(int posteId) => _base.transaction(() async {
+    // Les temps de cycle appartiennent à la machine : ils partent avec elle.
+    final machines = _base.selectOnly(_base.machines)
+      ..addColumns([_base.machines.id])
+      ..where(_base.machines.poste.equals(posteId));
+    await (_base.delete(
+      _base.tempsCycleMachines,
+    )..where((t) => t.machine.isInQuery(machines))).go();
+    await _remplacerMachine(posteId, '');
+    await (_base.delete(_base.postes)..where((t) => t.id.equals(posteId))).go();
+  });
+
+  /// Une machine par poste : on remplace celle du poste, ou on la retire si [nom] est vide.
+  Future<void> _remplacerMachine(int posteId, String nom) async {
+    await (_base.delete(
+      _base.machines,
+    )..where((t) => t.poste.equals(posteId))).go();
+    if (nom.isNotEmpty) {
+      await _base
+          .into(_base.machines)
+          .insert(MachinesCompanion.insert(poste: posteId, nom: nom));
+    }
+  }
+
+  @override
+  Future<void> supprimerQuart(int quartId) =>
+      (_base.delete(_base.quarts)..where((t) => t.id.equals(quartId))).go();
+
+  @override
+  Future<void> modifierOrdre(
+    int ordreId, {
+    required String produit,
+    required int quantiteLancee,
+    required int tempsCycleIdealS,
+  }) =>
+      (_base.update(
+        _base.ordresFabrication,
+      )..where((t) => t.id.equals(ordreId))).write(
+        OrdresFabricationCompanion(
+          produit: Value(produit),
+          quantiteLancee: Value(quantiteLancee),
+          tempsCycleIdealS: Value(tempsCycleIdealS),
+        ),
+      );
+
+  @override
+  Future<void> supprimerOrdre(int ordreId) => (_base.delete(
+    _base.ordresFabrication,
+  )..where((t) => t.id.equals(ordreId))).go();
+
+  @override
+  Future<void> supprimerDeclaration(int quartId, int ordreId) =>
+      (_base.delete(_base.declarationsProduction)..where(
+            (t) => t.quart.equals(quartId) & t.ordreFabrication.equals(ordreId),
+          ))
+          .go();
+
   @override
   Future<void> creerQuart(int posteId, Quart quart) => _base
       .into(_base.quarts)
