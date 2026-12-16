@@ -18,6 +18,13 @@ import '../../features/trs/domain/repositories/quarts_repository.dart';
 import '../../features/trs/domain/services/lecteur_csv.dart';
 import '../../features/trs/domain/usecases/consulter_disponibilite.dart';
 import '../../features/trs/domain/usecases/creer_ordre.dart';
+import '../../features/trs/domain/usecases/creer_poste.dart';
+import '../../features/trs/domain/usecases/modifier_ordre.dart';
+import '../../features/trs/domain/usecases/modifier_poste.dart';
+import '../../features/trs/domain/usecases/supprimer_declaration.dart';
+import '../../features/trs/domain/usecases/supprimer_ordre.dart';
+import '../../features/trs/domain/usecases/supprimer_poste.dart';
+import '../../features/trs/domain/usecases/supprimer_quart.dart';
 import '../../features/trs/domain/usecases/creer_quart.dart';
 import '../../features/trs/domain/usecases/choisir_identite.dart';
 import '../../features/trs/domain/usecases/exporter_trs.dart';
@@ -107,6 +114,26 @@ void configurerDependances({
     () => ChoisirPoste(sl<UtilisateurCourantSimule>()),
   );
   sl.registerFactory<ExporterTrs>(() => ExporterTrs(utilisateur: sl()));
+  // Gestion (S1) : création, modification et suppression, réservées au responsable.
+  sl.registerFactory<CreerPoste>(() => CreerPoste(sl(), utilisateur: sl()));
+  sl.registerFactory<ModifierPoste>(
+    () => ModifierPoste(sl(), utilisateur: sl()),
+  );
+  sl.registerFactory<SupprimerPoste>(
+    () => SupprimerPoste(sl(), utilisateur: sl()),
+  );
+  sl.registerFactory<SupprimerQuart>(
+    () => SupprimerQuart(sl(), utilisateur: sl()),
+  );
+  sl.registerFactory<ModifierOrdre>(
+    () => ModifierOrdre(sl(), utilisateur: sl()),
+  );
+  sl.registerFactory<SupprimerOrdre>(
+    () => SupprimerOrdre(sl(), utilisateur: sl()),
+  );
+  sl.registerFactory<SupprimerDeclaration>(
+    () => SupprimerDeclaration(sl(), utilisateur: sl()),
+  );
   sl.registerFactory<CampagneCubit>(
     () => CampagneCubit(
       lireCampagne: sl(),
@@ -116,6 +143,13 @@ void configurerDependances({
       creerQuart: sl(),
       creerOrdre: sl(),
       importerDeclarations: sl(),
+      creerPoste: sl(),
+      modifierPoste: sl(),
+      supprimerPoste: sl(),
+      supprimerQuart: sl(),
+      modifierOrdre: sl(),
+      supprimerOrdre: sl(),
+      supprimerDeclaration: sl(),
     ),
   );
 }
