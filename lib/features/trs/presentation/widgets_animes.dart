@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'donnees_demo.dart';
+import 'modeles_vue.dart';
 
 /// Couleurs de sens du TRS : D, P, Q gardent la même teinte dans toutes les vues.
 class CouleursTrs {
@@ -183,6 +183,10 @@ String libelleEtat(EtatPlage e) => switch (e) {
   EtatPlage.pause => 'Pause',
   EtatPlage.panne => 'Panne',
   EtatPlage.changementDeSerie => 'Changement de série',
+  EtatPlage.maintenance => 'Maintenance préventive',
+  EtatPlage.etalonnage => 'Étalonnage',
+  EtatPlage.attenteMatiere => 'Attente matière',
+  EtatPlage.microArret => 'Micro-arrêt',
 };
 
 IconData iconeEtat(EtatPlage e) => switch (e) {
@@ -190,6 +194,10 @@ IconData iconeEtat(EtatPlage e) => switch (e) {
   EtatPlage.pause => Icons.pause_rounded,
   EtatPlage.panne => Icons.warning_amber_rounded,
   EtatPlage.changementDeSerie => Icons.swap_horiz_rounded,
+  EtatPlage.maintenance => Icons.build_rounded,
+  EtatPlage.etalonnage => Icons.straighten_rounded,
+  EtatPlage.attenteMatiere => Icons.hourglass_bottom_rounded,
+  EtatPlage.microArret => Icons.timer_outlined,
 };
 
 Color couleurEtat(BuildContext context, EtatPlage e) {
@@ -200,6 +208,10 @@ Color couleurEtat(BuildContext context, EtatPlage e) {
     EtatPlage.panne => c.panne,
     EtatPlage.pause => neutre.withValues(alpha: 0.45),
     EtatPlage.changementDeSerie => c.p,
+    EtatPlage.maintenance => neutre.withValues(alpha: 0.75),
+    EtatPlage.etalonnage => neutre.withValues(alpha: 0.6),
+    EtatPlage.attenteMatiere => const Color(0xFFB7791F),
+    EtatPlage.microArret => const Color(0xFF8B5CF6),
   };
 }
 

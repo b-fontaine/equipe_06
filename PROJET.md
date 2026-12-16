@@ -54,6 +54,12 @@ Au 04/12/2026, sur une branche de travail, pas encore fusionné dans `main`.
 | 6 (TRS complet) | Calcul et cas non calculables codés et testés, nuit de 540 minutes testée | Cas d'acceptation (humains) ; valider les cas dégénérés |
 | 1, 2, 3 et socle S1, S2, S4, S5 | Pas commencées sur cette branche | Voir les points à trancher |
 
+Au 16/12/2026, sur la branche `feat/socle-trs` (elle contient la précédente), pas encore fusionné dans `main` : base version 2 (postes, quarts, ordres de fabrication, déclarations, arrêts), campagne fictive de 6 postes × 90 quarts, saisie des quarts, OF, pièces et arrêts, import CSV avec motifs de rejet, tableau de bord branché sur les calculs. Reste à faire : rôles `responsable` et `operateur`, export CSV des TRS, cas d'acceptation (humains).
+
+À trancher par le gardien produit : `calculerTrsDuQuart` (écran d'accueil) applique les cas limites de l'énoncé (temps de marche nul ou aucune pièce : composantes à 0, TRS 0), alors que l'écran `/disponibilite` les affiche encore « non calculables » (dernière hypothèse ci-dessous).
+
+À savoir pour la démonstration : TRS = pièces bonnes × temps de cycle idéal / temps requis. Allonger une panne baisse D et remonte P, donc le TRS ne bouge pas tant que P reste sous 100 % ; modifier un arrêt planifié ou les pièces le change.
+
 Hypothèses de calcul, à valider par le gardien produit :
 
 - Arrêts planifiés : `pause`, `maintenance_preventive`, `etalonnage`.

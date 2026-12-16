@@ -9,9 +9,21 @@ import '../../features/jets/domain/usecases/lancer_un_de.dart';
 import '../../features/jets/domain/usecases/lire_historique.dart';
 import '../../features/jets/domain/usecases/vider_historique.dart';
 import '../../features/jets/presentation/jets_cubit.dart';
+import '../../features/trs/data/campagne_repository_drift.dart';
+import '../../features/trs/data/lecteur_csv_texte.dart';
 import '../../features/trs/data/quarts_repository_memoire.dart';
+import '../../features/trs/domain/repositories/campagne_repository.dart';
 import '../../features/trs/domain/repositories/quarts_repository.dart';
+import '../../features/trs/domain/services/lecteur_csv.dart';
 import '../../features/trs/domain/usecases/consulter_disponibilite.dart';
+import '../../features/trs/domain/usecases/creer_ordre.dart';
+import '../../features/trs/domain/usecases/creer_quart.dart';
+import '../../features/trs/domain/usecases/enregistrer_arret.dart';
+import '../../features/trs/domain/usecases/enregistrer_declaration.dart';
+import '../../features/trs/domain/usecases/importer_declarations.dart';
+import '../../features/trs/domain/usecases/lire_campagne.dart';
+import '../../features/trs/domain/usecases/supprimer_arret.dart';
+import '../../features/trs/presentation/campagne_cubit.dart';
 import '../../features/trs/presentation/disponibilite_cubit.dart';
 import '../data/base_de_donnees.dart';
 import '../data/horloge_systeme.dart';
@@ -68,5 +80,31 @@ void configurerDependances({
   );
   sl.registerFactory<DisponibiliteCubit>(
     () => DisponibiliteCubit(consulterDisponibilite: sl()),
+  );
+  sl.registerLazySingleton<CampagneRepository>(
+    () => CampagneRepositoryDrift(sl()),
+  );
+  sl.registerLazySingleton<LecteurCsv>(LecteurCsvTexte.new);
+  sl.registerFactory<LireCampagne>(() => LireCampagne(sl()));
+  sl.registerFactory<EnregistrerArret>(() => EnregistrerArret(sl()));
+  sl.registerFactory<SupprimerArret>(() => SupprimerArret(sl()));
+  sl.registerFactory<EnregistrerDeclaration>(
+    () => EnregistrerDeclaration(sl()),
+  );
+  sl.registerFactory<CreerQuart>(() => CreerQuart(sl()));
+  sl.registerFactory<CreerOrdre>(() => CreerOrdre(sl()));
+  sl.registerFactory<ImporterDeclarations>(
+    () => ImporterDeclarations(sl(), sl()),
+  );
+  sl.registerFactory<CampagneCubit>(
+    () => CampagneCubit(
+      lireCampagne: sl(),
+      enregistrerArret: sl(),
+      supprimerArret: sl(),
+      enregistrerDeclaration: sl(),
+      creerQuart: sl(),
+      creerOrdre: sl(),
+      importerDeclarations: sl(),
+    ),
   );
 }

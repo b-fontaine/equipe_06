@@ -1,12 +1,14 @@
 // Tableau de bord TRS de la ligne 4 : OEE (D, P, Q), frise du quart, Pareto des arrêts,
-// avancement des OF et pannes sans ticket GMAO. Données fictives (voir donnees_demo.dart).
+// avancement des OF et pannes sans ticket GMAO. Données fictives.
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/presentation/apparition.dart';
 import 'donnees_demo.dart';
+import 'modeles_vue.dart';
 import 'widgets_animes.dart';
 import 'widgets_immersion.dart';
 
+/// Tableau de bord sur des valeurs figées : il essaie les widgets sans base de données.
 class TrsPage extends StatefulWidget {
   const TrsPage({super.key});
 
@@ -16,129 +18,153 @@ class TrsPage extends StatefulWidget {
 
 class _TrsPageState extends State<TrsPage> {
   int _quart = 0;
-  final _pannes = [...pannesSansTicketDemo];
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('TRS de la ligne 4')),
+    body: TableauTrs(
+      donnees: donneesDemo,
+      choisi: _quart,
+      surQuart: (i) => setState(() => _quart = i),
+      surRegulariser: (_) {},
+    ),
+  );
+}
+
+/// Les 4 vues du TRS. [entete] s'affiche au-dessus des quarts, [saisie] sous la frise.
+class TableauTrs extends StatelessWidget {
+  const TableauTrs({
+    super.key,
+    required this.donnees,
+    required this.choisi,
+    required this.surQuart,
+    required this.surRegulariser,
+    this.entete,
+    this.saisie,
+  });
+
+  final DonneesTableau donnees;
+  final int choisi;
+  final ValueChanged<int> surQuart;
+  final ValueChanged<PanneSansTicket> surRegulariser;
+  final Widget? entete;
+  final Widget? saisie;
 
   @override
   Widget build(BuildContext context) {
-    final quart = quartsDemo[_quart];
-    return Scaffold(
-      appBar: AppBar(title: const Text('TRS de la ligne 4')),
-      body: LayoutBuilder(
-        builder: (context, contraintes) {
-          final large = contraintes.maxWidth >= 900;
-          final marge = large ? 32.0 : 16.0;
-          return SingleChildScrollView(
-            padding: EdgeInsets.all(marge),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1100),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Apparition(
-                      child: _Selecteur(
-                        _quart,
-                        (i) => setState(() => _quart = i),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Apparition(rang: 1, child: _VueOee(quart)),
-                    const SizedBox(height: 24),
-                    Apparition(rang: 2, child: _CarteFrise(quart)),
-                    const SizedBox(height: 24),
-                    Apparition(
-                      rang: 2,
-                      child: _Carte(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const _Titre(
-                              'Ligne 4 : les 6 machines',
-                              sousTitre: 'Pour le quart choisi. Plus le bloc est haut et coloré, plus le TRS du poste est élevé.',
-                            ),
-                            ConvoyeurIso(quart: _quart),
-                            const SizedBox(height: 16),
-                            const _GammeCapteurs(),
-                            const SizedBox(height: 16),
-                            _ListeMachines(_quart),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Apparition(
-                      rang: 3,
-                      child: _Carte(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const _Titre(
-                              'TRS par poste et par quart',
-                              sousTitre: 'Touchez une colonne pour changer de quart · n.c. = non calculable',
-                            ),
-                            CarteChaleur(
-                              quartChoisi: _quart,
-                              surChoix: (i) => setState(() => _quart = i),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
-                    Apparition(
-                      rang: 3,
-                      child: large
-                          ? const Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Expanded(child: _CartePareto()),
-                                SizedBox(width: 24),
-                                Expanded(child: _CarteOf()),
-                              ],
-                            )
-                          : const Column(
-                              children: [
-                                _CartePareto(),
-                                SizedBox(height: 24),
-                                _CarteOf(),
-                              ],
-                            ),
-                    ),
-                    const SizedBox(height: 24),
-                    Apparition(
-                      rang: 4,
-                      child: _CartePannes(_pannes, (p) {
-                        setState(() => _pannes.remove(p));
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text(
-                              'Démonstration : la panne est marquée régularisée, aucun ticket réel n’est créé.',
-                            ),
+    final quart = donnees.quarts[choisi];
+    return LayoutBuilder(
+      builder: (context, contraintes) {
+        final large = contraintes.maxWidth >= 900;
+        final marge = large ? 32.0 : 16.0;
+        return SingleChildScrollView(
+          padding: EdgeInsets.all(marge),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1100),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (entete != null) ...[entete!, const SizedBox(height: 24)],
+                  Apparition(
+                    child: _Selecteur(donnees.quarts, choisi, surQuart),
+                  ),
+                  const SizedBox(height: 24),
+                  Apparition(rang: 1, child: _VueOee(quart)),
+                  const SizedBox(height: 24),
+                  Apparition(rang: 2, child: _CarteFrise(quart)),
+                  const SizedBox(height: 24),
+                  if (saisie != null) ...[saisie!, const SizedBox(height: 24)],
+                  Apparition(
+                    rang: 2,
+                    child: _Carte(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const _Titre(
+                            'Ligne 4 : les 6 machines',
+                            sousTitre: 'Pour le quart choisi. Plus le bloc est haut et coloré, plus le TRS du poste est élevé.',
                           ),
-                        );
-                      }),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'Données fictives de démonstration.',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          ConvoyeurIso(
+                            machines: donnees.machines,
+                            valeurs: [
+                              for (final l in donnees.chaleur) l[choisi],
+                            ],
+                          ),
+                          const SizedBox(height: 16),
+                          const _GammeCapteurs(),
+                          const SizedBox(height: 16),
+                          _ListeMachines(donnees, choisi),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 24),
+                  Apparition(
+                    rang: 3,
+                    child: _Carte(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const _Titre(
+                            'TRS par poste et par quart',
+                            sousTitre: 'Touchez une colonne pour changer de quart · n.c. = non calculable',
+                          ),
+                          CarteChaleur(
+                            donnees: donnees,
+                            quartChoisi: choisi,
+                            surChoix: surQuart,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Apparition(
+                    rang: 3,
+                    child: large
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: _CartePareto(donnees)),
+                              const SizedBox(width: 24),
+                              Expanded(child: _CarteOf(donnees.ofs)),
+                            ],
+                          )
+                        : Column(
+                            children: [
+                              _CartePareto(donnees),
+                              const SizedBox(height: 24),
+                              _CarteOf(donnees.ofs),
+                            ],
+                          ),
+                  ),
+                  const SizedBox(height: 24),
+                  Apparition(
+                    rang: 4,
+                    child: _CartePannes(donnees.pannes, surRegulariser),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Données fictives de démonstration.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
 
 class _Selecteur extends StatelessWidget {
-  const _Selecteur(this.choisi, this.surChoix);
+  const _Selecteur(this.quarts, this.choisi, this.surChoix);
+  final List<QuartVue> quarts;
   final int choisi;
   final ValueChanged<int> surChoix;
 
@@ -150,9 +176,9 @@ class _Selecteur extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text('Quart', style: Theme.of(context).textTheme.titleMedium),
-        for (var i = 0; i < quartsDemo.length; i++)
+        for (var i = 0; i < quarts.length; i++)
           ChoiceChip(
-            label: Text(quartsDemo[i].titre),
+            label: Text(quarts[i].titre),
             selected: i == choisi,
             shape: const StadiumBorder(),
             onSelected: (_) => surChoix(i),
@@ -200,7 +226,7 @@ class _Carte extends StatelessWidget {
 /// Vue 1 : TRS du quart en grand, puis D, P et Q côte à côte.
 class _VueOee extends StatelessWidget {
   const _VueOee(this.quart);
-  final QuartDemo quart;
+  final QuartVue quart;
 
   @override
   Widget build(BuildContext context) {
@@ -274,7 +300,7 @@ class _VueOee extends StatelessWidget {
         nom: 'Performance',
         couleur: c.p,
         dixiemes: quart.performance,
-        detail: 'cadence mesurée / cadence idéale',
+        detail: quart.detailPerformance,
         plafonnee: quart.performancePlafonnee,
       ),
       _CarteComposante(
@@ -282,7 +308,7 @@ class _VueOee extends StatelessWidget {
         nom: 'Qualité',
         couleur: c.q,
         dixiemes: quart.qualite,
-        detail: 'pièces bonnes / pièces produites',
+        detail: quart.detailQualite,
       ),
     ];
 
@@ -422,7 +448,7 @@ class _CarteComposante extends StatelessWidget {
 
 class _CarteFrise extends StatelessWidget {
   const _CarteFrise(this.quart);
-  final QuartDemo quart;
+  final QuartVue quart;
 
   @override
   Widget build(BuildContext context) => _Carte(
@@ -439,12 +465,22 @@ class _CarteFrise extends StatelessWidget {
   );
 }
 
-class _CartePareto extends StatelessWidget {
-  const _CartePareto();
+class _CartePareto extends StatefulWidget {
+  const _CartePareto(this.donnees);
+  final DonneesTableau donnees;
+
+  @override
+  State<_CartePareto> createState() => _CarteParetoState();
+}
+
+class _CarteParetoState extends State<_CartePareto> {
+  bool _campagne = false;
 
   @override
   Widget build(BuildContext context) {
-    final total = causesDemo.fold<int>(0, (s, c) => s + c.minutes);
+    final campagne = widget.donnees.causesCampagne;
+    final causes = _campagne ? campagne! : widget.donnees.causes;
+    final total = causes.fold<int>(0, (s, c) => s + c.minutes);
     return _Carte(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -453,7 +489,22 @@ class _CartePareto extends StatelessWidget {
             'Pareto des arrêts',
             sousTitre: '$total min perdues, classées par cause · ligne : cumul',
           ),
-          const ParetoAnime(causes: causesDemo),
+          if (campagne != null) ...[
+            SegmentedButton<bool>(
+              segments: const [
+                ButtonSegment(value: false, label: Text('Ce quart')),
+                ButtonSegment(value: true, label: Text('Campagne')),
+              ],
+              selected: {_campagne},
+              onSelectionChanged: (choix) =>
+                  setState(() => _campagne = choix.single),
+            ),
+            const SizedBox(height: 16),
+          ],
+          if (causes.isEmpty)
+            const Text('Aucun arrêt non planifié sur ce quart.')
+          else
+            ParetoAnime(causes: causes),
         ],
       ),
     );
@@ -461,7 +512,8 @@ class _CartePareto extends StatelessWidget {
 }
 
 class _CarteOf extends StatelessWidget {
-  const _CarteOf();
+  const _CarteOf(this.ofs);
+  final List<OfVue> ofs;
 
   @override
   Widget build(BuildContext context) {
@@ -473,9 +525,9 @@ class _CarteOf extends StatelessWidget {
         children: [
           const _Titre(
             'Avancement des OF',
-            sousTitre: 'pièces bonnes / quantité lancée',
+            sousTitre: 'pièces bonnes au dernier poste / quantité lancée',
           ),
-          for (final of in ofsDemo) ...[
+          for (final of in ofs) ...[
             Row(
               children: [
                 Expanded(
@@ -611,17 +663,19 @@ class _GammeCapteurs extends StatelessWidget {
 
 /// Liste des 6 machines avec le TRS du poste pour le quart choisi (mêmes données que la vue 3D).
 class _ListeMachines extends StatelessWidget {
-  const _ListeMachines(this.quart);
+  const _ListeMachines(this.donnees, this.quart);
+  final DonneesTableau donnees;
   final int quart;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final DonneesTableau(:machines, :chaleur) = donnees;
     return Wrap(
       spacing: 12,
       runSpacing: 12,
       children: [
-        for (var i = 0; i < machinesLigne4.length; i++)
+        for (var i = 0; i < machines.length; i++)
           Container(
             width: 260,
             padding: const EdgeInsets.all(12),
@@ -631,21 +685,18 @@ class _ListeMachines extends StatelessWidget {
             ),
             child: Row(
               children: [
-                CircleAvatar(
-                  radius: 14,
-                  child: Text('${machinesLigne4[i].numero}'),
-                ),
+                CircleAvatar(radius: 14, child: Text('${machines[i].numero}')),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        machinesLigne4[i].nomCourt,
+                        machines[i].nomCourt,
                         style: theme.textTheme.titleSmall,
                       ),
                       Text(
-                        machinesLigne4[i].machine,
+                        machines[i].machine,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -657,9 +708,9 @@ class _ListeMachines extends StatelessWidget {
                 ),
                 Text(
                   // « n.c. » comme dans le tableau : la place manque pour le texte entier.
-                  chaleurDemo[i][quart] == null
+                  chaleur[i][quart] == null
                       ? 'n.c.'
-                      : formaterPourcent(chaleurDemo[i][quart]),
+                      : formaterPourcent(chaleur[i][quart]),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),

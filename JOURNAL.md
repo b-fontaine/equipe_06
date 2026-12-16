@@ -38,3 +38,5 @@ Une entrée par décision ou par apprentissage : date, ce qui a été décidé o
 2026-12-15 10:22:01 — Swarty199 — activer la CI complète de la séance 4 et CODEOWNERS — fait : ci.yml repris de docs/seance-4 en gardant le contrôle de JOURNAL.md (ajouts : couverture, osv-scanner, gitleaks, site web, publication) ; CODEOWNERS sur test/acceptance/ (legoasduffkillian-cmyk et evancomaguennou) ; README mis à jour (branche feat/ci-complete).
 
 2026-12-16 08:40:36 — evancomaguennou — demande : résoudre le conflit de JOURNAL.md à la fusion de main (CI complète, 91803ac) — fait : les deux côtés gardés dans l'ordre, marqueurs retirés, fusion committée.
+
+2026-12-16 09:35:24 — KyllianProEtu — demande : vérifier les données fictives de l'usine et mettre en place le socle du site TRS — fait : règle complète du TRS, base version 2 avec migration, campagne fictive 6 × 90 quarts, saisie, import CSV avec motifs de rejet, tableau de bord calculé ; décidé : changement de série aux postes 1 et 2, cas limites de l'énoncé sur l'écran d'accueil (branche feat/socle-trs).

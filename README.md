@@ -1,6 +1,6 @@
 # TRS de la ligne 4 (projet fil rouge, équipe 06, Flutter)
 
-Tableau de bord du TRS de la ligne 4 : c'est l'affichage du projet (`lib/features/trs/`, données fictives, pas encore de calcul). Il est construit sur le squelette Flutter du cours : Clean Architecture, `get_it`, `flutter_bloc`, base SQLite `drift`, tests TDD et BDD.
+Tableau de bord du TRS de la ligne 4 : c'est l'affichage du projet (`lib/features/trs/`), calculé sur une campagne fictive de 6 postes × 90 quarts enregistrée dans le navigateur ; on y saisit les arrêts et les pièces, et on y importe un CSV (exemple : `docs/exemples/declarations_nuit_24_octobre.csv`). Il est construit sur le squelette Flutter du cours : Clean Architecture, `get_it`, `flutter_bloc`, base SQLite `drift`, tests TDD et BDD.
 
 La fonctionnalité `jets` (lancer un dé) est l'exemple générique du squelette, commun à toutes les équipes. Elle ne fait pas partie de l'affichage final : on la garde de côté, comme modèle de rangement du code et parce qu'elle porte aujourd'hui la seule démonstration des rôles. Pour l'ouvrir : `flutter run -d chrome --dart-define=EXEMPLE_JETS=true`.
 
@@ -247,7 +247,7 @@ Relevées par une revue automatisée de la branche (04/12/2026) et laissées tel
 │   ├── core/                     commun : injection (di/), base (data/), rôles (domain/roles/)
 │   └── features/
 │       ├── jets/                 l'exemple du squelette, gardé de côté : domain/, data/, presentation/
-│       └── trs/                  l'affichage du projet : presentation/ seulement pour l'instant
+│       └── trs/                  le projet : calcul du TRS, campagne fictive, saisie, import CSV, tableau de bord
 ├── test/
 │   ├── app_test.dart             test de app.dart (libellés de Material en français)
 │   ├── core/, features/          tests unitaires, même arborescence que lib/

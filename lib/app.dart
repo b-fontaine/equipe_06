@@ -7,9 +7,10 @@ import 'core/presentation/role_cubit.dart';
 import 'core/presentation/theme_app.dart';
 import 'features/jets/presentation/jets_cubit.dart';
 import 'features/jets/presentation/jets_page.dart';
+import 'features/trs/presentation/campagne_cubit.dart';
+import 'features/trs/presentation/campagne_page.dart';
 import 'features/trs/presentation/disponibilite_cubit.dart';
 import 'features/trs/presentation/disponibilite_page.dart';
-import 'features/trs/presentation/trs_page.dart';
 
 class App extends StatelessWidget {
   const App({super.key, this.accueilTrs = false});
@@ -34,7 +35,12 @@ class App extends StatelessWidget {
         locale: const Locale('fr', 'FR'),
         supportedLocales: const [Locale('fr', 'FR')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: accueilTrs ? const TrsPage() : const JetsPage(),
+        home: accueilTrs
+            ? BlocProvider(
+                create: (_) => sl<CampagneCubit>()..charger(),
+                child: const CampagnePage(),
+              )
+            : const JetsPage(),
         routes: {
           '/disponibilite': (_) => BlocProvider(
             create: (_) => sl<DisponibiliteCubit>()..charger(),

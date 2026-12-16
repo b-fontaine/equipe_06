@@ -101,7 +101,7 @@ void main() {
     expect(await base.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
   });
 
-  test('modifier la durée d’un arrêt change le TRS', () async {
+  test('modifier la durée d’un arrêt change la disponibilité', () async {
     final avant = fiche(await repository.lire(), 1, matin6);
     final panne = avant.arrets.single;
     await EnregistrerArret(repository)(
@@ -122,6 +122,34 @@ void main() {
     final sans = fiche(await repository.lire(), 1, matin6);
     expect(trs(sans).disponibilite, 1000);
   });
+
+  test(
+    'à pièces égales, une panne garde le TRS et une pause le change',
+    () async {
+      Future<TrsDuQuart> apresAjout(CategorieArret categorie) async {
+        final f = fiche(await repository.lire(), 1, matin6);
+        final debut = f.arrets.first.debutUtc;
+        await EnregistrerArret(repository)(
+          f,
+          Arret(
+            categorie: categorie,
+            debutUtc: debut.subtract(const Duration(minutes: 60)),
+            finUtc: debut,
+          ),
+        );
+        return trs(fiche(await repository.lire(), 1, matin6));
+      }
+
+      final avant = trs(fiche(await repository.lire(), 1, matin6));
+      final avecPanne = await apresAjout(CategorieArret.panne);
+      expect(avecPanne.disponibilite, lessThan(avant.disponibilite!));
+      expect(avecPanne.performance, greaterThan(avant.performance!));
+      expect(avecPanne.trs, avant.trs);
+
+      final avecPause = await apresAjout(CategorieArret.pause);
+      expect(avecPause.trs, greaterThan(avant.trs!));
+    },
+  );
 
   test('un arrêt qui chevauche, hors du quart ou inversé est refusé', () async {
     final f = fiche(await repository.lire(), 1, matin6);

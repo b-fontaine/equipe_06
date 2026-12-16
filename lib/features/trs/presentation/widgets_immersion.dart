@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'donnees_demo.dart';
+import 'modeles_vue.dart';
 import 'widgets_animes.dart';
 
 bool _calme(BuildContext context) => MediaQuery.disableAnimationsOf(context);
@@ -84,10 +84,16 @@ class PulseDeuxFois extends StatelessWidget {
 /// Ligne 4 vue en perspective isométrique : un convoyeur, 6 postes, des pièces qui avancent.
 /// L'intensité de chaque poste suit son TRS pour le quart choisi.
 class ConvoyeurIso extends StatefulWidget {
-  const ConvoyeurIso({super.key, required this.quart});
+  const ConvoyeurIso({
+    super.key,
+    required this.machines,
+    required this.valeurs,
+  });
 
-  /// Colonne de [chaleurDemo] à représenter.
-  final int quart;
+  final List<MachineVue> machines;
+
+  /// TRS de chaque machine, en dixièmes de point.
+  final List<int?> valeurs;
 
   @override
   State<ConvoyeurIso> createState() => _ConvoyeurIsoState();
@@ -120,10 +126,10 @@ class _ConvoyeurIsoState extends State<ConvoyeurIso>
   Widget build(BuildContext context) {
     final c = CouleursTrs.de(context);
     final theme = Theme.of(context);
-    final valeurs = [for (final l in chaleurDemo) l[widget.quart]];
+    final valeurs = widget.valeurs;
     return Semantics(
       label:
-          'Vue isométrique de la ligne 4 : ${[for (var i = 0; i < valeurs.length; i++) '${machinesLigne4[i].nomCourt} ${formaterPourcent(valeurs[i])}'].join(', ')}',
+          'Vue isométrique de la ligne 4 : ${[for (var i = 0; i < valeurs.length; i++) '${widget.machines[i].nomCourt} ${formaterPourcent(valeurs[i])}'].join(', ')}',
       child: ExcludeSemantics(
         child: SizedBox(
           height: 240,
@@ -273,10 +279,12 @@ class _ConvoyeurPainter extends CustomPainter {
 class CarteChaleur extends StatelessWidget {
   const CarteChaleur({
     super.key,
+    required this.donnees,
     required this.quartChoisi,
     required this.surChoix,
   });
 
+  final DonneesTableau donnees;
   final int quartChoisi;
   final ValueChanged<int> surChoix;
 
@@ -287,17 +295,18 @@ class CarteChaleur extends StatelessWidget {
     final style = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
+    final DonneesTableau(:quarts, :machines, :chaleur) = donnees;
     return Column(
       children: [
         Row(
           children: [
             const SizedBox(width: 96),
-            for (var q = 0; q < quartsDemo.length; q++)
+            for (var q = 0; q < quarts.length; q++)
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(
-                    quartsDemo[q].titre,
+                    quarts[q].titre,
                     textAlign: TextAlign.center,
                     style: style?.copyWith(
                       fontWeight: q == quartChoisi ? FontWeight.w700 : null,
@@ -307,7 +316,7 @@ class CarteChaleur extends StatelessWidget {
               ),
           ],
         ),
-        for (var p = 0; p < machinesLigne4.length; p++)
+        for (var p = 0; p < machines.length; p++)
           Row(
             children: [
               SizedBox(
@@ -315,13 +324,13 @@ class CarteChaleur extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(machinesLigne4[p].nomCourt, style: style),
+                  child: Text(machines[p].nomCourt, style: style),
                 ),
               ),
-              for (var q = 0; q < quartsDemo.length; q++)
+              for (var q = 0; q < quarts.length; q++)
                 Expanded(
                   child: _Case(
-                    valeur: chaleurDemo[p][q],
+                    valeur: chaleur[p][q],
                     couleur: c.oee,
                     choisie: q == quartChoisi,
                     rang: p + q,
