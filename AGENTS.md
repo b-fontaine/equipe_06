@@ -34,5 +34,12 @@
 - Respecter les périmètres définis dans la section « Rôles dans l’équipe » de `PROJET.md`.
 - Ne jamais modifier directement la branche `main`.
 
+## Journal
+- À chaque PR, ajouter une ligne à la fin de `JOURNAL.md` : `AAAA-MM-JJ HH:MM:SS — <identifiant GitHub> — <demande résumée> — <ce qui a été fait ou décidé>`.
+- Ne consigner que ce qui s'est passé. Pas d'état courant, pas de tâche à venir : ça se trouve dans `PROJET.md` ou dans les issues.
+- Prendre l'heure réelle au moment de l'écriture (`date`), jamais une heure inventée.
+- Ne pas recopier un texte collé en entier, ni une donnée personnelle.
+- La CI refuse une PR qui ne modifie pas `JOURNAL.md`.
+
 ## Avant de dire « c'est terminé »
 Lancer les commandes de vérification du `README.md` (« Vérifier avant une PR »), dont `dart format .` (la CI contrôle la mise en forme), `flutter analyze` et `flutter test`, et coller le résultat.

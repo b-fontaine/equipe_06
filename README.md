@@ -1,6 +1,8 @@
-# Projet fil rouge (Flutter)
+# TRS de la ligne 4 (projet fil rouge, équipe 06, Flutter)
 
-Squelette Flutter du projet d'équipe : Clean Architecture, `get_it`, `flutter_bloc`, base SQLite `drift`, tests TDD et BDD. Il contient une seule fonctionnalité d'exemple, `jets` (lancer un dé contre un degré de difficulté), qui montre où ranger chaque chose.
+Tableau de bord du TRS de la ligne 4 : c'est l'affichage du projet (`lib/features/trs/`, données fictives, pas encore de calcul). Il est construit sur le squelette Flutter du cours : Clean Architecture, `get_it`, `flutter_bloc`, base SQLite `drift`, tests TDD et BDD.
+
+La fonctionnalité `jets` (lancer un dé) est l'exemple générique du squelette, commun à toutes les équipes. Elle ne fait pas partie de l'affichage final : on la garde de côté, comme modèle de rangement du code et parce qu'elle porte aujourd'hui la seule démonstration des rôles. Pour l'ouvrir : `flutter run -d chrome --dart-define=EXEMPLE_JETS=true`.
 
 > **Données fictives uniquement, aucun secret.** Le dépôt est public, et tout ce qui est dans le build web l'est aussi : pas de clé d'API, pas de mot de passe, pas de donnée personnelle réelle, ni dans le code, ni dans les tests, ni dans un prompt.
 
@@ -28,7 +30,7 @@ Après `gh repo clone …` et `cd` dans le dossier du dépôt, tapez dans cet or
 | `dart run build_runner build --force-jit` | Génère le code de la base et les tests des scénarios `.feature` | `Built with build_runner … wrote … outputs.` (plus d'une minute la première fois) |
 | `flutter test` | Lance tous les tests | `All tests passed!` |
 | `flutter analyze` | Vérifie le code sans l'exécuter | `No issues found!` |
-| `flutter run -d chrome` | Compile l'application et l'ouvre dans Chrome | L'écran « Jets de dé » |
+| `flutter run -d chrome` | Compile l'application et l'ouvre dans Chrome | L'écran « TRS de la ligne 4 » |
 
 Pour produire la version web : `flutter build web` (résultat dans `build/web/`, à la fin : `✓ Built build/web`). Pour la version **publiée** (GitHub Pages, séance 4), la commande recommandée est :
 
@@ -36,7 +38,7 @@ Pour produire la version web : `flutter build web` (résultat dans `build/web/`,
 flutter build web --release --base-href "/<dépôt>/" --no-web-resources-cdn --web-content-hash
 ```
 
-`<dépôt>` est le nom du dépôt GitHub (par exemple `equipe_01`), entouré de barres obliques. `--no-web-resources-cdn` embarque le moteur de rendu au lieu de le charger chez Google (voir « Fichiers binaires du web ») ; `--web-content-hash` ajoute une empreinte aux noms des fichiers, pour que les navigateurs prennent la nouvelle version après chaque publication.
+`<dépôt>` est le nom du dépôt GitHub (par exemple `equipe_01`), entouré de barres obliques. Sous Windows, lancez cette commande dans PowerShell : Git Bash transforme `/<dépôt>/` en chemin Windows et la commande échoue. `--no-web-resources-cdn` embarque le moteur de rendu au lieu de le charger chez Google (voir « Fichiers binaires du web ») ; `--web-content-hash` ajoute une empreinte aux noms des fichiers, pour que les navigateurs prennent la nouvelle version après chaque publication.
 
 ## Vérifier avant une PR : les commandes de la CI
 
@@ -55,14 +57,14 @@ La CI fait un contrôle de plus, avant ces six commandes. Il n'a pas de numéro 
 git diff --no-renames --diff-filter=MDT --name-only origin/main...HEAD -- drift_schemas
 ```
 
-En séance 4, la CI complète remplace ce fichier : `docs/seance-4/ci.yml`, fourni inactif, se copie par-dessus `.github/workflows/ci.yml` (`cp docs/seance-4/ci.yml .github/workflows/ci.yml`, dans une PR). Elle garde ces six commandes et le contrôle des instantanés, mesure en plus la couverture des tests (`flutter test --coverage`), cherche les dépendances vulnérables et les secrets dans l'historique, construit la version web et la publie sur GitHub Pages depuis `main`.
+La CI complète de la séance 4 est active. En plus de ces six commandes et du contrôle des instantanés, elle refuse une PR qui ne modifie pas `JOURNAL.md`, mesure la couverture des tests (`flutter test --coverage`), cherche les dépendances vulnérables et les secrets dans l'historique, construit la version web et la publie sur GitHub Pages depuis `main`. Ne recopiez pas `docs/seance-4/ci.yml` par-dessus `.github/workflows/ci.yml` : le contrôle du journal, ajouté par l'équipe, serait perdu.
 
 Bon à savoir :
 
 - Les fichiers générés par `build_runner` (`*.g.dart`, tests tirés des `.feature`) ne sont pas versionnés : relancez `build_runner` après chaque clone et après chaque modification d'un `.feature` ou d'une table.
 - Le premier `flutter test` télécharge une copie de SQLite pour votre système (sous Windows, macOS ou Linux, sans rien installer) : il faut une connexion Internet cette fois-là.
 - `flutter test` lance aussi les tests du garde-fou de l'agent pour Antigravity (`test/tool/`), dont trois exécutent le script avec la commande `dart`, fournie avec Flutter.
-- **Sur Windows**, `flutter test` est bloqué (le lanceur de tests natif est refusé par Windows). Ne vous acharnez pas : la CI lance tous les tests à chaque PR. Pour la génération de code, gardez `--force-jit` (voir le tableau plus haut).
+- **Sur Windows**, `flutter test` peut être bloqué selon le poste (Smart App Control refuse alors le lanceur de tests natif). Essayez-le ; s'il est refusé, ne vous acharnez pas : la CI lance tous les tests à chaque PR. Pour la génération de code, gardez `--force-jit` (voir le tableau plus haut).
 - Mise en forme du code : `dart format .`
 - **Bureau optionnel.** La cible par défaut est Chrome. Pour essayer l'application en version bureau, ajoutez la plateforme de votre système (`flutter create --platforms=windows .`, `--platforms=macos` ou `--platforms=linux`) : cela demande la chaîne de compilation native correspondante (Visual Studio sous Windows, Xcode sous macOS) et n'est pas coaché en séance.
 
@@ -243,10 +245,12 @@ Relevées par une revue automatisée de la branche (04/12/2026) et laissées tel
 │   ├── main.dart                 point d'entrée
 │   ├── app.dart                  racine de l'interface
 │   ├── core/                     commun : injection (di/), base (data/), rôles (domain/roles/)
-│   └── features/jets/            la fonctionnalité d'exemple : domain/, data/, presentation/
+│   └── features/
+│       ├── jets/                 l'exemple du squelette, gardé de côté : domain/, data/, presentation/
+│       └── trs/                  l'affichage du projet : presentation/ seulement pour l'instant
 ├── test/
 │   ├── app_test.dart             test de app.dart (libellés de Material en français)
-│   ├── core/, features/jets/     tests unitaires, même arborescence que lib/
+│   ├── core/, features/          tests unitaires, même arborescence que lib/
 │   │                             (test/core/data/migrations/ apparaîtra en version 2 du schéma)
 │   ├── scenarios/jets/           scénarios BDD en français (.feature)
 │   ├── steps/                    étapes des scénarios
@@ -275,3 +279,7 @@ Pour vérifier une empreinte : `sha256sum web/sqlite3.wasm` (Linux), `shasum -a 
 **CanvasKit et Internet.** Par défaut, l'application construite par `flutter build web` fait charger au navigateur son moteur de rendu (CanvasKit, fichiers `.wasm` et `.js`) depuis `www.gstatic.com`, un serveur de Google. Il faut donc Internet à l'ouverture de l'application, et cette requête vers un tiers est à déclarer dans la fiche de conformité. L'option `--no-web-resources-cdn` (comprise dans la commande de publication ci-dessus) embarque ces fichiers dans `build/web/` et supprime cette requête.
 
 La base web fonctionne sans réglage particulier du serveur. Chrome indique dans la console le mode de stockage choisi (par exemple « Using WasmStorageImplementation.sharedIndexedDb ») : ce message est normal.
+
+## Crédits des ressources
+
+- Police **Inter** 4.1, The Inter Project Authors, sous licence SIL Open Font License 1.1 (`assets/fonts/Inter-LICENSE.txt`).

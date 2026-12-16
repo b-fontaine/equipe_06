@@ -13,4 +13,24 @@ Ce fichier garde la mémoire du projet : où l'on en est, ce que l'on a décidé
 
 Une entrée par décision ou par apprentissage : date, ce qui a été décidé ou appris, pourquoi.
 
-2026-12-16 09:27:18 — evancomaguennou — demande : jeu de démonstration fictif et base en version 3 (machines, modèles, temps par machine, composants, d'après docs/usine_fictive.md) — fait : tables machines, modèles, temps de cycle par machine et composants ajoutées, migration depuis la version 2 ; jeu chargé à graine fixe (6 postes, 90 quarts par poste, goulots 25, 32 et 40 s) ; 179 tests réussis en local.
+2026-12-04 10:53:06 — evancomaguennou — demande : règle de journal pour chaque PR, avec contrôle CI — fait : section « Journal » dans AGENTS.md, contrôle CI sur JOURNAL.md dans les PR (branche docs/regle-journal-ci).
+
+2026-12-04 11:32:46 — legoasduffkillian-cmyk — PR 13 : gamme de capteurs CT-12, CT-15, CT-20 — ajout de la gamme de capteurs dans docs/usine_fictive.md
+2026-12-04 11:38:33 — KyllianProEtu — tableau de bord TRS : ligne des 6 machines liée aux TRS, police Inter, gamme CT-12/15/20 — fait : vue 3D remplacée par les 6 machines de docs/usine_fictive.md (valeurs fictives, à remplacer) ; bras robotisé et dépendance model_viewer_plus retirés du code (le dossier assets/3d reste à supprimer à la main).
+2026-12-04 11:32:46 — legoasduffkillian-cmyk — PR 15 : composants par modèle — ajout des composants fictifs dans docs/usine_fictive.md
+2026-12-04 11:32:46 — legoasduffkillian-cmyk — PR 14 : gamme de fabrication et temps par machine — ajout de la gamme et des temps par machine dans docs/usine_fictive.md
+### 04/12/2026 — `unites.dart` et test d'architecture (Claude Code)
+
+- **Travaux.** `lib/core/unites.dart` reste minimal : `secondesParMinute` et `secondesDepuisMinutes` (entiers, sans `double`) ; aucune fonction ajoutée sans besoin identifié. Ajout de `test/architecture/litteraux_domain_test.dart` et du détecteur `test/helpers/litteraux_interdits.dart` : après retrait des commentaires et des chaînes, il repère les nombres isolés `60` et `3600` (`60.0` compris) ; le test d'architecture l'applique à tous les fichiers `lib/**/domain/**` et vérifie que son parcours n'est pas vide.
+- **Décisions.** Détecteur vérifié sur des chaînes fictives (5 cas), sans modifier le code métier. Pas d'interdiction globale des `double` dans `domain/`.
+- **TDD.** RED observé pour le test d'architecture : échec à la compilation (`Method not found: 'litterauxInterdits'`) avant l'écriture du détecteur. Aucune preuve de RED pour `unites_test.dart` (fourni déjà écrit).
+- **Résultats (exécution locale).** 163 tests réussis, `flutter analyze` sans problème, `dart format .` sans changement. Aucun fichier `domain/` ne contient `60` ou `3600` à ce jour : les cas fictifs sont donc la preuve que le détecteur fonctionne.
+- **Limites.** Chaînes triples et séparateurs `_` non gérés par le détecteur.
+- **Apprentissage.** Le garde-fou local refuse toute commande Git mêlant une opération (`merge`, `checkout`…) et le mot `main`, y compris `git merge origin/main` depuis une branche de travail (faux positif, `tool/garde_fou_codex.dart`) ; la fusion a dû être lancée à la main dans le terminal.
+
+
+2026-12-15 10:34:19 — KyllianProEtu — installation à froid et corrections — fait : README aligné sur l’application (premier écran, feature trs, tests sous Windows, publication depuis PowerShell) ; tableau de bord TRS sans mot coupé ni badge tronqué (cartes D, P, Q, liste des machines, tableau par poste, Pareto), avec un test de lisibilité à 800, 1024 et 1366 px.
+2026-12-15 10:40:46 — KyllianProEtu — le TRS est l’affichage du projet, les jets de dé ne sont que l’exemple générique — fait : bouton « Jets de dé » retiré du tableau de bord, titre du site « TRS de la ligne 4 », README et ARCHITECTURE.md alignés ; code et tests des jets gardés, page accessible avec --dart-define=EXEMPLE_JETS=true.
+2026-12-15 10:22:01 — Swarty199 — activer la CI complète de la séance 4 et CODEOWNERS — fait : ci.yml repris de docs/seance-4 en gardant le contrôle de JOURNAL.md (ajouts : couverture, osv-scanner, gitleaks, site web, publication) ; CODEOWNERS sur test/acceptance/ (legoasduffkillian-cmyk et evancomaguennou) ; README mis à jour (branche feat/ci-complete).
+2026-12-16 09:14:05 — legoasduffkillian-cmyk — glossaire d'équipe et rôles de l'équipe, en une seule PR — fait : docs/glossaire.md créé ; section « Rôles dans l'équipe » de PROJET.md complétée (5 membres, glossaire ajouté au gardien produit).
+

@@ -7,9 +7,13 @@ import 'core/presentation/role_cubit.dart';
 import 'core/presentation/theme_app.dart';
 import 'features/jets/presentation/jets_cubit.dart';
 import 'features/jets/presentation/jets_page.dart';
+import 'features/trs/presentation/trs_page.dart';
 
 class App extends StatelessWidget {
-  const App({super.key});
+  const App({super.key, this.accueilTrs = false});
+
+  /// `true` : le tableau de bord TRS, seul affichage du site. `false` : l'exemple `jets`, pour ses tests et `EXEMPLE_JETS`.
+  final bool accueilTrs;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +23,7 @@ class App extends StatelessWidget {
         BlocProvider(create: (_) => sl<JetsCubit>()..charger()),
       ],
       child: MaterialApp(
-        title: 'Projet fil rouge',
+        title: 'TRS de la ligne 4',
         // Thème clair et sombre (fiche de style) ; le sombre suit le réglage du système.
         theme: themeClair(),
         darkTheme: themeSombre(),
@@ -28,7 +32,7 @@ class App extends StatelessWidget {
         locale: const Locale('fr', 'FR'),
         supportedLocales: const [Locale('fr', 'FR')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: const JetsPage(),
+        home: accueilTrs ? const TrsPage() : const JetsPage(),
       ),
     );
   }
