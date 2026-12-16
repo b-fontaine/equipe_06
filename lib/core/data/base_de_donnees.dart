@@ -4,6 +4,8 @@ import 'package:drift/drift.dart';
 import '../../features/jets/data/table_jets.dart';
 import '../../features/trs/data/table_arrets.dart';
 import '../../features/trs/data/table_declarations_production.dart';
+import '../../features/trs/data/table_machines.dart';
+import '../../features/trs/data/table_modeles.dart';
 import '../../features/trs/data/table_ordres_fabrication.dart';
 import '../../features/trs/data/table_postes.dart';
 import '../../features/trs/data/table_quarts.dart';
@@ -20,6 +22,10 @@ part 'base_de_donnees.g.dart';
     OrdresFabrication,
     DeclarationsProduction,
     Arrets,
+    Machines,
+    Modeles,
+    TempsCycleMachines,
+    ComposantsModele,
   ],
 )
 class BaseDeDonnees extends _$BaseDeDonnees {
@@ -29,7 +35,7 @@ class BaseDeDonnees extends _$BaseDeDonnees {
 
   /// À augmenter de 1 à chaque changement du schéma (voir docs/ARCHITECTURE.md, section 7).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -42,6 +48,13 @@ class BaseDeDonnees extends _$BaseDeDonnees {
         await m.createTable(schema.ordreFabrication);
         await m.createTable(schema.declarationProduction);
         await m.createTable(schema.arret);
+      },
+      // Version 3 : machines, modèles, temps par machine et composants (docs/usine_fictive.md).
+      from2To3: (m, schema) async {
+        await m.createTable(schema.machine);
+        await m.createTable(schema.modele);
+        await m.createTable(schema.tempsCycleMachine);
+        await m.createTable(schema.composantModele);
       },
     ),
     beforeOpen: (details) async {
