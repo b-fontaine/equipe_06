@@ -25,7 +25,7 @@ class ExporterTrs {
     final t = calculerTrsDuQuart(f.quart, f.declarations, f.arrets);
     final debut = f.quart.debutUtc.toIso8601String().split('.').first;
     return [
-      poste,
+      _texte(poste),
       '${debut}Z',
       t.requis.inMinutes,
       t.marche.inMinutes,
@@ -34,6 +34,15 @@ class ExporterTrs {
       _pourcent(t.qualite),
       _pourcent(t.trs),
     ].join(';');
+  }
+
+  /// Un texte saisi librement : jamais lu comme une formule par un tableur (apostrophe devant
+  /// `=`, `+`, `-`, `@`), jamais réparti sur deux cellules (guillemets).
+  static String _texte(String valeur) {
+    final sur = RegExp(r'^\s*[=+\-@]').hasMatch(valeur) ? "'$valeur" : valeur;
+    return sur.contains(RegExp(r'[;"\r\n]'))
+        ? '"${sur.replaceAll('"', '""')}"'
+        : sur;
   }
 
   /// Des dixièmes de point, écrits « 86,7 ».
