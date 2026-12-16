@@ -27,7 +27,22 @@
       "Edit(/.codex/**)",
       "Edit(/.agents/**)",
       "Edit(/tool/garde_fou_*)",
+      "Edit(/tool/hook_post_edition.dart)",
       "Edit(/test/tool/garde_fou_*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "dart \"$CLAUDE_PROJECT_DIR/tool/hook_post_edition.dart\"",
+            "timeout": 300
+          }
+        ]
+      }
     ]
   }
 }
