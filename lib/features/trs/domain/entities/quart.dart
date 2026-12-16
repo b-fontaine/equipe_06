@@ -2,11 +2,13 @@
 import 'package:equatable/equatable.dart';
 
 class Quart extends Equatable {
-  const Quart({required this.debutUtc, required this.finUtc});
+  const Quart({this.id, required this.debutUtc, required this.finUtc});
 
+  /// Identifiant en base ; absent pour un quart fictif tenu en mémoire.
+  final int? id;
   final DateTime debutUtc;
   final DateTime finUtc;
 
   @override
-  List<Object?> get props => [debutUtc, finUtc];
+  List<Object?> get props => [id, debutUtc, finUtc];
 }
