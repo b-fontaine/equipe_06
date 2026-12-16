@@ -81,6 +81,23 @@ Composants fictifs : aucune référence de fournisseur réel. Les quantités son
 - Les composants communs (carte, petits composants passifs, étiquette) restent identiques d'un modèle à l'autre.
 - Le changement de modèle impose de changer le boîtier, le connecteur, le joint et l'élément sensible : d'où les 10 à 20 minutes de changement aux postes 1 et 2.
 
+## Catalogue 3D des machines
+
+`web/catalogue-machines-3d/` contient 65 machines de production fictives (M-01 à M-65) : fiche technique, modèle 3D animé et fichier STEP. Il sert de bibliothèque de machines pour l'usine : `data.json` porte les fiches. Le TRS ne l'utilise pas dans ses calculs ; la table `machine` de la base ne change pas.
+
+À régler avant publication : la page du catalogue charge three.js, JSZip et la police Archivo depuis Internet.
+
+Modèle le plus proche pour chaque poste (proposition, à valider par l'équipe) :
+
+| Poste | Machine de la ligne | Modèle du catalogue | Correspondance |
+|---|---|---|---|
+| 1 | Magasin robotisé de composants | M-65, robot mobile de transfert | approchée |
+| 2 | Îlot de brasage sélectif | M-31, soudage laser | approchée |
+| 3 | Station de vision | M-54, scanner optique 3D | proche |
+| 4 | Cobot de vissage | M-64, robot collaboratif | directe |
+| 5 | Banc d'étalonnage automatique | M-63, machine d'essais | approchée |
+| 6 | Étiqueteuse et conditionneuse | M-17, marquage laser | approchée |
+
 ## Campagne de mesure
 
 - **Organisation** : 3 quarts par jour (3x8), donc 3 quarts par poste et par jour.
