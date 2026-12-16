@@ -1,5 +1,7 @@
 # Projet de l'équipe n° 06 : le TRS de la ligne 4 (thème B)
 
+> Tâches de chacun, échéances et preuves attendues avant le rendu : [`docs/GUIDE_VALIDATION.md`](docs/GUIDE_VALIDATION.md).
+
 ## Vision
 
 - Pour qui : la responsable amélioration continue d'un fabricant fictif de sous-ensembles électroniques (personnage fictif), pour la ligne 4.
