@@ -20,7 +20,9 @@ class Carte3D extends StatefulWidget {
 class _Carte3DState extends State<Carte3D> {
   Offset _incl = Offset.zero; // de -1 à 1 sur chaque axe
 
-  void _survol(PointerEvent e, Size taille) {
+  void _survol(PointerEvent e) {
+    // Pas de LayoutBuilder : il est interdit sous l'IntrinsicHeight du tableau de bord.
+    final taille = context.size!;
     setState(() {
       _incl = Offset(
         (e.localPosition.dx / taille.width - 0.5) * 2,
@@ -32,31 +34,23 @@ class _Carte3DState extends State<Carte3D> {
   @override
   Widget build(BuildContext context) {
     if (_calme(context)) return widget.child;
-    return LayoutBuilder(
-      builder: (context, c) {
-        final taille = Size(
-          c.maxWidth,
-          c.maxHeight.isFinite ? c.maxHeight : 200,
-        );
-        return MouseRegion(
-          onHover: (e) => _survol(e, taille),
-          onExit: (_) => setState(() => _incl = Offset.zero),
-          child: TweenAnimationBuilder<Offset>(
-            tween: Tween(begin: Offset.zero, end: _incl),
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
-            builder: (context, v, enfant) => Transform(
-              alignment: Alignment.center,
-              transform: Matrix4.identity()
-                ..setEntry(3, 2, 0.0012)
-                ..rotateX(-v.dy * 0.07)
-                ..rotateY(v.dx * 0.07),
-              child: enfant,
-            ),
-            child: widget.child,
-          ),
-        );
-      },
+    return MouseRegion(
+      onHover: _survol,
+      onExit: (_) => setState(() => _incl = Offset.zero),
+      child: TweenAnimationBuilder<Offset>(
+        tween: Tween(begin: Offset.zero, end: _incl),
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        builder: (context, v, enfant) => Transform(
+          alignment: Alignment.center,
+          transform: Matrix4.identity()
+            ..setEntry(3, 2, 0.0012)
+            ..rotateX(-v.dy * 0.07)
+            ..rotateY(v.dx * 0.07),
+          child: enfant,
+        ),
+        child: widget.child,
+      ),
     );
   }
 }
