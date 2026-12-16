@@ -3,16 +3,26 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/domain/roles/role.dart';
+import '../../../core/heure_de_paris.dart';
+import '../../../core/presentation/role_cubit.dart';
 import '../domain/entities/campagne.dart';
 import '../domain/entities/declaration.dart';
 import 'campagne_cubit.dart';
 import 'campagne_state.dart';
+import 'vue_campagne.dart';
 
 class GestionCampagnePage extends StatelessWidget {
   const GestionCampagnePage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    if (context.watch<RoleCubit>().state != Role.responsable) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Gestion des données')),
+        body: const Center(child: Text('Réservé au responsable.')),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: const Text('Gestion des données')),
       body: BlocBuilder<CampagneCubit, CampagneState>(
@@ -21,7 +31,7 @@ class GestionCampagnePage extends StatelessWidget {
             child: CircularProgressIndicator(),
           ),
           CampagneErreur(:final message) => Center(child: Text(message)),
-          CampagnePret(:final campagne) => ListView(
+          CampagnePret(:final campagne, :final jour) => ListView(
             padding: const .all(16),
             children: [
               _Section(
@@ -67,12 +77,18 @@ class GestionCampagnePage extends StatelessWidget {
                 ],
               ),
               _Section(
-                titre: 'Quarts et déclarations',
+                // Le jour se choisit sur l'écran d'accueil.
+                titre:
+                    'Quarts du ${MaterialLocalizations.of(context).formatFullDate(jour)}',
                 enfants: [
-                  for (final f in campagne.fiches)
+                  for (final f in campagne.fiches.where(
+                    (f) =>
+                        DateUtils.isSameDay(versParis(f.quart.debutUtc), jour),
+                  ))
                     ExpansionTile(
                       title: Text(
-                        '${_nomPoste(campagne, f.posteId)} · ${f.quart.debutUtc.toIso8601String()}',
+                        '${_codePoste(campagne, f.posteId)} · '
+                        '${heureDeParis(f.quart.debutUtc)} à ${heureDeParis(f.quart.finUtc)}',
                       ),
                       subtitle: Text(
                         '${f.arrets.length} arrêt(s), ${f.declarations.length} déclaration(s)',
@@ -224,7 +240,7 @@ class GestionCampagnePage extends StatelessWidget {
   }
 }
 
-String _nomPoste(Campagne c, int posteId) =>
+String _codePoste(Campagne c, int posteId) =>
     c.postes.where((p) => p.id == posteId).map((p) => p.code).firstOrNull ??
     '?';
 

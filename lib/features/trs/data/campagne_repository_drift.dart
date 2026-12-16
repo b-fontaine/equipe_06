@@ -134,6 +134,13 @@ class CampagneRepositoryDrift implements CampagneRepository {
 
   @override
   Future<void> supprimerPoste(int posteId) => _base.transaction(() async {
+    // Les temps de cycle appartiennent à la machine : ils partent avec elle.
+    final machines = _base.selectOnly(_base.machines)
+      ..addColumns([_base.machines.id])
+      ..where(_base.machines.poste.equals(posteId));
+    await (_base.delete(
+      _base.tempsCycleMachines,
+    )..where((t) => t.machine.isInQuery(machines))).go();
     await _remplacerMachine(posteId, '');
     await (_base.delete(_base.postes)..where((t) => t.id.equals(posteId))).go();
   });

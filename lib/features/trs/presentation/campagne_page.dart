@@ -40,11 +40,14 @@ class CampagnePage extends StatelessWidget {
             child: SelecteurDeRole(roles: [Role.responsable, Role.operateur]),
           ),
           const _ChoixPosteOperateur(),
-          IconButton(
-            tooltip: 'Gestion des données',
-            icon: const Icon(Icons.edit_note),
-            onPressed: () => Navigator.of(context).pushNamed('/gestion'),
-          ),
+          if (context.watch<RoleCubit>().state == Role.responsable)
+            IconButton(
+              tooltip: 'Gestion des données',
+              icon: const Icon(Icons.edit_note),
+              onPressed: () => Navigator.of(
+                context,
+              ).pushNamed('/gestion', arguments: context.read<CampagneCubit>()),
+            ),
           const _BoutonExport(),
         ],
       ),

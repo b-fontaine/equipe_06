@@ -22,6 +22,10 @@ class CreerPoste {
         'Le code et le nom du poste sont obligatoires.',
       );
     }
+    final campagne = await _repository.lire();
+    if (campagne.postes.any((p) => p.code == code.trim())) {
+      throw SaisieRefusee('Le poste ${code.trim()} existe déjà.');
+    }
     return _repository.creerPoste(
       code: code.trim(),
       nom: nom.trim(),

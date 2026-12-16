@@ -46,11 +46,18 @@ class App extends StatelessWidget {
               )
             : const JetsPage(),
         routes: {
-          // Gestion (S1) : écran du responsable, avec son propre cubit de campagne.
-          '/gestion': (_) => BlocProvider(
-            create: (_) => sl<CampagneCubit>()..charger(),
-            child: const GestionCampagnePage(),
-          ),
+          // Gestion (S1) : partage le cubit de l'accueil, pour qu'il soit à jour au retour.
+          // Sans argument (adresse ouverte directement), l'écran a le sien.
+          '/gestion': (context) {
+            final cubit = ModalRoute.of(context)?.settings.arguments;
+            const page = GestionCampagnePage();
+            return cubit is CampagneCubit
+                ? BlocProvider.value(value: cubit, child: page)
+                : BlocProvider(
+                    create: (_) => sl<CampagneCubit>()..charger(),
+                    child: page,
+                  );
+          },
           '/disponibilite': (context) {
             final quartId = ModalRoute.of(context)?.settings.arguments;
             return BlocProvider(
