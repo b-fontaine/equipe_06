@@ -77,7 +77,7 @@ L'équipe 06 compte 5 membres : chacun tient un rôle distinct, présenté ci-de
 | Gardien produit | ce fichier, le glossaire d'équipe ([`docs/glossaire.md`](docs/glossaire.md)), les cas d'acceptation | legoasduffkillian-cmyk |
 | Gardien des données | modèle, migrations, seed, import CSV, fuseaux et UTC | evancomaguennou |
 | Gardien du harnais et de la CI | `AGENTS.md`, garde-fous de l'agent (permissions et hooks : `.claude/settings.json`, `.agents/hooks.json`), test d'architecture sur les unités, GitHub Actions | Swarty199 |
-| Gardien conformité (équipe de 4 ou 5) | fiche de conformité, anonymisation des opérateurs, contact avec le RSSI | baptoeuf |
+| Gardien conformité (équipe de 4 ou 5) | fiche de conformité, anonymisation des opérateurs, contact avec le RSSI | baptoeuf (titulaire) ; Swarty199 (suppléant temporaire, en plus de son rôle de gardien du harnais et de la CI ; fin de la suppléance : date à fixer avec l'équipe) |
 | Gardien de la démonstration (équipe de 5) | README testé à froid, jeu de données du quart de nuit, scénario de démonstration | KyllianProEtu |
 
 ## Mesures de conformité obligatoires
