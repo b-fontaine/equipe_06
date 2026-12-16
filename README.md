@@ -260,7 +260,7 @@ Relevées par une revue automatisée de la branche (04/12/2026) et laissées tel
 ├── tool/
 │   ├── drift_worker.dart         source du worker drift du web
 │   └── garde_fou_agent.dart      garde-fou de l'agent pour Antigravity (testé par test/tool/)
-└── web/                          page d'accueil web, sqlite3.wasm, drift_worker.dart.js
+└── web/                          page d'accueil web, sqlite3.wasm, drift_worker.dart.js, catalogue-machines-3d/ (65 machines)
 ```
 
 ## Fichiers binaires du web
