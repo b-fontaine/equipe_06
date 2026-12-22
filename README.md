@@ -59,6 +59,8 @@ git diff --no-renames --diff-filter=MDT --name-only origin/main...HEAD -- drift_
 
 La CI complète de la séance 4 est active. En plus de ces six commandes et du contrôle des instantanés, elle refuse une PR qui ne modifie pas `JOURNAL.md`, mesure la couverture des tests (`flutter test --coverage`), cherche les dépendances vulnérables et les secrets dans l'historique, construit la version web et la publie sur GitHub Pages depuis `main`. Ne recopiez pas `docs/seance-4/ci.yml` par-dessus `.github/workflows/ci.yml` : le contrôle du journal, ajouté par l'équipe, serait perdu.
 
+Ce qu'il reste à faire avant le rendu, rôle par rôle, est dans [`docs/GUIDE_VALIDATION.md`](docs/GUIDE_VALIDATION.md).
+
 Bon à savoir :
 
 - Les fichiers générés par `build_runner` (`*.g.dart`, tests tirés des `.feature`) ne sont pas versionnés : relancez `build_runner` après chaque clone et après chaque modification d'un `.feature` ou d'une table.
