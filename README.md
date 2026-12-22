@@ -265,6 +265,8 @@ Relevées par une revue automatisée de la branche (04/12/2026) et laissées tel
 ├── docs/usine_fictive.md         l'usine fictive : postes, machines, modèles, causes d'arrêt
 ├── docs/glossaire.md             vocabulaire de l'équipe
 ├── docs/exemples/                CSV à importer pour la démonstration
+├── docs/SCENARIO_DEMONSTRATION.md  démonstration de la soutenance et tests à réaliser
+├── test/donnees/                 atelier d'essai inventé, pour les tests
 ├── docs/seance-4/                fichiers fournis pour la séance 4 : CI complète, modèle de CODEOWNERS
 ├── .github/
 │   ├── workflows/ci.yml          CI : analyse et tests à chaque PR
