@@ -218,6 +218,12 @@ class _Choix extends StatelessWidget {
                     icon: const Icon(Icons.add_rounded),
                     label: const Text('Nouvel OF'),
                   ),
+                if (responsable)
+                  OutlinedButton.icon(
+                    onPressed: () => _reinitialiser(context, cubit),
+                    icon: const Icon(Icons.restart_alt_rounded),
+                    label: const Text('Réinitialiser les données'),
+                  ),
               ],
             ),
             if (responsable) ...[
@@ -243,6 +249,38 @@ class _Choix extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _reinitialiser(BuildContext context, CampagneCubit cubit) async {
+  final messager = ScaffoldMessenger.of(context);
+  final confirme = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Réinitialiser les données ?'),
+      content: const Text(
+        'Toutes les saisies, corrections et importations faites dans ce navigateur '
+        'seront effacées définitivement. Les données de démonstration de départ les '
+        'remplaceront.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Annuler'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Réinitialiser'),
+        ),
+      ],
+    ),
+  );
+  if (confirme != true) return;
+  final motif = await cubit.reinitialiser();
+  // Le poste choisi par l'opérateur a pu disparaître : il le choisira de nouveau.
+  if (motif == null) sl<ChoisirPoste>()(null);
+  messager
+    ..clearSnackBars()
+    ..showSnackBar(SnackBar(content: Text(motif ?? 'Données réinitialisées.')));
 }
 
 Future<void> _importer(BuildContext context, CampagneCubit cubit) async {

@@ -10,6 +10,9 @@ abstract interface class CampagneRepository {
   /// Remplit la base avec la campagne fictive si elle est vide, puis la lit.
   Future<Campagne> lire();
 
+  /// Efface toute la campagne et recharge la campagne fictive. Tout ou rien.
+  Future<void> reinitialiser();
+
   /// Crée un poste avec sa machine (vide : pas de machine). Renvoie l'identifiant du poste.
   Future<int> creerPoste({
     required String code,

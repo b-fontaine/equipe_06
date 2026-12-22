@@ -20,6 +20,7 @@ import '../domain/usecases/enregistrer_arret.dart';
 import '../domain/usecases/enregistrer_declaration.dart';
 import '../domain/usecases/importer_declarations.dart';
 import '../domain/usecases/lire_campagne.dart';
+import '../domain/usecases/reinitialiser_donnees.dart';
 import '../domain/usecases/supprimer_arret.dart';
 import 'campagne_state.dart';
 
@@ -40,6 +41,7 @@ class CampagneCubit extends Cubit<CampagneState> {
     required this._modifierOrdre,
     required this._supprimerOrdre,
     required this._supprimerDeclaration,
+    required this._reinitialiserDonnees,
   }) : super(const CampagneChargement());
 
   /// Premier jour affiché : il contient les quarts de référence de PROJET.md.
@@ -59,6 +61,7 @@ class CampagneCubit extends Cubit<CampagneState> {
   final ModifierOrdre _modifierOrdre;
   final SupprimerOrdre _supprimerOrdre;
   final SupprimerDeclaration _supprimerDeclaration;
+  final ReinitialiserDonnees _reinitialiserDonnees;
 
   Future<void> charger() async {
     emit(const CampagneChargement());
@@ -176,6 +179,15 @@ class CampagneCubit extends Cubit<CampagneState> {
 
   Future<String?> supprimerDeclaration(int quartId, int ordreId) =>
       _saisir((_) => _supprimerDeclaration(quartId, ordreId));
+
+  /// Revient aux données et à l'affichage de départ.
+  Future<String?> reinitialiser() async {
+    final motif = await _saisir((_) => _reinitialiserDonnees());
+    if (state case CampagnePret(:final campagne) when motif == null) {
+      _afficher(jour: jourInitial, posteId: campagne.postes.first.id);
+    }
+    return motif;
+  }
 
   /// Rapport de l'import, ou motif du refus du fichier entier.
   Future<({RapportImport? rapport, String? motif})> importer(
