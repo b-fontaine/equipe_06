@@ -7,6 +7,7 @@ import 'donnees_demo.dart';
 import 'liens_catalogue.dart';
 import 'modeles_vue.dart';
 import 'widgets_animes.dart';
+import 'vue_ligne.dart';
 import 'widgets_immersion.dart';
 
 /// Tableau de bord sur des valeurs figées : il essaie les widgets sans base de données.
@@ -40,6 +41,8 @@ class TableauTrs extends StatelessWidget {
     required this.choisi,
     required this.surQuart,
     required this.surRegulariser,
+    this.machineChoisie,
+    this.surMachine,
     this.entete,
     this.saisie,
   });
@@ -48,6 +51,10 @@ class TableauTrs extends StatelessWidget {
   final int choisi;
   final ValueChanged<int> surQuart;
   final ValueChanged<PanneSansTicket> surRegulariser;
+
+  /// Poste affiché, et ce que fait un clic sur une autre machine (rien si nul).
+  final int? machineChoisie;
+  final ValueChanged<int>? surMachine;
   final Widget? entete;
   final Widget? saisie;
 
@@ -59,7 +66,9 @@ class TableauTrs extends StatelessWidget {
         final large = contraintes.maxWidth >= 900;
         final marge = large ? 32.0 : 16.0;
         return SingleChildScrollView(
-          padding: EdgeInsets.all(marge),
+          padding:
+              EdgeInsets.all(marge) +
+              EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 1100),
@@ -73,35 +82,37 @@ class TableauTrs extends StatelessWidget {
                   const SizedBox(height: 24),
                   Apparition(rang: 1, child: _VueOee(quart)),
                   const SizedBox(height: 24),
-                  Apparition(rang: 2, child: _CarteFrise(quart)),
-                  const SizedBox(height: 24),
-                  if (saisie != null) ...[saisie!, const SizedBox(height: 24)],
                   Apparition(
                     rang: 2,
                     child: _Carte(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const _Titre(
-                            'Ligne 4 : les 6 machines',
-                            sousTitre: 'Pour le quart choisi. Plus le bloc est haut et coloré, plus le TRS du poste est élevé.',
+                          _Titre(
+                            donnees.machines.length == 1
+                                ? 'Votre machine'
+                                : 'Ligne 4 : les ${donnees.machines.length} machines',
+                            sousTitre: 'TRS pour le quart choisi. L’anneau au sol se remplit avec le TRS.',
                           ),
-                          ConvoyeurIso(
+                          VueLigne(
                             machines: donnees.machines,
+                            choisie: machineChoisie,
+                            surMachine: surMachine,
                             valeurs: [
                               for (final l in donnees.chaleur) l[choisi],
                             ],
                           ),
                           const SizedBox(height: 16),
                           const _GammeCapteurs(),
-                          const SizedBox(height: 16),
-                          _ListeMachines(donnees, choisi),
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 24),
                           LiensCatalogue(machines: donnees.machines),
                         ],
                       ),
                     ),
                   ),
+                  const SizedBox(height: 24),
+                  Apparition(rang: 2, child: _CarteFrise(quart)),
+                  if (saisie != null) ...[const SizedBox(height: 24), saisie!],
                   const SizedBox(height: 24),
                   Apparition(
                     rang: 3,
@@ -242,9 +253,8 @@ class _VueOee extends StatelessWidget {
         children: [
           _Titre('TRS du quart', sousTitre: '${quart.titre} · ${quart.detail}'),
           Center(
-            child: AnneauAnime(
-              dixiemes: quart.trs,
-              couleur: c.oee,
+            child: _Anneaux(
+              quart,
               child: calculable
                   ? CompteurPourcent(
                       dixiemes: quart.trs,
@@ -347,6 +357,35 @@ class _VueOee extends StatelessWidget {
   }
 }
 
+/// Disponibilité, performance et qualité en trois anneaux, aux couleurs des cartes voisines.
+class _Anneaux extends StatelessWidget {
+  const _Anneaux(this.quart, {required this.child});
+  final QuartVue quart;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = CouleursTrs.de(context);
+    Widget contenu = SizedBox(
+      width: 112,
+      child: FittedBox(fit: BoxFit.scaleDown, child: child),
+    );
+    for (final (dixiemes, couleur, taille) in [
+      (quart.qualite, c.q, 160.0),
+      (quart.performance, c.p, 200.0),
+      (quart.disponibilite, c.d, 240.0),
+    ]) {
+      contenu = AnneauAnime(
+        dixiemes: dixiemes,
+        couleur: couleur,
+        taille: taille,
+        child: contenu,
+      );
+    }
+    return contenu;
+  }
+}
+
 class _CarteComposante extends StatelessWidget {
   const _CarteComposante({
     required this.lettre,
@@ -368,6 +407,8 @@ class _CarteComposante extends StatelessWidget {
     return Carte3D(
       child: _Carte(
         child: Column(
+          // En-tête en haut, valeur en bas : la carte est aussi haute que celle du TRS.
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -387,61 +428,53 @@ class _CarteComposante extends StatelessWidget {
                 Expanded(child: Text(nom, style: theme.textTheme.titleMedium)),
               ],
             ),
-            const SizedBox(height: 16),
-            Row(
+            const SizedBox(height: 24),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  // Réduit le texte au lieu de le couper quand la carte est étroite.
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: CompteurPourcent(
-                      dixiemes: dixiemes,
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                // Réduit le texte au lieu de le couper quand la carte est étroite.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: CompteurPourcent(
+                    dixiemes: dixiemes,
+                    style: theme.textTheme.displaySmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -1,
                     ),
                   ),
                 ),
-                // Sans valeur, l'anneau vide laisse sa place à « non calculable ».
-                if (dixiemes != null) ...[
-                  const SizedBox(width: 12),
-                  AnneauAnime(
-                    dixiemes: dixiemes,
-                    couleur: couleur,
-                    taille: 64,
-                    epaisseur: 8,
+                const SizedBox(height: 16),
+                BarreAnimee(fraction: (dixiemes ?? 0) / 1000, couleur: couleur),
+                const SizedBox(height: 16),
+                Text(
+                  detail,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                if (plafonnee) ...[
+                  const SizedBox(height: 12),
+                  PulseDeuxFois(
+                    child: Tooltip(
+                      message: 'La performance calculée dépassait 100 % ; elle est ramenée à 100 %.',
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Chip(
+                          avatar: Icon(
+                            Icons.vertical_align_top_rounded,
+                            size: 16,
+                            color: couleur,
+                          ),
+                          label: const Text('Plafonnée à 100 %'),
+                          shape: const StadiumBorder(),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              detail,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            if (plafonnee) ...[
-              const SizedBox(height: 12),
-              PulseDeuxFois(
-                child: Tooltip(
-                  message: 'La performance calculée dépassait 100 % ; elle est ramenée à 100 %.',
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Chip(
-                      avatar: Icon(
-                        Icons.vertical_align_top_rounded,
-                        size: 16,
-                        color: couleur,
-                      ),
-                      label: const Text('Plafonnée à 100 %'),
-                      shape: const StadiumBorder(),
-                    ),
-                  ),
-                ),
-              ),
-            ],
           ],
         ),
       ),
@@ -659,68 +692,6 @@ class _GammeCapteurs extends StatelessWidget {
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-      ],
-    );
-  }
-}
-
-/// Liste des 6 machines avec le TRS du poste pour le quart choisi (mêmes données que la vue 3D).
-class _ListeMachines extends StatelessWidget {
-  const _ListeMachines(this.donnees, this.quart);
-  final DonneesTableau donnees;
-  final int quart;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final DonneesTableau(:machines, :chaleur) = donnees;
-    return Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      children: [
-        for (var i = 0; i < machines.length; i++)
-          Container(
-            width: 260,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: theme.colorScheme.outlineVariant),
-            ),
-            child: Row(
-              children: [
-                CircleAvatar(radius: 14, child: Text('${machines[i].numero}')),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        machines[i].nomCourt,
-                        style: theme.textTheme.titleSmall,
-                      ),
-                      Text(
-                        machines[i].machine,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  // « n.c. » comme dans le tableau : la place manque pour le texte entier.
-                  chaleur[i][quart] == null
-                      ? 'n.c.'
-                      : formaterPourcent(chaleur[i][quart]),
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-              ],
-            ),
-          ),
       ],
     );
   }

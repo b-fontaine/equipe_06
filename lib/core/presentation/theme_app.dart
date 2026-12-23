@@ -1,6 +1,8 @@
 // Thème de l'application, clair et sombre, d'après la fiche de style (palette, arrondis, boutons).
 import 'package:material_ui/material_ui.dart';
 
+import 'verre.dart';
+
 /// Couleurs de sens que le thème de base ne prévoit pas : réussite et alerte.
 ///
 /// Les teintes du thème clair sont plus foncées que celles de la fiche (`#30D158`,
@@ -29,9 +31,12 @@ class CouleursSens extends ThemeExtension<CouleursSens> {
 ThemeData themeClair() => _theme(
   luminosite: Brightness.light,
   fond: const Color(0xFFF5F5F7),
-  carte: const Color(0xFFFFFFFF),
+  carte: const Color(0xA6FFFFFF),
+  dialogue: const Color(0xFFF7F8FC),
+  reflet: const Color(0xFFFFFFFF),
+  ombre: const Color(0x1A2B3A67),
   texte: const Color(0xFF1D1D1F),
-  secondaire: const Color(0xFF6E6E73),
+  secondaire: const Color(0xFF5A5D68),
   accent: const Color(0xFF5B5BF0),
   surAccent: const Color(0xFFFFFFFF),
   sens: const CouleursSens(
@@ -43,9 +48,12 @@ ThemeData themeClair() => _theme(
 ThemeData themeSombre() => _theme(
   luminosite: Brightness.dark,
   fond: const Color(0xFF0B0B0F),
-  carte: const Color(0xFF16161C),
+  carte: const Color(0x12FFFFFF),
+  dialogue: const Color(0xFF1B2131),
+  reflet: const Color(0x66FFFFFF),
+  ombre: const Color(0x59000000),
   texte: const Color(0xFFF5F5F7),
-  secondaire: const Color(0xFF8E8E96),
+  secondaire: const Color(0xFFA6A9B6),
   accent: const Color(0xFF7C7CFF),
   surAccent: const Color(0xFF0B0B0F),
   sens: const CouleursSens(
@@ -58,6 +66,9 @@ ThemeData _theme({
   required Brightness luminosite,
   required Color fond,
   required Color carte,
+  required Color dialogue,
+  required Color reflet,
+  required Color ombre,
   required Color texte,
   required Color secondaire,
   required Color accent,
@@ -74,23 +85,68 @@ ThemeData _theme({
         outline: secondaire,
         outlineVariant: texte.withValues(alpha: 0.12),
       );
+  BordVerre verre(double rayon) =>
+      BordVerre(borderRadius: .circular(rayon), reflet: reflet, ombre: ombre);
+  // Pastilles et boutons : une pellicule de la couleur du texte, plus dense au survol.
+  final pellicule = texte.withValues(alpha: 0.07);
   final base = ThemeData(
     useMaterial3: true,
     fontFamily: 'Inter',
     colorScheme: schema,
-    scaffoldBackgroundColor: fond,
+    // Menus déroulants et dessous des pastilles.
+    canvasColor: dialogue,
+    // Le fond est dessiné une fois pour toutes les pages (FondAmbiance).
+    scaffoldBackgroundColor: const Color(0x00000000),
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: {
+        for (final p in TargetPlatform.values) p: const TransitionFondu(),
+      },
+    ),
     extensions: [sens],
-    // Carte : coins de 16 px, liseré fin et ombre très douce (fiche, sections 2 et 4).
+    // Carte : plaque de verre translucide, bord lumineux.
     cardTheme: CardThemeData(
       color: carte,
-      elevation: 3,
-      shadowColor: const Color(0xFF000000).withValues(alpha: 0.08),
+      elevation: 0,
       surfaceTintColor: const Color(0x00000000),
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: .circular(16),
-        side: BorderSide(color: schema.outlineVariant),
+      shape: verre(28),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: dialogue,
+      surfaceTintColor: const Color(0x00000000),
+      shape: verre(28),
+    ),
+    chipTheme: ChipThemeData(
+      showCheckmark: false,
+      color: WidgetStateProperty.resolveWith(
+        (etats) => etats.contains(WidgetState.selected) ? accent : pellicule,
       ),
+      labelStyle: TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: texte,
+      ),
+      secondaryLabelStyle: TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: surAccent,
+      ),
+      side: BorderSide.none,
+      shape: const StadiumBorder(),
+      padding: const .symmetric(horizontal: 8, vertical: 8),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        backgroundColor: pellicule,
+        foregroundColor: texte,
+        selectedBackgroundColor: accent,
+        selectedForegroundColor: surAccent,
+        side: BorderSide.none,
+        padding: const .symmetric(horizontal: 14),
+      ),
+      selectedIcon: const SizedBox.shrink(),
     ),
     // Boutons en pilule, assez hauts pour tenir la cible tactile de 48 px.
     filledButtonTheme: FilledButtonThemeData(
@@ -104,14 +160,19 @@ ThemeData _theme({
       style: OutlinedButton.styleFrom(
         shape: const StadiumBorder(),
         minimumSize: const Size(0, 48),
-        padding: const .symmetric(horizontal: 28),
-        side: BorderSide(color: secondaire.withValues(alpha: 0.4)),
+        padding: const .symmetric(horizontal: 20),
+        side: BorderSide.none,
+        backgroundColor: pellicule,
+        foregroundColor: texte,
       ),
     ),
-    // Barre du haut translucide : la page l'habille d'un flou (verre dépoli).
-    appBarTheme: AppBarTheme(
-      backgroundColor: fond.withValues(alpha: 0.8),
-      surfaceTintColor: const Color(0x00000000),
+    // Barre du haut transparente : la page y pose une capsule de verre (BarreVerre).
+    appBarTheme: const AppBarTheme(
+      backgroundColor: Color(0x00000000),
+      toolbarHeight: 72,
+      titleSpacing: 32,
+      actionsPadding: .only(right: 20),
+      surfaceTintColor: Color(0x00000000),
       scrolledUnderElevation: 0,
       elevation: 0,
     ),

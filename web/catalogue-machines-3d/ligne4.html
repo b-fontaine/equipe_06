@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<!--
+  Vue 3D de la ligne 4, affichée dans le tableau de bord (vue_ligne_web.dart).
+  Le tableau envoie { postes: [{id, trs}], choisi, sombre } en JSON ; `trs` est en dixièmes de point.
+  Cette page répond « ligne4-ecoute » quand elle peut recevoir, puis « ligne4-prete » quand les machines sont affichées.
+-->
+<head>
+<meta charset="utf-8">
+<title>Ligne 4 en 3D</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .5s}
+canvas.pret{opacity:1}
+</style>
+</head>
+<body>
+<canvas aria-hidden="true"></canvas>
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/GLTFLoader.js"></script>
+<script src="vendor/three/RoomEnvironment.js"></script>
+<script src="machines.js"></script>
+<script>
+const PAS=2.6, TAILLE=1.9, RAYON=1.05; // écart entre postes, taille d'une machine, rayon du socle
+// Sol et mobilier éloignés de la machine : sans eux, elle remplit son socle.
+const DECOR=/^(sol|marquage|rack_poste|borne|voyant_borne)$/;
+const POSE=-.5; // vue de trois quarts
+const calme=matchMedia('(prefers-reduced-motion: reduce)');
+const cv=document.querySelector('canvas');
+const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new THREE.RoomEnvironment(),0.04).texture;
+const camera=new THREE.PerspectiveCamera(14,1,1,200);
+const soleil=new THREE.DirectionalLight(0xffffff,1.5);
+soleil.castShadow=true;soleil.shadow.mapSize.set(2048,1024);soleil.shadow.bias=-0.0004;soleil.shadow.normalBias=0.02;
+const contre=new THREE.DirectionalLight(0x9fb4ff,0.7);contre.position.set(-6,4,-8);
+const plat=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);m.rotation.x=-Math.PI/2;return m};
+const sol=plat(new THREE.PlaneGeometry(60,20),new THREE.ShadowMaterial({opacity:.3}));sol.receiveShadow=true;
+scene.add(soleil,soleil.target,contre,sol);
+
+let postes=[],etat=null,fiches=null,visible=true,avant=0,temps=0;
+
+function creerPoste(p,i,n){
+  const g=new THREE.Group();g.position.x=(i-(n-1)/2)*PAS;
+  const trait=()=>new THREE.MeshBasicMaterial({transparent:true,toneMapped:false});
+  const piste=plat(new THREE.RingGeometry(RAYON*.93,RAYON,96),trait());piste.position.y=.004;
+  const jauge=plat(new THREE.BufferGeometry(),trait());jauge.position.y=.008;
+  const pivot=new THREE.Group();g.add(piste,jauge,pivot);scene.add(g);
+  return {id:p.id,g,piste,jauge,pivot,trs:0,cible:0,nodes:{},anims:[],angle:0};
+}
+function dessinerJauge(p){
+  p.jauge.geometry.dispose();
+  // Part du bord avant et tourne dans le sens des aiguilles d'une montre.
+  const a=Math.max(.0001,p.trs/1000)*2*Math.PI;
+  p.jauge.geometry=new THREE.RingGeometry(RAYON*.9,RAYON*1.03,96,1,Math.PI*1.5-a,a);
+}
+function charger(p){
+  const f=fiches.find(m=>m.id===p.id);
+  if(!f)return; // poste ajouté à la main : un socle vide
+  return new Promise(ok=>loadModel('models/'+p.id+'.gltf.json',()=>{},gltf=>{
+    const r=gltf.scene;
+    for(const c of [...r.children]){if(DECOR.test(c.name))r.remove(c);else p.nodes[c.name]=c}
+    for(const [c,q] of f.parents)if(p.nodes[c]&&p.nodes[q])p.nodes[q].attach(p.nodes[c]);
+    // Une course de plusieurs mètres (le robot mobile) sortirait du socle.
+    p.anims=f.anims.map(a=>a.type==='move'&&Math.abs(a.amp)>600?{...a,amp:0}:a);
+    for(const x of Object.values(p.nodes)){x.userData.rp=x.position.clone();x.userData.rq=x.quaternion.clone()}
+    r.traverse(o=>{
+      if(!o.isMesh)return;const m=o.material,vitre=m.transparent||m.opacity<1;
+      o.receiveShadow=true;o.castShadow=!vitre;if(vitre)m.depthWrite=false;
+      m.envMapIntensity=.9;if(m.map)m.map.anisotropy=8;
+    });
+    const b=new THREE.Box3().setFromObject(r),t=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
+    r.position.set(-c.x,-b.min.y,-c.z);
+    p.pivot.scale.setScalar(TAILLE/Math.max(t.x,t.y,t.z));p.pivot.add(r);ok();
+  },e=>{console.error(p.id,e);ok()}));
+}
+async function afficher(e){
+  etat=e;
+  const accent=e.sombre?0x8f8fff:0x5b5bf0;
+  const nouveau=postes.map(p=>p.id).join()!==e.postes.map(p=>p.id).join();
+  if(nouveau){
+    for(const p of postes)scene.remove(p.g);
+    postes=e.postes.map((p,i)=>creerPoste(p,i,e.postes.length));cadrer();
+  }
+  postes.forEach((p,i)=>{
+    p.cible=e.postes[i].trs??0;p.choisi=i===e.choisi;
+    p.jauge.material.color.set(accent);p.jauge.material.opacity=p.choisi?1:.6;
+    p.piste.material.color.set(e.sombre?0xffffff:0x1d1d1f);p.piste.material.opacity=.14;
+  });
+  renderer.toneMappingExposure=e.sombre?.7:.85;sol.material.opacity=e.sombre?.5:.22;
+  if(!nouveau)return;
+  const lot=postes;
+  fiches??=(await (await fetch('data.json')).json()).machines;
+  for(const p of lot){await charger(p);if(lot!==postes)return} // une par une : la page reste fluide
+  cv.classList.add('pret');parent.postMessage('ligne4-prete',location.origin);
+}
+function cadrer(){
+  const l=innerWidth,h=innerHeight;if(!l||!h||!postes.length)return;
+  renderer.setSize(l,h,false);camera.aspect=l/h;
+  // Chaque poste occupe exactement une colonne : les fiches du tableau s'alignent dessous.
+  const large=postes.length*PAS,demi=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),a=.3;
+  const d=Math.max(large/(2*demi*camera.aspect),2.9/(2*demi));
+  camera.position.set(0,.75+d*Math.sin(a),d*Math.cos(a));camera.lookAt(0,.75,0);camera.updateProjectionMatrix();
+  soleil.position.set(5,11,9);
+  const s=soleil.shadow.camera;s.left=-large/2-2;s.right=large/2+2;s.top=4;s.bottom=-4;s.near=1;s.far=40;s.updateProjectionMatrix();
+}
+function image(now){
+  requestAnimationFrame(image);
+  if(!visible||document.hidden||now-avant<30)return; // 30 images par seconde suffisent
+  const dt=Math.min(.1,(now-avant)/1000),fige=calme.matches,k=fige?1:1-Math.exp(-dt*5);
+  avant=now;if(!fige)temps+=dt;
+  for(const p of postes){
+    if(Math.abs(p.cible-p.trs)>.5||!p.jauge.geometry.attributes.position){p.trs+=(p.cible-p.trs)*k;dessinerJauge(p)}
+    applyAnims(p.nodes,p.anims,temps);
+    // La machine choisie tourne lentement ; les autres reviennent de trois quarts.
+    if(p.choisi&&!fige)p.angle=(p.angle+dt*.45)%(2*Math.PI);
+    else{if(p.angle>Math.PI)p.angle-=2*Math.PI;p.angle-=p.angle*k}
+    p.pivot.rotation.y=POSE+p.angle;
+  }
+  renderer.render(scene,camera);
+}
+addEventListener('resize',cadrer);
+addEventListener('message',e=>{if(e.origin===location.origin&&typeof e.data==='string'&&e.data[0]==='{')afficher(JSON.parse(e.data))});
+new IntersectionObserver(([x])=>{visible=x.isIntersecting}).observe(cv);
+requestAnimationFrame(image);
+parent.postMessage('ligne4-ecoute',location.origin);
+</script>
+</body>
+</html>

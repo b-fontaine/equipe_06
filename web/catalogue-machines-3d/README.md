@@ -7,6 +7,8 @@ Site de 65 machines de production (M-01 à M-65) : modèle 3D animé, fiche tech
 | Fichier ou dossier | Rôle |
 |---|---|
 | `index.html` | La page entière (mise en page et code) |
+| `ligne4.html` | La scène des 6 machines de la ligne 4, affichée dans le tableau de bord |
+| `machines.js` | Chargement et animation des machines, commun aux deux pages |
 | `data.json` | Textes, critères et animations des machines |
 | `models/` | 65 modèles 3D |
 | `textures/` | 195 images : couleur, matière (`orm`) et relief de chaque machine |

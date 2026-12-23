@@ -7,6 +7,7 @@ import 'core/domain/roles/role.dart';
 import 'core/domain/roles/utilisateur_courant.dart';
 import 'core/presentation/role_cubit.dart';
 import 'core/presentation/theme_app.dart';
+import 'core/presentation/verre.dart';
 import 'features/jets/presentation/jets_cubit.dart';
 import 'features/jets/presentation/jets_page.dart';
 import 'features/trs/presentation/campagne_cubit.dart';
@@ -35,6 +36,7 @@ class App extends StatelessWidget {
         theme: themeClair(),
         darkTheme: themeSombre(),
         themeMode: ThemeMode.system,
+        builder: (context, page) => FondAmbiance(child: page!),
         // Libellés internes de Material (boutons, infobulles, dates) en français.
         locale: const Locale('fr', 'FR'),
         supportedLocales: const [Locale('fr', 'FR')],

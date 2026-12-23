@@ -107,6 +107,29 @@ void main() {
     expect(find.text('93,8 %'), findsOneWidget);
   });
 
+  testWidgets('toucher une machine choisit son poste', (tester) async {
+    await ouvrir(tester);
+    await tester.tap(find.text('Îlot de brasage sélectif'));
+    await tester.pumpAndSettle();
+    expect(find.text('93,8 %'), findsNothing);
+    expect(find.text('Ligne 4 : les 6 machines'), findsOneWidget);
+  });
+
+  testWidgets('l’opérateur choisit sa machine et ne voit ensuite qu’elle', (
+    tester,
+  ) async {
+    await ouvrir(tester);
+    await tester.tap(find.text('Opérateur'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('%'), findsNothing);
+
+    await tester.tap(find.text('Îlot de brasage sélectif'));
+    await tester.pumpAndSettle();
+    expect(find.text('Votre machine'), findsOneWidget);
+    expect(find.text('Station de vision'), findsNothing);
+    expect(find.text('n.c.'), findsNothing);
+  });
+
   // Étapes 3 à 9 de docs/SCENARIO_DEMONSTRATION.md ; le choix du fichier, qui ouvre une
   // fenêtre du navigateur, reste à essayer à la main.
   testWidgets('la démonstration de la soutenance, à l’écran', (tester) async {
