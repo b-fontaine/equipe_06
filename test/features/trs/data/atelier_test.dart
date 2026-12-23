@@ -1,5 +1,6 @@
-// L'atelier d'essai (test/donnees/atelier/) rejoué dans une vraie base SQLite, sur disque,
-// par les cas d'usage de l'application, puis comparé aux résultats calculés à part.
+// La mini base de l'atelier d'essai (test/donnees/) : saisie dans une vraie base SQLite, sur
+// disque, par les cas d'usage de l'application, puis comparée aux résultats calculés à part.
+// Le fichier reste dans build/atelier_essai.sqlite, pour l'ouvrir avec un outil SQLite.
 import 'dart:io';
 
 import 'package:drift/native.dart';
@@ -9,6 +10,7 @@ import 'package:projet_fil_rouge/features/trs/data/campagne_repository_drift.dar
 import 'package:projet_fil_rouge/features/trs/data/lecteur_csv_texte.dart';
 import 'package:projet_fil_rouge/features/trs/data/table_arrets.dart';
 import 'package:projet_fil_rouge/features/trs/domain/entities/arret.dart';
+import 'package:projet_fil_rouge/features/trs/domain/entities/campagne.dart';
 import 'package:projet_fil_rouge/features/trs/domain/entities/quart.dart';
 import 'package:projet_fil_rouge/features/trs/domain/regles/plages.dart';
 import 'package:projet_fil_rouge/features/trs/domain/usecases/creer_ordre.dart';
@@ -20,69 +22,67 @@ import 'package:projet_fil_rouge/features/trs/domain/usecases/importer_declarati
 String _fichier(String nom) =>
     File('test/donnees/atelier/$nom').readAsStringSync();
 
+List<Map<String, String>> _lignes(String nom) => [
+  for (final l in LecteurCsvTexte().lire(_fichier(nom)).lignes) l.valeurs,
+];
+
 Future<RapportImport> _remplir(CampagneRepositoryDrift repository) async {
-  const postes = [
-    'Approvisionnement',
-    'Brasage',
-    'Contrôle visuel',
-    'Vissage',
-    'Étalonnage et test',
-    'Conditionnement',
-  ];
-  final idPostes = <String, int>{
-    for (final (i, nom) in postes.indexed)
-      'P${i + 1}': await repository.creerPoste(
-        code: 'P${i + 1}',
-        nom: nom,
-        machine: 'Machine ${i + 1}',
+  final postes = <String, int>{
+    for (final p in _lignes('postes.csv'))
+      p['code']!: await repository.creerPoste(
+        code: p['code']!,
+        nom: p['nom']!,
+        machine: p['machine']!,
       ),
   };
-  const ordres = [
-    ('OF-2611-01', 'Capteur CT-12', 25),
-    ('OF-2611-02', 'Capteur CT-15', 32),
-    ('OF-2611-03', 'Capteur CT-20', 40),
-  ];
-  for (final (numero, produit, cycleS) in ordres) {
+  for (final o in _lignes('ordres.csv')) {
     await CreerOrdre(repository)(
       await repository.lire(),
-      numero: numero,
-      produit: produit,
-      quantiteLancee: 3000,
-      tempsCycleIdealS: cycleS,
+      numero: o['numero_of']!,
+      produit: o['produit']!,
+      quantiteLancee: int.parse(o['quantite_lancee']!),
+      tempsCycleIdealS: int.parse(o['temps_cycle_ideal_s']!),
     );
   }
-  final premierQuart = DateTime.utc(2026, 11, 17, 5);
-  for (var i = 0; i < 6; i++) {
-    final debut = premierQuart.add(Duration(hours: 8 * i));
-    for (final id in idPostes.values) {
+  for (final q in _lignes('quarts.csv')) {
+    final campagne = await repository.lire();
+    for (final poste in postes.values) {
       await CreerQuart(repository)(
-        await repository.lire(),
-        id,
-        Quart(debutUtc: debut, finUtc: debut.add(const Duration(hours: 8))),
+        campagne,
+        poste,
+        Quart(
+          debutUtc: DateTime.parse(q['debut_utc']!),
+          finUtc: DateTime.parse(q['fin_utc']!),
+        ),
       );
     }
   }
-  for (final (numero: _, :valeurs)
-      in LecteurCsvTexte().lire(_fichier('arrets.csv')).lignes) {
-    final debutQuart = DateTime.parse(valeurs['quart_debut_utc']!);
-    final campagne = await repository.lire();
-    await EnregistrerArret(repository)(
-      campagne.fiches.singleWhere(
-        (f) =>
-            f.posteId == idPostes[valeurs['poste']] &&
-            f.quart.debutUtc == debutQuart,
-      ),
-      Arret(
-        categorie: CategorieArret
-            .values[categoriesArret.indexOf(valeurs['categorie']!)],
-        debutUtc: DateTime.parse(valeurs['debut_utc']!),
-        finUtc: DateTime.parse(valeurs['fin_utc']!),
-        commentaire: valeurs['commentaire']!,
-        ticketGmao: valeurs['ticket_gmao']!.isEmpty
-            ? null
-            : valeurs['ticket_gmao'],
-      ),
-    );
+  // Un arrêt par quart à chaque tour : la campagne est relue entre deux tours, pour que le
+  // contrôle des chevauchements voie les arrêts déjà saisis.
+  final aSaisir = <(int, DateTime), List<Map<String, String>>>{};
+  for (final a in _lignes('arrets.csv')) {
+    (aSaisir[(postes[a['poste']]!, DateTime.parse(a['quart_debut_utc']!))] ??=
+            [])
+        .add(a);
+  }
+  for (var tour = 0; aSaisir.values.any((l) => l.length > tour); tour++) {
+    for (final f in (await repository.lire()).fiches) {
+      final arrets = aSaisir[(f.posteId, f.quart.debutUtc)] ?? const [];
+      if (tour >= arrets.length) continue;
+      final a = arrets[tour];
+      final ticket = a['ticket_gmao']!;
+      await EnregistrerArret(repository)(
+        f,
+        Arret(
+          categorie:
+              CategorieArret.values[categoriesArret.indexOf(a['categorie']!)],
+          debutUtc: DateTime.parse(a['debut_utc']!),
+          finUtc: DateTime.parse(a['fin_utc']!),
+          commentaire: a['commentaire']!,
+          ticketGmao: ticket.isEmpty ? null : ticket,
+        ),
+      );
+    }
   }
   return ImporterDeclarations(repository, LecteurCsvTexte())(
     _fichier('declarations.csv'),
@@ -90,35 +90,42 @@ Future<RapportImport> _remplir(CampagneRepositoryDrift repository) async {
 }
 
 void main() {
-  late Directory dossier;
   late BaseDeDonnees base;
   late RapportImport rapport;
+  late Campagne campagne;
 
   setUpAll(() async {
-    dossier = Directory.systemTemp.createTempSync('atelier_trs');
-    final fichier = File('${dossier.path}/atelier.sqlite');
+    final fichier = File('build/atelier_essai.sqlite');
+    fichier.parent.createSync(recursive: true);
+    if (fichier.existsSync()) fichier.deleteSync();
     final saisie = BaseDeDonnees(NativeDatabase(fichier));
-    rapport = await _remplir(CampagneRepositoryDrift(saisie));
+    rapport = await saisie.transaction(
+      () => _remplir(CampagneRepositoryDrift(saisie)),
+    );
     // Fermée puis rouverte : on relit ce qui est vraiment écrit sur le disque.
     await saisie.close();
     base = BaseDeDonnees(NativeDatabase(fichier));
+    campagne = await CampagneRepositoryDrift(base).lire();
   });
-  tearDownAll(() async {
-    await base.close();
-    dossier.deleteSync(recursive: true);
-  });
+  tearDownAll(() => base.close());
 
-  test('les 44 déclarations sont importées, sans rejet', () {
-    expect(rapport.importees, 44);
+  test('toutes les déclarations sont importées, sans rejet', () {
     expect(rapport.rejets, isEmpty);
+    expect(rapport.importees, _lignes('declarations.csv').length);
   });
 
   test('la base rouverte est complète et intègre', () async {
-    final campagne = await CampagneRepositoryDrift(base).lire();
     expect(campagne.postes, hasLength(6));
-    expect(campagne.fiches, hasLength(36));
-    expect(campagne.fiches.expand((f) => f.arrets), hasLength(105));
-    expect(campagne.fiches.expand((f) => f.declarations), hasLength(44));
+    expect(campagne.ordres, hasLength(_lignes('ordres.csv').length));
+    expect(campagne.fiches, hasLength(6 * _lignes('quarts.csv').length));
+    expect(
+      campagne.fiches.expand((f) => f.arrets),
+      hasLength(_lignes('arrets.csv').length),
+    );
+    expect(
+      campagne.fiches.expand((f) => f.declarations),
+      hasLength(rapport.importees),
+    );
     expect(await base.customSelect('PRAGMA foreign_key_check').get(), isEmpty);
     final integrite = await base
         .customSelect('PRAGMA integrity_check')
@@ -126,26 +133,29 @@ void main() {
     expect(integrite.data.values.single, 'ok');
   });
 
-  test('D, P, Q et TRS des 36 quarts sont ceux calculés à part', () async {
-    final campagne = await CampagneRepositoryDrift(base).lire();
+  test('D, P, Q et TRS de chaque quart sont ceux calculés à part', () {
     final obtenu = ExporterTrs()(campagne).trim().split('\n');
     final attendu = _fichier('trs_attendus.csv').trim().split(RegExp(r'\r?\n'));
+    expect(attendu, hasLength(739));
     expect(obtenu, attendu);
   });
 
-  test('Pareto de l’atelier : la panne d’abord, à la minute près', () async {
-    final campagne = await CampagneRepositoryDrift(base).lire();
+  test('Pareto : les minutes perdues par cause, dans le même ordre', () {
     expect(
       [
         for (final p in pertesParCategorie(campagne.fiches))
-          (p.categorie, p.duree.inMinutes),
+          (categoriesArret[p.categorie.index], '${p.duree.inMinutes}'),
       ],
       [
-        (CategorieArret.panne, 921),
-        (CategorieArret.microArret, 216),
-        (CategorieArret.changementSerie, 69),
-        (CategorieArret.attenteMatiere, 36),
+        for (final p in _lignes('pertes_attendues.csv'))
+          (p['categorie'], p['minutes']),
       ],
     );
+  });
+
+  test('la nuit du passage à l’heure d’été dure 7 heures', () {
+    final nuit = campagne.fiches.last.quart;
+    expect(nuit.debutUtc, DateTime.utc(2026, 3, 28, 21));
+    expect(nuit.finUtc.difference(nuit.debutUtc).inMinutes, 420);
   });
 }

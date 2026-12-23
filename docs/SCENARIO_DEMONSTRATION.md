@@ -108,21 +108,17 @@ La règle obligatoire est notée sur le nombre de cas verts. `test/acceptance/` 
 | 7 | Panne tout le quart, aucune pièce | 0,0 % | [ ] | [ ] |
 | 8 | Nuit de 540 minutes | 91,7 % | [ ] | [ ] |
 
-1. **legoasduffkillian-cmyk** recopie lui-même les cas dans `test/acceptance/calculer_le_trs.feature`. Un agent n'a pas le droit d'écrire dans ce dossier. Le texte complet est dans le cours : `day-4/01-test-d-acceptation.md`, section 6.3.
-2. **evancomaguennou** compare chaque ligne au tableau de l'énoncé.
+1. Un membre de l'équipe recopie lui-même les cas dans `test/acceptance/calculer_le_trs.feature` (tâche du gardien produit). Un agent n'a pas le droit d'écrire dans ce dossier. Le texte complet est dans le cours : `day-4/01-test-d-acceptation.md`, section 6.3.
+2. Un second membre compare chaque ligne au tableau de l'énoncé.
 3. On constate que les cas sont rouges, et on garde ce commit.
-4. Les étapes manquantes sont écrites dans `test/steps/` (un agent peut aider), jusqu'à `+8: All tests passed!`.
+4. On ajoute les étapes de `test/steps/`, préparées à part et déjà essayées : `+8: All tests passed!`.
 5. Le relecteur fausse une valeur sur son poste, constate le rouge, puis annule.
 
-### B. Écart avec l'énoncé à corriger
+### B. Écart avec l'énoncé, corrigé le 23/12
 
-L'énoncé (règle 6) dit : sans temps de marche ou sans pièce produite, le TRS vaut **0**. Seul un temps requis nul donne « non calculable ».
+L'énoncé (règle 6) dit : sans temps de marche ou sans pièce produite, le TRS vaut **0**. Seul un temps requis nul donne « non calculable ». L'écran **Disponibilité du quart** affichait « non calculable » dans les trois cas : il suit maintenant l'énoncé, comme l'accueil.
 
-- L'écran d'accueil respecte cette règle.
-- L'écran **Disponibilité du quart** affiche « non calculable » dans ces cas.
-- Le troisième scénario de `test/scenarios/trs/trs.feature` et deux tests de `trs_test.dart` attendent aussi « non calculable ».
-
-Le gardien produit doit confirmer. Ces tests changeraient parce que l'énoncé dit autre chose, pas pour les faire passer : l'écrire dans la PR.
+Quatre tests attendaient l'ancienne règle. Ils ont été corrigés parce que l'énoncé dit autre chose, pas pour les faire passer.
 
 ### C. Tests à la main avant la soutenance
 
@@ -147,14 +143,10 @@ Ajoutés avec cette trame :
 
 - [x] Ce scénario : import, trois arrêts, TRS 67,7 %, puis panne à 150 min et TRS 61,7 %.
 - [x] Fichier CSV de plus de 200 Ko refusé (limite de l'énoncé).
-- [x] Un atelier d'essai réaliste, enregistré dans une base sur disque, fermée puis rouverte : 36 quarts comparés à des résultats calculés à part ([`test/donnees/`](../test/donnees/README.md)).
-
-Proposés, à choisir par l'équipe :
-
-- [ ] Le même scénario joué à l'écran, avec les boutons et les formulaires.
-- [ ] La nuit du passage à l'heure d'été (28/03/2027, 7 heures).
-- [ ] Une panne de plus de 360 min refusée, car elle chevauche la pause.
-- [ ] L'écran **Disponibilité du quart** affiche 0 sans pièce produite, une fois la partie B confirmée.
+- [x] Les étapes 3 à 9 jouées à l'écran, avec les boutons et les formulaires. Ce test a trouvé un blocage, corrigé : l'opérateur ne pouvait pas choisir le poste déjà affiché.
+- [x] Une panne de 361 min refusée, car elle chevauche la pause.
+- [x] L'écran **Disponibilité du quart** affiche 0 sans pièce produite.
+- [x] Une mini base réaliste sur deux mois : 738 quarts comparés à des résultats calculés à part, dont la nuit de 7 heures du passage à l'heure d'été ([`test/donnees/`](../test/donnees/README.md)).
 
 ## 6. Répétition
 
@@ -164,4 +156,4 @@ Proposés, à choisir par l'équipe :
 
 ## Ce qui a été vérifié
 
-Le 22/12/2026, les étapes 1 à 8 ont été jouées sur le site publié : import, trois arrêts, panne portée à 150 min et Pareto. Les chiffres des tableaux et du cas 2 ont été calculés avec le code de l'application. Pas essayé à l'écran : l'étape 9 après le choix du poste, le cas 2, les tests de la partie C et le secours. Aucune durée n'a été chronométrée.
+Le 22/12/2026, les étapes 1 à 8 ont été jouées sur le site publié : import, trois arrêts, panne portée à 150 min et Pareto. Les chiffres des tableaux et du cas 2 ont été calculés avec le code de l'application. Le 23/12/2026, les étapes 3 à 9 passent aussi dans un test automatique de l'écran. L'étape 9 demande la version corrigée du site : la rejouer après la publication. Pas essayé à l'écran : le cas 2, les tests de la partie C et le secours. Aucune durée n'a été chronométrée.

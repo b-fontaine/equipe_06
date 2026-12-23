@@ -1,35 +1,48 @@
-# Atelier d'essai
+# Mini base de l'atelier d'essai
 
 Un second jeu de données, réaliste mais **inventé**, distinct de la campagne de démonstration. Il sert aux tests, l'application ne le charge jamais. Aucune donnée ne vient d'une vraie usine : le cours l'interdit dans le dépôt.
 
-Les tests le saisissent dans une vraie base SQLite sur disque, avec les cas d'usage de l'application, la ferment, la rouvrent et comparent les résultats (`test/features/trs/data/atelier_test.dart`).
+`test/features/trs/data/atelier_test.dart` le saisit dans une vraie base SQLite avec les cas d'usage de l'application, la ferme, la rouvre et compare les résultats.
 
-| Fichier (`atelier/`) | Contenu |
-|---|---|
-| `arrets.csv` | 105 arrêts : heures UTC, catégorie, cause, ticket |
-| `declarations.csv` | 44 déclarations, au format d'import de l'application |
-| `trs_attendus.csv` | Les résultats des 36 quarts, au format d'export de l'application |
+**Pour voir la base** : lancer `flutter test test/features/trs/data/atelier_test.dart`, puis ouvrir `build/atelier_essai.sqlite` avec un outil SQLite (par exemple DB Browser for SQLite). Ce fichier est recréé à chaque test et n'est pas versionné.
 
-Période : 6 postes, 6 quarts de 8 heures à partir du 17/11/2026 à 06:00 (Paris). Trois OF : `OF-2611-01` (25 s), `OF-2611-02` (32 s), `OF-2611-03` (40 s).
+## Contenu
+
+Deux mois d'activité, du 2 février au 28 mars 2026 : 6 postes, 3 quarts par jour ouvré.
+
+| Fichier (`atelier/`) | Lignes | Contenu |
+|---|---|---|
+| `postes.csv` | 6 | Les postes et leurs machines |
+| `ordres.csv` | 26 | Les ordres de fabrication et leur temps de cycle |
+| `quarts.csv` | 123 | Les horaires, en UTC (738 quarts pour les 6 postes) |
+| `arrets.csv` | 2 584 | Heures, catégorie, cause et ticket |
+| `declarations.csv` | 837 | Pièces, au format d'import de l'application |
+| `trs_attendus.csv` | 738 | Résultats de chaque quart, au format d'export de l'application |
+| `pertes_attendues.csv` | 4 | Minutes perdues par cause |
 
 ## Situations d'atelier couvertes
 
-| Poste, début du quart (UTC) | Situation | TRS |
+| Situation | Exemple (poste, début du quart en UTC) | TRS |
 |---|---|---|
-| P4, 17/11 13:00 et 21:00 | Une panne commence dans un quart et finit dans le suivant | 78,9 % et 75,9 % |
-| Tous, 17/11 13:00 et 18/11 13:00 | Changement de modèle en cours de quart : deux OF, et un arrêt de série aux postes 1, 2 et 4 (P1, en panne le 18, ne produit rien) | |
-| P6, 17/11 05:00 | Cadence au-dessus de l'idéal : performance plafonnée | 98,1 % |
-| P5, 18/11 05:00 | Étalonnage planifié | 80,4 % |
-| P1, 18/11 13:00 | En panne tout le quart | 0,0 % |
-| P3, 18/11 21:00 | Déclaration oubliée | 0,0 % |
-| P6, 18/11 21:00 | Révision tout le quart | non calculable |
+| Panne à cheval sur deux quarts (6 fois) | P2, 11/02 13:00 et 21:00 | 69,7 % et 69,4 % |
+| Déclaration oubliée (5 fois) | P3, 06/02 05:00 | 0,0 % |
+| Machine en panne tout le quart (2 fois) | P1, 23/02 21:00 | 0,0 % |
+| Maintenance pendant tout le quart (2 fois) | P6, 16/02 13:00 | non calculable |
+| Cadence au-dessus de l'idéal, performance plafonnée (4 fois) | P3, 05/03 21:00 | 90,7 % |
+| Nuit du passage à l'heure d'été, 7 heures | tous, 28/03 21:00 | |
+
+S'y ajoutent les changements de modèle en cours de quart (deux OF), l'étalonnage du lundi au poste 5, et 19 lignes de panne sans ticket.
 
 ## D'où viennent les résultats attendus
 
-`trs_attendus.csv` a été calculé par un script Python séparé, en fractions exactes, sans utiliser le code de l'application. **Ne jamais le remplacer par un export de l'application** : le test se comparerait à lui-même.
+`generer_atelier.py` invente les données (tirage à graine fixe) et calcule les TRS en fractions exactes, **sans utiliser le code de l'application**. Le relancer redonne les mêmes fichiers : `python test/donnees/generer_atelier.py`.
 
-Vérifier une ligne à la main, par exemple P1, 17/11 05:00 UTC :
+**Ne jamais remplacer `trs_attendus.csv` par un export de l'application** : le test se comparerait à lui-même.
 
-- requis : 480 − 30 (pause) = 450 min ; marche : 450 − 3 − 6 − 19 = 422 min ; D = 422 / 450 = 93,8 % ;
-- pièces : voir `declarations.csv` ; P = pièces × 25 s ÷ (422 × 60 s) = 82,9 % ; Q = bonnes ÷ produites = 99,5 % ;
-- TRS = 77,4 %.
+Une ligne à vérifier à la main, P4 le 3 février à 05:00 UTC :
+
+- requis : 480 − 30 (pause) = 450 min ;
+- marche : 450 − 4 − 2 − 5 (petits arrêts) = 439 min, donc D = 439 ÷ 450 = 97,6 % ;
+- 1 000 pièces à 25 s, soit 25 000 s sur 26 340 s de marche : P = 94,9 % ;
+- 4 rebuts : Q = 996 ÷ 1 000 = 99,6 % ;
+- TRS = 24 900 s utiles et bonnes ÷ 27 000 s requises = 92,2 %.
