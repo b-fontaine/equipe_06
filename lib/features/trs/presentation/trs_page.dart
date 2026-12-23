@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/presentation/apparition.dart';
 import 'donnees_demo.dart';
-import 'liens_catalogue.dart';
 import 'modeles_vue.dart';
 import 'widgets_animes.dart';
 import 'vue_ligne.dart';
@@ -104,8 +103,6 @@ class TableauTrs extends StatelessWidget {
                           ),
                           const SizedBox(height: 16),
                           const _GammeCapteurs(),
-                          const SizedBox(height: 24),
-                          LiensCatalogue(machines: donnees.machines),
                         ],
                       ),
                     ),

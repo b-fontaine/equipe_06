@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'liens_catalogue.dart';
+import 'machines_3d.dart';
 import 'modeles_vue.dart';
 import 'scene_ligne.dart';
 import 'widgets_animes.dart';
@@ -32,6 +32,13 @@ class VueLigne extends StatefulWidget {
 
 class _VueLigneState extends State<VueLigne> {
   bool _prete = false;
+  final _glisse = ValueNotifier(Offset.zero);
+
+  @override
+  void dispose() {
+    _glisse.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +59,10 @@ class _VueLigneState extends State<VueLigne> {
     return LayoutBuilder(
       builder: (context, contraintes) {
         final largeur = contraintes.maxWidth;
-        if (largeur < 780) {
+        final seule = machines.length == 1;
+        final hauteur = seule ? 340.0 : 230.0;
+        // Petit écran : des photos, sauf pour une machine seule, assez légère à afficher en 3D.
+        if (largeur < 780 && !seule) {
           final colonnes = largeur < 480 ? 2 : 3;
           return Wrap(
             children: [
@@ -73,28 +83,53 @@ class _VueLigneState extends State<VueLigne> {
             'choisi': machines.indexWhere((m) => m.numero == choisie),
             'sombre': Theme.of(context).brightness == Brightness.dark,
           }),
+          glisse: _glisse,
           surPrete: () => setState(() => _prete = true),
         );
         return Center(
           child: ConstrainedBox(
-            // Un opérateur ne voit que son poste : la scène garde alors une taille normale.
-            constraints: BoxConstraints(maxWidth: machines.length * 260),
-            child: Stack(
+            // Un opérateur ne voit que son poste : sa machine est plus grande.
+            constraints: BoxConstraints(
+              maxWidth: seule ? 520 : machines.length * 260,
+            ),
+            child: Column(
               children: [
-                if (scene != null)
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    top: 0,
-                    height: 230,
-                    child: ExcludeSemantics(child: scene),
-                  ),
-                Row(
+                Stack(
                   children: [
-                    for (var i = 0; i < machines.length; i++)
-                      Expanded(child: poste(i, photo: !_prete, hauteur: 230)),
+                    if (scene != null)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        height: hauteur,
+                        child: ExcludeSemantics(child: scene),
+                      ),
+                    Row(
+                      children: [
+                        for (var i = 0; i < machines.length; i++)
+                          Expanded(
+                            child: _Tournant(
+                              glisse: _prete && machines[i].numero == choisie
+                                  ? _glisse
+                                  : null,
+                              child: poste(i, photo: !_prete, hauteur: hauteur),
+                            ),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
+                if (scene != null && choisie != null)
+                  // Place réservée dès le départ : rien ne bouge quand la 3D arrive.
+                  Opacity(
+                    opacity: _prete ? 1 : 0,
+                    child: Text(
+                      seule ? 'Faites glisser la machine pour la tourner.' : 'Faites glisser la machine choisie pour la tourner.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -102,6 +137,24 @@ class _VueLigneState extends State<VueLigne> {
       },
     );
   }
+}
+
+/// Transmet le glissement de la souris ou du doigt à la scène 3D, qui tourne la machine.
+class _Tournant extends StatelessWidget {
+  const _Tournant({required this.glisse, required this.child});
+
+  /// Nul : la machine ne se tourne pas.
+  final ValueNotifier<Offset>? glisse;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    cursor: glisse == null ? MouseCursor.defer : SystemMouseCursors.grab,
+    child: GestureDetector(
+      onPanUpdate: glisse == null ? null : (d) => glisse!.value += d.delta,
+      child: child,
+    ),
+  );
 }
 
 class _Poste extends StatelessWidget {

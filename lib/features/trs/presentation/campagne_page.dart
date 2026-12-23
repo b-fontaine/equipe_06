@@ -274,6 +274,12 @@ class _Choix extends StatelessWidget {
                     label: const Text('Nouvel OF'),
                   ),
                 if (responsable)
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.pushNamed(context, '/base'),
+                    icon: const Icon(Icons.table_chart_rounded),
+                    label: const Text('Base de données'),
+                  ),
+                if (responsable)
                   TextButton.icon(
                     onPressed: () => _reinitialiser(context, cubit),
                     icon: const Icon(Icons.restart_alt_rounded),

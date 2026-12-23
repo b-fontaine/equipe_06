@@ -130,6 +130,29 @@ void main() {
     expect(find.text('n.c.'), findsNothing);
   });
 
+  testWidgets(
+    'le responsable consulte la base, l’opérateur n’a pas le bouton',
+    (tester) async {
+      await ouvrir(tester);
+      await tester.tap(find.text('Base de données'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('738 lignes'), findsOneWidget);
+      expect(find.text('02/02/2026 06:00'), findsWidgets);
+      await tester.tap(find.text('Arrêts'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2584 lignes'), findsOneWidget);
+      expect(find.text('Bobine à recharger'), findsWidgets);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Opérateur'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Îlot de brasage sélectif'));
+      await tester.pumpAndSettle();
+      expect(find.text('Base de données'), findsNothing);
+    },
+  );
+
   // Étapes 3 à 9 de docs/SCENARIO_DEMONSTRATION.md ; le choix du fichier, qui ouvre une
   // fenêtre du navigateur, reste à essayer à la main.
   testWidgets('la démonstration de la soutenance, à l’écran', (tester) async {

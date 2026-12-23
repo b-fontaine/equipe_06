@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr">
 <!--
-  Vue 3D de la ligne 4, affichée dans le tableau de bord (vue_ligne_web.dart).
+  Vue 3D de la ligne 4, affichée dans le tableau de bord (scene_ligne_web.dart).
   Le tableau envoie { postes: [{id, trs}], choisi, sombre } en JSON ; `trs` est en dixièmes de point.
+  Il envoie aussi { glisse: [x, y] }, le trajet total de la souris en pixels, pour tourner la machine choisie.
   Cette page répond « ligne4-ecoute » quand elle peut recevoir, puis « ligne4-prete » quand les machines sont affichées.
 -->
 <head>
@@ -21,7 +22,7 @@ canvas.pret{opacity:1}
 <script src="vendor/three/RoomEnvironment.js"></script>
 <script src="machines.js"></script>
 <script>
-const PAS=2.6, TAILLE=1.9, RAYON=1.05; // écart entre postes, taille d'une machine, rayon du socle
+const PAS=2.6, TAILLE=1.9, GRANDE=1.14, RAYON=1.05; // écart entre postes, taille d'une machine, rayon du socle
 // Sol et mobilier éloignés de la machine : sans eux, elle remplit son socle.
 const DECOR=/^(sol|marquage|rack_poste|borne|voyant_borne)$/;
 const POSE=-.5; // vue de trois quarts
@@ -42,6 +43,7 @@ const sol=plat(new THREE.PlaneGeometry(60,20),new THREE.ShadowMaterial({opacity:
 scene.add(soleil,soleil.target,contre,sol);
 
 let postes=[],etat=null,fiches=null,visible=true,avant=0,temps=0;
+let glisse=null,hauteur=.3,repos=0; // dernier trajet reçu, hauteur de la caméra (radians), reprise de la rotation
 
 function creerPoste(p,i,n){
   const g=new THREE.Group();g.position.x=(i-(n-1)/2)*PAS;
@@ -49,7 +51,7 @@ function creerPoste(p,i,n){
   const piste=plat(new THREE.RingGeometry(RAYON*.93,RAYON,96),trait());piste.position.y=.004;
   const jauge=plat(new THREE.BufferGeometry(),trait());jauge.position.y=.008;
   const pivot=new THREE.Group();g.add(piste,jauge,pivot);scene.add(g);
-  return {id:p.id,g,piste,jauge,pivot,trs:0,cible:0,nodes:{},anims:[],angle:0};
+  return {id:p.id,g,piste,jauge,pivot,trs:0,cible:0,nodes:{},anims:[],angle:0,zoom:1};
 }
 function dessinerJauge(p){
   p.jauge.geometry.dispose();
@@ -74,7 +76,7 @@ function charger(p){
     });
     const b=new THREE.Box3().setFromObject(r),t=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
     r.position.set(-c.x,-b.min.y,-c.z);
-    p.pivot.scale.setScalar(TAILLE/Math.max(t.x,t.y,t.z));p.pivot.add(r);ok();
+    p.echelle=TAILLE/Math.max(t.x,t.y,t.z);p.pivot.add(r);ok();
   },e=>{console.error(p.id,e);ok()}));
 }
 async function afficher(e){
@@ -83,7 +85,7 @@ async function afficher(e){
   const nouveau=postes.map(p=>p.id).join()!==e.postes.map(p=>p.id).join();
   if(nouveau){
     for(const p of postes)scene.remove(p.g);
-    postes=e.postes.map((p,i)=>creerPoste(p,i,e.postes.length));cadrer();
+    postes=e.postes.map((p,i)=>creerPoste(p,i,e.postes.length));hauteur=.3;cadrer();
   }
   postes.forEach((p,i)=>{
     p.cible=e.postes[i].trs??0;p.choisi=i===e.choisi;
@@ -101,11 +103,17 @@ function cadrer(){
   const l=innerWidth,h=innerHeight;if(!l||!h||!postes.length)return;
   renderer.setSize(l,h,false);camera.aspect=l/h;
   // Chaque poste occupe exactement une colonne : les fiches du tableau s'alignent dessous.
-  const large=postes.length*PAS,demi=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),a=.3;
+  const large=postes.length*PAS,demi=Math.tan(THREE.MathUtils.degToRad(camera.fov/2)),a=hauteur;
   const d=Math.max(large/(2*demi*camera.aspect),2.9/(2*demi));
   camera.position.set(0,.75+d*Math.sin(a),d*Math.cos(a));camera.lookAt(0,.75,0);camera.updateProjectionMatrix();
   soleil.position.set(5,11,9);
   const s=soleil.shadow.camera;s.left=-large/2-2;s.right=large/2+2;s.top=4;s.bottom=-4;s.near=1;s.far=40;s.updateProjectionMatrix();
+}
+function tourner([x,y]){
+  const [ax,ay]=glisse??[x,y];glisse=[x,y];repos=performance.now()+2500;
+  for(const p of postes)if(p.choisi)p.angle=(p.angle+(x-ax)*.01)%(2*Math.PI);
+  // Vue du dessus ou de côté : seulement quand la machine est seule, sinon toute la ligne basculerait.
+  if(postes.length===1){hauteur=Math.min(1.2,Math.max(.05,hauteur+(y-ay)*.006));cadrer()}
 }
 function image(now){
   requestAnimationFrame(image);
@@ -116,14 +124,17 @@ function image(now){
     if(Math.abs(p.cible-p.trs)>.5||!p.jauge.geometry.attributes.position){p.trs+=(p.cible-p.trs)*k;dessinerJauge(p)}
     applyAnims(p.nodes,p.anims,temps);
     // La machine choisie tourne lentement ; les autres reviennent de trois quarts.
-    if(p.choisi&&!fige)p.angle=(p.angle+dt*.45)%(2*Math.PI);
-    else{if(p.angle>Math.PI)p.angle-=2*Math.PI;p.angle-=p.angle*k}
+    if(p.choisi){if(!fige&&now>repos)p.angle=(p.angle+dt*.25)%(2*Math.PI)}
+    else{if(Math.abs(p.angle)>Math.PI)p.angle-=Math.sign(p.angle)*2*Math.PI;p.angle-=p.angle*k}
+    p.zoom+=((p.choisi?GRANDE:1)-p.zoom)*k;p.pivot.scale.setScalar((p.echelle??1)*p.zoom);
     p.pivot.rotation.y=POSE+p.angle;
   }
   renderer.render(scene,camera);
 }
 addEventListener('resize',cadrer);
-addEventListener('message',e=>{if(e.origin===location.origin&&typeof e.data==='string'&&e.data[0]==='{')afficher(JSON.parse(e.data))});
+addEventListener('message',e=>{if(e.origin===location.origin&&typeof e.data==='string'&&e.data[0]==='{'){
+  const m=JSON.parse(e.data);m.glisse?tourner(m.glisse):afficher(m);
+}});
 new IntersectionObserver(([x])=>{visible=x.isIntersecting}).observe(cv);
 requestAnimationFrame(image);
 parent.postMessage('ligne4-ecoute',location.origin);

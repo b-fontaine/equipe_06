@@ -1,6 +1,6 @@
 # Mini base de l'atelier d'essai
 
-Un second jeu de données, réaliste mais **inventé**, distinct de la campagne de démonstration. Il sert aux tests, l'application ne le charge jamais. Aucune donnée ne vient d'une vraie usine : le cours l'interdit dans le dépôt.
+Un second jeu de données, réaliste mais **inventé**, distinct de la campagne de démonstration. Il sert aux tests, et le responsable peut le consulter dans l'application (bouton « Base de données »), sans le modifier. Il n'entre pas dans le tableau de bord. Aucune donnée ne vient d'une vraie usine : le cours l'interdit dans le dépôt.
 
 `test/features/trs/data/atelier_test.dart` le saisit dans une vraie base SQLite avec les cas d'usage de l'application, la ferme, la rouvre et compare les résultats.
 

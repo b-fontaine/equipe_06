@@ -10,6 +10,9 @@ import 'core/presentation/theme_app.dart';
 import 'core/presentation/verre.dart';
 import 'features/jets/presentation/jets_cubit.dart';
 import 'features/jets/presentation/jets_page.dart';
+import 'features/trs/presentation/base_essai_cubit.dart';
+import 'features/trs/presentation/base_essai_page.dart';
+import 'features/trs/domain/repositories/base_essai.dart';
 import 'features/trs/presentation/campagne_cubit.dart';
 import 'features/trs/presentation/campagne_page.dart';
 import 'features/trs/presentation/gestion_campagne_page.dart';
@@ -60,6 +63,10 @@ class App extends StatelessWidget {
                     child: page,
                   );
           },
+          '/base': (_) => BlocProvider(
+            create: (_) => sl<BaseEssaiCubit>()..choisir(TableEssai.trs),
+            child: const BaseEssaiPage(),
+          ),
           '/disponibilite': (context) {
             final quartId = ModalRoute.of(context)?.settings.arguments;
             return BlocProvider(

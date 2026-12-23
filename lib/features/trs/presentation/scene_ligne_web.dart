@@ -2,9 +2,13 @@ import 'dart:js_interop';
 
 import 'package:material_ui/material_ui.dart';
 
-/// [etat] : le JSON attendu par web/catalogue-machines-3d/ligne4.html.
-Widget? sceneLigne({required String etat, required VoidCallback surPrete}) =>
-    _Scene(etat: etat, surPrete: surPrete);
+/// [etat] : le JSON attendu par web/ligne4-3d/index.html.
+/// [glisse] : trajet total de la souris, qui fait tourner la machine choisie.
+Widget? sceneLigne({
+  required String etat,
+  required ValueNotifier<Offset> glisse,
+  required VoidCallback surPrete,
+}) => _Scene(etat: etat, glisse: glisse, surPrete: surPrete);
 
 @JS('window')
 external _Fenetre get _fenetre;
@@ -38,8 +42,13 @@ extension type _Cadre(JSObject _) implements JSObject {
 }
 
 class _Scene extends StatefulWidget {
-  const _Scene({required this.etat, required this.surPrete});
+  const _Scene({
+    required this.etat,
+    required this.glisse,
+    required this.surPrete,
+  });
   final String etat;
+  final ValueNotifier<Offset> glisse;
   final VoidCallback surPrete;
 
   @override
@@ -54,29 +63,36 @@ class _SceneState extends State<_Scene> {
     if (message.origin != _fenetre.location.origin) return;
     switch (message.data.dartify()) {
       case 'ligne4-ecoute':
-        _envoyer();
+        _envoyer(widget.etat);
       case 'ligne4-prete':
         widget.surPrete();
     }
   }
 
-  void _envoyer() =>
-      _cadre?.contentWindow?.postMessage(widget.etat, _fenetre.location.origin);
+  void _envoyer(String message) =>
+      _cadre?.contentWindow?.postMessage(message, _fenetre.location.origin);
+
+  void _tourner() {
+    final Offset(:dx, :dy) = widget.glisse.value;
+    _envoyer('{"glisse":[$dx,$dy]}');
+  }
 
   @override
   void initState() {
     super.initState();
     _fenetre.addEventListener('message', _ecouteur);
+    widget.glisse.addListener(_tourner);
   }
 
   @override
   void didUpdateWidget(_Scene ancien) {
     super.didUpdateWidget(ancien);
-    if (ancien.etat != widget.etat) _envoyer();
+    if (ancien.etat != widget.etat) _envoyer(widget.etat);
   }
 
   @override
   void dispose() {
+    widget.glisse.removeListener(_tourner);
     _fenetre.removeEventListener('message', _ecouteur);
     super.dispose();
   }
@@ -87,7 +103,7 @@ class _SceneState extends State<_Scene> {
     onElementCreated: (element) {
       final cadre = _cadre = _Cadre(element as JSObject)
         ..title = 'Ligne 4 en 3D'
-        ..src = 'catalogue-machines-3d/ligne4.html';
+        ..src = 'ligne4-3d/index.html';
       // La souris reste à Flutter : la page défile et les postes restent cliquables.
       cadre.style
         ..border = '0'

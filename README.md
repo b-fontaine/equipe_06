@@ -20,7 +20,7 @@ Le rôle se choisit en haut de l'écran. Il est simulé : ni compte, ni mot de p
 | Gérer les postes, les OF, les quarts et les déclarations (écran « Gestion des données ») | Oui | Non |
 | Exporter les TRS en CSV | Oui | Non |
 | Réinitialiser les données | Oui | Non |
-| Ouvrir le catalogue 3D des 65 machines | Oui | Oui |
+| Consulter la base d'essai (bouton « Base de données ») | Oui | Non |
 
 **Réinitialiser les données.** Les saisies restent dans le navigateur, même après une mise à jour du site. Le bouton « Réinitialiser les données » les efface définitivement, après confirmation, et recharge la campagne fictive de départ. À faire avant chaque démonstration, et après une mise à jour qui change le jeu de démonstration.
 
@@ -266,7 +266,7 @@ Relevées par une revue automatisée de la branche (04/12/2026) et laissées tel
 ├── docs/glossaire.md             vocabulaire de l'équipe
 ├── docs/exemples/                CSV à importer pour la démonstration
 ├── docs/SCENARIO_DEMONSTRATION.md  démonstration de la soutenance et tests à réaliser
-├── test/donnees/                 atelier d'essai inventé, pour les tests
+├── test/donnees/                 atelier d'essai inventé : tests et bouton « Base de données »
 ├── docs/seance-4/                fichiers fournis pour la séance 4 : CI complète, modèle de CODEOWNERS
 ├── .github/
 │   ├── workflows/ci.yml          CI : analyse et tests à chaque PR
@@ -299,7 +299,8 @@ Relevées par une revue automatisée de la branche (04/12/2026) et laissées tel
 │   ├── drift_worker.dart         source du worker drift du web
 │   ├── garde_fou_*               garde-fous de l'agent : Antigravity, Claude Code, Codex (testés par test/tool/)
 │   └── hook_post_edition.dart    lance les tests après une modification de code par Claude Code
-└── web/                          page d'accueil web, sqlite3.wasm, drift_worker.dart.js, catalogue-machines-3d/ (65 machines)
+├── catalogue-machines-3d/        catalogue 3D des 65 machines, non publié avec le site
+└── web/                          page d'accueil web, sqlite3.wasm, drift_worker.dart.js, ligne4-3d/ (les 6 machines en 3D)
 ```
 
 ## Fichiers binaires du web
@@ -323,7 +324,7 @@ La base web fonctionne sans réglage particulier du serveur. Chrome indique dans
 
 - Police **Inter** 4.1, The Inter Project Authors, sous licence SIL Open Font License 1.1 (`assets/fonts/Inter-LICENSE.txt`).
 
-Catalogue 3D (`web/catalogue-machines-3d/`) :
+Catalogue 3D (`catalogue-machines-3d/`, dont 6 machines copiées dans `web/ligne4-3d/`) :
 
 - Police **Archivo**, The Archivo Project Authors, sous licence SIL Open Font License 1.1 (`vendor/fonts/OFL.txt`).
 - **three.js** 0.147.0, sous licence MIT (`vendor/three/LICENSE.txt`).

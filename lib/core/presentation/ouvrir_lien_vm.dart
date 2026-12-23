@@ -1,1 +1,0 @@
-void ouvrirLien(String adresse) {}
