@@ -49,6 +49,7 @@ Les tests suivent **la même arborescence** sous `test/` : le test de `lib/featu
 - `test/scenarios/<fonctionnalite>/` : les scénarios `.feature` (BDD) ;
 - `test/steps/` : les étapes de tous les scénarios ;
 - `test/helpers/` : les fausses pièces partagées par les tests et `ouvrir_application.dart`, qui ouvre l'application sur une base en mémoire (un fichier d'aide ne se termine jamais par `_test.dart`, sinon `flutter test` le prend pour un test) ;
+- `test/donnees/` : l'atelier d'essai, des données inventées et leurs résultats attendus, aussi affichés par le bouton « Base de données » ;
 - `test/acceptance/` : réservé aux cas d'acceptation de la séance 4, **modifié par des humains uniquement** ;
 - `test/tool/` : les tests des scripts de `tool/`, dont le garde-fou de l'agent pour Antigravity (`tool/garde_fou_agent.dart`).
 

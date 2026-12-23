@@ -14,6 +14,7 @@ import '../../../core/domain/roles/utilisateur_courant.dart';
 import '../../../core/heure_de_paris.dart';
 import '../../../core/presentation/role_cubit.dart';
 import '../../../core/presentation/selecteur_de_role.dart';
+import '../../../core/presentation/verre.dart';
 import '../domain/usecases/choisir_identite.dart';
 import '../domain/usecases/exporter_trs.dart';
 import '../domain/entities/arret.dart';
@@ -24,6 +25,7 @@ import 'campagne_cubit.dart';
 import 'campagne_state.dart';
 import 'formulaires_saisie.dart';
 import 'trs_page.dart';
+import 'vue_ligne.dart';
 import 'vue_campagne.dart';
 
 class CampagnePage extends StatelessWidget {
@@ -31,16 +33,27 @@ class CampagnePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Sur téléphone : pas de place pour le titre, et le choix du poste passe dessous.
+    final etroit = MediaQuery.sizeOf(context).width < 700;
+    final role = context.watch<RoleCubit>().state;
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text('TRS de la ligne 4'),
+        title: etroit ? null : const Text('TRS de la ligne 4'),
+        bottom: etroit && role == Role.operateur
+            ? const PreferredSize(
+                preferredSize: Size.fromHeight(56),
+                child: _ChoixPosteOperateur(),
+              )
+            : null,
+        flexibleSpace: const BarreVerre(),
         actions: [
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 8),
             child: SelecteurDeRole(roles: [Role.responsable, Role.operateur]),
           ),
-          const _ChoixPosteOperateur(),
-          if (context.watch<RoleCubit>().state == Role.responsable)
+          if (!etroit) const _ChoixPosteOperateur(),
+          if (role == Role.responsable)
             IconButton(
               tooltip: 'Gestion des données',
               icon: const Icon(Icons.edit_note),
@@ -74,12 +87,33 @@ class _Contenu extends StatelessWidget {
     final role = context.watch<RoleCubit>().state;
     final poste = sl<UtilisateurCourant>().posteId;
     if (role == Role.operateur && poste == null) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(32),
-          child: Text(
-            'Choisissez votre poste dans la barre du haut.',
-            textAlign: TextAlign.center,
+      return Center(
+        child: SingleChildScrollView(
+          padding:
+              const EdgeInsets.all(16) +
+              EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1100),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    Text(
+                      'Choisissez votre poste dans la barre du haut, ou touchez votre machine.',
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 24),
+                    // Sans les TRS : un opérateur ne voit que ceux de son poste.
+                    VueLigne(
+                      machines: machinesDe(etat.campagne.postes),
+                      surMachine: (id) => _choisirPosteOperateur(cubit, id),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
       );
@@ -97,7 +131,9 @@ class _Contenu extends StatelessWidget {
     final entete = _Choix(vue);
     if (quarts.isEmpty) {
       return ListView(
-        padding: const EdgeInsets.all(32),
+        padding:
+            const EdgeInsets.all(32) +
+            EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
         children: [
           entete,
           const SizedBox(height: 24),
@@ -106,7 +142,10 @@ class _Contenu extends StatelessWidget {
       );
     }
     return TableauTrs(
-      donnees: donneesDuTableau(vue),
+      donnees: donneesDuTableau(
+        vue,
+        ligne: role == Role.operateur ? etat.campagne : null,
+      ),
       choisi: rangDuQuart(vue, quarts),
       surQuart: (i) => cubit.choisirQuart(quarts[i].debutUtc),
       surRegulariser: (panne) {
@@ -127,6 +166,8 @@ class _Contenu extends StatelessWidget {
           }
         }
       },
+      machineChoisie: vue.posteId,
+      surMachine: role == Role.responsable ? cubit.choisirPoste : null,
       entete: entete,
       saisie: switch (ficheChoisie(vue)) {
         null => null,
@@ -134,6 +175,11 @@ class _Contenu extends StatelessWidget {
       },
     );
   }
+}
+
+void _choisirPosteOperateur(CampagneCubit cubit, int posteId) {
+  sl<ChoisirPoste>()(posteId);
+  cubit.choisirPoste(posteId, parOperateur: true);
 }
 
 /// Choix du jour et du poste, création et import.
@@ -174,30 +220,39 @@ class _Choix extends StatelessWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                IconButton(
-                  tooltip: 'Jour précédent',
-                  onPressed: DateUtils.isSameDay(jour, jours.first)
-                      ? null
-                      : () => cubit.choisirJour(
-                          jour.subtract(const Duration(days: 1)),
+                // Les flèches restent de chaque côté de la date.
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Jour précédent',
+                      onPressed: DateUtils.isSameDay(jour, jours.first)
+                          ? null
+                          : () => cubit.choisirJour(
+                              jour.subtract(const Duration(days: 1)),
+                            ),
+                      icon: const Icon(Icons.chevron_left_rounded),
+                    ),
+                    Flexible(
+                      child: OutlinedButton.icon(
+                        onPressed: choisirDate,
+                        icon: const Icon(Icons.calendar_month_rounded),
+                        label: Text(
+                          MaterialLocalizations.of(context)
+                              .formatFullDate(jour),
                         ),
-                  icon: const Icon(Icons.chevron_left_rounded),
-                ),
-                OutlinedButton.icon(
-                  onPressed: choisirDate,
-                  icon: const Icon(Icons.calendar_month_rounded),
-                  label: Text(
-                    MaterialLocalizations.of(context).formatFullDate(jour),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Jour suivant',
-                  onPressed: DateUtils.isSameDay(jour, jours.last)
-                      ? null
-                      : () => cubit.choisirJour(
-                          jour.add(const Duration(days: 1)),
-                        ),
-                  icon: const Icon(Icons.chevron_right_rounded),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Jour suivant',
+                      onPressed: DateUtils.isSameDay(jour, jours.last)
+                          ? null
+                          : () => cubit.choisirJour(
+                              jour.add(const Duration(days: 1)),
+                            ),
+                      icon: const Icon(Icons.chevron_right_rounded),
+                    ),
+                  ],
                 ),
                 if (responsable)
                   FilledButton.icon(
@@ -220,6 +275,12 @@ class _Choix extends StatelessWidget {
                   ),
                 if (responsable)
                   OutlinedButton.icon(
+                    onPressed: () => Navigator.pushNamed(context, '/base'),
+                    icon: const Icon(Icons.table_chart_rounded),
+                    label: const Text('Base de données'),
+                  ),
+                if (responsable)
+                  TextButton.icon(
                     onPressed: () => _reinitialiser(context, cubit),
                     icon: const Icon(Icons.restart_alt_rounded),
                     label: const Text('Réinitialiser les données'),
@@ -428,19 +489,24 @@ class _Saisie extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Saisie du quart', style: theme.textTheme.titleLarge),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                onPressed: () => Navigator.pushNamed(
-                  context,
-                  '/disponibilite',
-                  arguments: fiche.id,
+            Wrap(
+              spacing: 24,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text('Saisie du quart', style: theme.textTheme.titleLarge),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pushNamed(
+                    context,
+                    '/disponibilite',
+                    arguments: fiche.id,
+                  ),
+                  icon: const Icon(Icons.insights_rounded),
+                  label: const Text('Disponibilité du quart'),
                 ),
-                icon: const Icon(Icons.insights_rounded),
-                label: const Text('Disponibilité du quart'),
-              ),
+              ],
             ),
+            const SizedBox(height: 12),
             Text(
               'Tout est recalculé aussitôt. Une panne plus longue baisse la disponibilité '
               'et change le Pareto ; le TRS ne bouge que si les pièces ou un arrêt '
@@ -522,6 +588,9 @@ class _ChoixPosteOperateur extends StatelessWidget {
             width: 260,
             child: DropdownButton<int>(
               isExpanded: true,
+              underline: const SizedBox.shrink(),
+              borderRadius: BorderRadius.circular(20),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               hint: const Text('Choisir mon poste'),
               value: sl<UtilisateurCourant>().posteId,
               items: [
@@ -531,10 +600,8 @@ class _ChoixPosteOperateur extends StatelessWidget {
                     child: Text('${p.code} · ${p.nom}'),
                   ),
               ],
-              onChanged: (id) {
-                sl<ChoisirPoste>()(id);
-                context.read<CampagneCubit>().choisirPoste(id!);
-              },
+              onChanged: (id) =>
+                  _choisirPosteOperateur(context.read<CampagneCubit>(), id!),
             ),
           ),
         );

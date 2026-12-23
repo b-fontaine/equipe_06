@@ -58,7 +58,7 @@ Ce qui bloque un autre rôle :
 **Vos tâches**
 
 - [ ] **P1, pour le 08/01.** Écrire soi-même, sans l'agent, les 8 cas du thème B dans `test/acceptance/calculer_le_trs.feature`. Preuve : PR brouillon, relue ligne à ligne par evancomaguennou, avec 8 échecs attendus. Livre : § 18.10, § 26.6 à 26.10.
-- [ ] **P2, pour le 08/01.** Trancher les cas limites. Le livre donne un TRS de 0 sans pièce produite ou sans temps de marche, et « non calculable » seulement si le temps requis est nul. L'écran `/disponibilite` et `trs.feature` disent autre chose. Preuve : une ligne datée dans « Décisions de l'équipe ». Livre : § 18.10, règle 6.
+- [x] **P2, pour le 08/01.** Trancher les cas limites. Le livre donne un TRS de 0 sans pièce produite ou sans temps de marche, et « non calculable » seulement si le temps requis est nul. Fait le 23/12 : tous les écrans et les tests suivent cette règle (voir « Avancement » de `PROJET.md`). Preuve : une ligne datée dans « Décisions de l'équipe ». Livre : § 18.10, règle 6.
 - [ ] **P3, pour le 15/01.** Faire passer les 8 cas, sans en assouplir un seul. Preuve : `flutter test test/acceptance` affiche 8 réussites. Livre : § 26.9.
 - [ ] **P4, pour le 22/01.** Mettre à jour « Avancement » et écrire ce que l'équipe abandonne. Le socle ne s'abandonne pas. Preuve : PR sur `PROJET.md`. Livre : § 31.3.
 

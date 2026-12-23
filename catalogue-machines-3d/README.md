@@ -7,6 +7,7 @@ Site de 65 machines de production (M-01 à M-65) : modèle 3D animé, fiche tech
 | Fichier ou dossier | Rôle |
 |---|---|
 | `index.html` | La page entière (mise en page et code) |
+| `machines.js` | Chargement et animation des machines, aussi copié dans `web/ligne4-3d/` pour le tableau de bord |
 | `data.json` | Textes, critères et animations des machines |
 | `models/` | 65 modèles 3D |
 | `textures/` | 195 images : couleur, matière (`orm`) et relief de chaque machine |
@@ -15,6 +16,8 @@ Site de 65 machines de production (M-01 à M-65) : modèle 3D animé, fiche tech
 | `vendor/` | Bibliothèques et police embarquées, avec leurs licences |
 
 ## Intégrer à un projet
+
+Dans ce dépôt, le catalogue reste hors de `web/` : il n'est pas publié avec le site.
 
 Copier ce dossier **en entier**. Les chemins sont relatifs : il marche à la racine ou dans un sous-dossier. Il n'y a rien à compiler.
 

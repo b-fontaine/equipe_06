@@ -14,6 +14,10 @@ import 'package:projet_fil_rouge/features/trs/domain/usecases/creer_ordre.dart';
 import 'package:projet_fil_rouge/features/trs/domain/usecases/creer_quart.dart';
 import 'package:projet_fil_rouge/features/trs/domain/usecases/enregistrer_arret.dart';
 import 'package:projet_fil_rouge/features/trs/domain/usecases/enregistrer_declaration.dart';
+import 'package:projet_fil_rouge/features/trs/data/base_essai_fichiers.dart';
+import 'package:projet_fil_rouge/features/trs/data/lecteur_csv_texte.dart';
+import 'package:projet_fil_rouge/features/trs/domain/repositories/base_essai.dart';
+import 'package:projet_fil_rouge/features/trs/domain/usecases/consulter_base_essai.dart';
 import 'package:projet_fil_rouge/features/trs/domain/usecases/exporter_trs.dart';
 import 'package:projet_fil_rouge/features/trs/domain/usecases/supprimer_arret.dart';
 
@@ -213,6 +217,17 @@ void main() {
       throwsA(isA<AccesRefuse>()),
     );
     expect(depot.ecritures, 0);
+  });
+
+  test('la base d’essai est réservée au responsable', () {
+    expect(
+      ConsulterBaseEssai(
+        BaseEssaiFichiers(),
+        LecteurCsvTexte(),
+        utilisateur: _utilisateur(Role.operateur),
+      )(TableEssai.trs),
+      throwsA(isA<AccesRefuse>()),
+    );
   });
 
   test('l’export CSV est réservé au responsable', () {

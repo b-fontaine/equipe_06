@@ -1,13 +1,12 @@
-// Liens entre les 6 machines de la ligne 4 et le catalogue 3D livré dans web/.
+// Les 6 machines de la ligne 4 : leurs modèles viennent du catalogue 3D, qui n'est pas publié.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:projet_fil_rouge/features/trs/presentation/donnees_demo.dart';
-import 'package:projet_fil_rouge/features/trs/presentation/liens_catalogue.dart';
+import 'package:projet_fil_rouge/features/trs/presentation/machines_3d.dart';
 
-const _dossier = 'web/catalogue-machines-3d';
+const _dossier = 'catalogue-machines-3d';
 
 void main() {
   final fiches = {
@@ -41,22 +40,30 @@ void main() {
     }
   });
 
-  testWidgets('les boutons ouvrent la bonne fiche et le catalogue entier', (
-    tester,
-  ) async {
-    final ouverts = <String>[];
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: LiensCatalogue(machines: machinesLigne4, ouvrir: ouverts.add),
-        ),
-      ),
-    );
-    await tester.tap(find.textContaining('M-64'));
-    await tester.tap(find.text('Voir les 65 machines'));
-    expect(ouverts, [
-      'catalogue-machines-3d/index.html#M-64',
-      'catalogue-machines-3d/index.html',
-    ]);
+  test('le site publie les 6 machines de la ligne, et elles seules', () {
+    final noms = [
+      for (final f in Directory('web').listSync(recursive: true))
+        f.path.replaceAll(r'\', '/').split('/').last,
+    ];
+    final publiees = {
+      for (final n in noms) ?RegExp(r'^M-\d\d').firstMatch(n)?.group(0),
+    };
+    expect(publiees, {for (final f in fichesLigne4.values) f.id});
+    expect(noms.where((n) => n.contains('.step')), isEmpty);
+
+    // Copies du catalogue : à recopier dans web/ligne4-3d/ si l'original change.
+    for (final chemin in [
+      'machines.js',
+      for (final id in publiees) ...[
+        'models/$id.gltf.json',
+        for (final t in ['couleur', 'orm', 'relief']) 'textures/${id}_$t.webp',
+      ],
+    ]) {
+      expect(
+        File('web/ligne4-3d/$chemin').readAsBytesSync(),
+        File('$_dossier/$chemin').readAsBytesSync(),
+        reason: chemin,
+      );
+    }
   });
 }

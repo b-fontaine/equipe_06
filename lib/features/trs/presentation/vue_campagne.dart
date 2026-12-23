@@ -91,22 +91,30 @@ FicheQuart? ficheChoisie(CampagnePret etat) {
   return _fiche(etat.campagne, etat.posteId, quarts[rangDuQuart(etat, quarts)]);
 }
 
-DonneesTableau donneesDuTableau(CampagnePret etat) {
+List<MachineVue> machinesDe(List<Poste> postes) => [
+  for (final p in postes) MachineVue(p.id, p.nom, p.machine),
+];
+
+/// [ligne] : pour un opérateur, la campagne entière. Il ne voit que son poste, mais
+/// l'avancement des OF se compte au dernier poste de la ligne.
+DonneesTableau donneesDuTableau(CampagnePret etat, {Campagne? ligne}) {
   final CampagnePret(:campagne, :posteId) = etat;
+  final postes = [
+    for (final p in campagne.postes)
+      if (ligne == null || p.id == posteId) p,
+  ];
   final quarts = quartsDuJour(campagne, etat.jour);
   final choisie = ficheChoisie(etat);
   return DonneesTableau(
     quarts: [for (final q in quarts) _quart(q, _fiche(campagne, posteId, q))],
-    machines: [
-      for (final p in campagne.postes) MachineVue(p.id, p.nom, p.machine),
-    ],
+    machines: machinesDe(postes),
     chaleur: [
-      for (final p in campagne.postes)
+      for (final p in postes)
         [for (final q in quarts) _calculer(_fiche(campagne, p.id, q))?.trs],
     ],
     causes: _causes([?choisie]),
     causesCampagne: _causes(campagne.fiches),
-    ofs: [for (final o in campagne.ordres) _ordre(campagne, o)],
+    ofs: [for (final o in campagne.ordres) _ordre(ligne ?? campagne, o)],
     pannes: [
       for (final f in campagne.fiches)
         for (final a in f.arrets)
@@ -164,7 +172,7 @@ QuartVue _quart(Quart quart, FicheQuart? fiche) {
     qualite: calcul.qualite,
     trs: calcul.trs,
     detailPerformance:
-        '$produites pièces · cycle idéal ${cycles.isEmpty ? '?' : cycles.join(' et ')} s',
+        '$produites pièces · cycle idéal ${cycles.isEmpty ? '?' : cycles.join(' et ')}\u00A0s',
     detailQualite: '${produites - rebutees} bonnes sur $produites produites',
     note: _note(fiche, calcul),
     plages: [

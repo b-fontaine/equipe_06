@@ -3,12 +3,11 @@ import '../regles/disponibilite.dart';
 import '../regles/trs.dart';
 import '../repositories/quarts_repository.dart';
 
-/// [trs] est nul quand le quart n'a aucune déclaration de production.
 typedef Disponibilite = ({
   Duration requis,
   Duration marche,
   int? dixiemes,
-  Trs? trs,
+  Trs trs,
 });
 
 class ConsulterDisponibilite {
@@ -23,7 +22,7 @@ class ConsulterDisponibilite {
       requis: temps.requis,
       marche: temps.marche,
       dixiemes: disponibiliteEnDixiemes(temps),
-      trs: declarations.isEmpty ? null : calculerTrs(temps, declarations),
+      trs: calculerTrs(temps, declarations),
     );
   }
 }

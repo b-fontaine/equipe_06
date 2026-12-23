@@ -9,13 +9,16 @@ import '../../features/jets/domain/usecases/lancer_un_de.dart';
 import '../../features/jets/domain/usecases/lire_historique.dart';
 import '../../features/jets/domain/usecases/vider_historique.dart';
 import '../../features/jets/presentation/jets_cubit.dart';
+import '../../features/trs/data/base_essai_fichiers.dart';
 import '../../features/trs/data/campagne_repository_drift.dart';
 import '../../features/trs/data/lecteur_csv_texte.dart';
 import '../../features/trs/data/quarts_repository_drift.dart';
 import '../../features/trs/data/quarts_repository_memoire.dart';
+import '../../features/trs/domain/repositories/base_essai.dart';
 import '../../features/trs/domain/repositories/campagne_repository.dart';
 import '../../features/trs/domain/repositories/quarts_repository.dart';
 import '../../features/trs/domain/services/lecteur_csv.dart';
+import '../../features/trs/domain/usecases/consulter_base_essai.dart';
 import '../../features/trs/domain/usecases/consulter_disponibilite.dart';
 import '../../features/trs/domain/usecases/creer_ordre.dart';
 import '../../features/trs/domain/usecases/creer_poste.dart';
@@ -34,6 +37,7 @@ import '../../features/trs/domain/usecases/importer_declarations.dart';
 import '../../features/trs/domain/usecases/lire_campagne.dart';
 import '../../features/trs/domain/usecases/reinitialiser_donnees.dart';
 import '../../features/trs/domain/usecases/supprimer_arret.dart';
+import '../../features/trs/presentation/base_essai_cubit.dart';
 import '../../features/trs/presentation/campagne_cubit.dart';
 import '../../features/trs/presentation/disponibilite_cubit.dart';
 import '../data/base_de_donnees.dart';
@@ -115,6 +119,12 @@ void configurerDependances({
     () => ChoisirPoste(sl<UtilisateurCourantSimule>()),
   );
   sl.registerFactory<ExporterTrs>(() => ExporterTrs(utilisateur: sl()));
+  // Base d'essai : consultation réservée au responsable.
+  sl.registerLazySingleton<BaseEssai>(BaseEssaiFichiers.new);
+  sl.registerFactory<ConsulterBaseEssai>(
+    () => ConsulterBaseEssai(sl(), sl(), utilisateur: sl()),
+  );
+  sl.registerFactory<BaseEssaiCubit>(() => BaseEssaiCubit(consulter: sl()));
   // Gestion (S1) : création, modification et suppression, réservées au responsable.
   sl.registerFactory<CreerPoste>(() => CreerPoste(sl(), utilisateur: sl()));
   sl.registerFactory<ModifierPoste>(

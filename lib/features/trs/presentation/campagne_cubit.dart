@@ -81,9 +81,13 @@ class CampagneCubit extends Cubit<CampagneState> {
 
   void choisirJour(DateTime jour) => _afficher(jour: jour);
 
-  void choisirPoste(int posteId) {
+  void choisirPoste(int posteId, {bool parOperateur = false}) {
     if (state case CampagnePret(:final debutUtc)) {
-      _afficher(posteId: posteId, debutUtc: debutUtc);
+      _afficher(
+        posteId: posteId,
+        debutUtc: debutUtc,
+        posteOperateur: parOperateur ? posteId : null,
+      );
     }
   }
 
@@ -220,6 +224,7 @@ class CampagneCubit extends Cubit<CampagneState> {
     DateTime? jour,
     int? posteId,
     DateTime? debutUtc,
+    int? posteOperateur,
   }) {
     if (state case final CampagnePret actuel) {
       emit(
@@ -228,6 +233,7 @@ class CampagneCubit extends Cubit<CampagneState> {
           jour: jour ?? actuel.jour,
           posteId: posteId ?? actuel.posteId,
           debutUtc: debutUtc,
+          posteOperateur: posteOperateur,
         ),
       );
     }

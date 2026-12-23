@@ -31,13 +31,13 @@ final class DisponibilitePret extends DisponibiliteState {
     required this.requis,
     required this.marche,
     required this.dixiemes,
-    this.trs,
+    required this.trs,
   });
 
   final Duration requis;
   final Duration marche;
   final int? dixiemes;
-  final Trs? trs;
+  final Trs trs;
 
   @override
   List<Object?> get props => [requis, marche, dixiemes, trs];

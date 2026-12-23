@@ -75,200 +75,6 @@ class PulseDeuxFois extends StatelessWidget {
   }
 }
 
-/// Ligne 4 vue en perspective isométrique : un convoyeur, 6 postes, des pièces qui avancent.
-/// L'intensité de chaque poste suit son TRS pour le quart choisi.
-class ConvoyeurIso extends StatefulWidget {
-  const ConvoyeurIso({
-    super.key,
-    required this.machines,
-    required this.valeurs,
-  });
-
-  final List<MachineVue> machines;
-
-  /// TRS de chaque machine, en dixièmes de point.
-  final List<int?> valeurs;
-
-  @override
-  State<ConvoyeurIso> createState() => _ConvoyeurIsoState();
-}
-
-class _ConvoyeurIsoState extends State<ConvoyeurIso>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 9),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_calme(context)) {
-      _ctrl.stop();
-    } else if (!_ctrl.isAnimating) {
-      _ctrl.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = CouleursTrs.de(context);
-    final theme = Theme.of(context);
-    final valeurs = widget.valeurs;
-    return Semantics(
-      label:
-          'Vue isométrique de la ligne 4 : ${[for (var i = 0; i < valeurs.length; i++) '${widget.machines[i].nomCourt} ${formaterPourcent(valeurs[i])}'].join(', ')}',
-      child: ExcludeSemantics(
-        child: SizedBox(
-          height: 240,
-          child: AnimatedBuilder(
-            animation: _ctrl,
-            builder: (context, _) => CustomPaint(
-              size: Size.infinite,
-              painter: _ConvoyeurPainter(
-                phase: _calme(context) ? 0.3 : _ctrl.value,
-                valeurs: valeurs,
-                accent: c.oee,
-                bande: theme.colorScheme.onSurfaceVariant,
-                texte: theme.colorScheme.onSurface,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-Color _nuance(Color c, double l) {
-  final h = HSLColor.fromColor(c);
-  return h.withLightness((h.lightness + l).clamp(0.0, 1.0)).toColor();
-}
-
-void _cube(Canvas canvas, Offset o, double w, double d, Color base) {
-  final h = w / 2;
-  Path poly(List<Offset> p) => Path()..addPolygon(p, true);
-  canvas.drawPath(
-    poly([
-      Offset(o.dx - w, o.dy - h),
-      o,
-      Offset(o.dx, o.dy - d),
-      Offset(o.dx - w, o.dy - h - d),
-    ]),
-    Paint()..color = _nuance(base, -0.08),
-  );
-  canvas.drawPath(
-    poly([
-      Offset(o.dx + w, o.dy - h),
-      o,
-      Offset(o.dx, o.dy - d),
-      Offset(o.dx + w, o.dy - h - d),
-    ]),
-    Paint()..color = _nuance(base, -0.18),
-  );
-  canvas.drawPath(
-    poly([
-      Offset(o.dx, o.dy - d),
-      Offset(o.dx - w, o.dy - h - d),
-      Offset(o.dx, o.dy - 2 * h - d),
-      Offset(o.dx + w, o.dy - h - d),
-    ]),
-    Paint()..color = _nuance(base, 0.08),
-  );
-}
-
-class _ConvoyeurPainter extends CustomPainter {
-  _ConvoyeurPainter({
-    required this.phase,
-    required this.valeurs,
-    required this.accent,
-    required this.bande,
-    required this.texte,
-  });
-
-  final double phase;
-  final List<int?> valeurs;
-  final Color accent, bande, texte;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final a = Offset(size.width * 0.04, size.height * 0.80);
-    final b = Offset(size.width * 0.96, size.height * 0.36);
-    const v = Offset(26, 13); // épaisseur de la bande, dans l'axe iso
-    final ligne = b - a;
-
-    // Bande transporteuse : dessus, puis tranche avant.
-    canvas.drawPath(
-      Path()..addPolygon([a, b, b + v, a + v], true),
-      Paint()..color = bande.withValues(alpha: 0.22),
-    );
-    canvas.drawPath(
-      Path()..addPolygon([
-        a + v,
-        b + v,
-        b + v + const Offset(0, 8),
-        a + v + const Offset(0, 8),
-      ], true),
-      Paint()..color = bande.withValues(alpha: 0.4),
-    );
-
-    Offset sur(double f) => a + ligne * f + v / 2;
-
-    // Pièces qui avancent le long de la bande.
-    const nb = 9;
-    for (var i = 0; i < nb; i++) {
-      final f = ((i / nb) + phase) % 1.0;
-      _cube(canvas, sur(f), 7, 9, bande.withValues(alpha: 0.9));
-    }
-
-    // Postes : un bloc par poste, plus intense quand le TRS est haut.
-    for (var i = 0; i < valeurs.length; i++) {
-      final f = (i + 0.7) / (valeurs.length + 0.4);
-      final val = valeurs[i];
-      final base = val == null
-          ? bande.withValues(alpha: 0.5)
-          : Color.lerp(
-              bande.withValues(alpha: 0.6),
-              accent,
-              0.35 + 0.65 * val / 1000,
-            )!;
-      final centre = sur(f) + const Offset(0, -8);
-      final hauteur = 22 + (val ?? 0) / 1000 * 22;
-      _cube(canvas, centre, 17, hauteur, base);
-      final etiquette = TextPainter(
-        text: TextSpan(
-          text: 'M${i + 1}\n${formaterPourcent(val)}',
-          style: TextStyle(
-            color: texte,
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            height: 1.25,
-          ),
-        ),
-        textAlign: TextAlign.center,
-        textDirection: TextDirection.ltr,
-      )..layout();
-      etiquette.paint(
-        canvas,
-        Offset(
-          centre.dx - etiquette.width / 2,
-          centre.dy - hauteur - 17 - etiquette.height,
-        ),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_ConvoyeurPainter old) =>
-      old.phase != phase || old.valeurs != valeurs || old.accent != accent;
-}
-
 /// Carte de chaleur poste × quart : la teinte suit le TRS, la valeur reste écrite dans la case.
 class CarteChaleur extends StatelessWidget {
   const CarteChaleur({
@@ -294,7 +100,7 @@ class CarteChaleur extends StatelessWidget {
       children: [
         Row(
           children: [
-            const SizedBox(width: 96),
+            const SizedBox(width: 124),
             for (var q = 0; q < quarts.length; q++)
               Expanded(
                 child: Padding(
@@ -314,7 +120,7 @@ class CarteChaleur extends StatelessWidget {
           Row(
             children: [
               SizedBox(
-                width: 96,
+                width: 124,
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
