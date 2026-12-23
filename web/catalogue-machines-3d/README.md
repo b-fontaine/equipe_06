@@ -12,6 +12,7 @@ Site de 65 machines de production (M-01 à M-65) : modèle 3D animé, fiche tech
 | `textures/` | 195 images : couleur, matière (`orm`) et relief de chaque machine |
 | `thumbs/` | 65 vignettes |
 | `step/` | 65 fichiers STEP, enregistrés en `.step.txt` et renommés `.step` au téléchargement |
+| `vendor/` | Bibliothèques et police embarquées, avec leurs licences |
 
 ## Intégrer à un projet
 
@@ -33,5 +34,6 @@ Puis ouvrir http://localhost:8000
 
 ## À savoir
 
-- Internet est nécessaire : three.js 0.147 (3D) et JSZip 3.10.1 (archive .zip) viennent d'un CDN (serveur public de bibliothèques), et la police vient de Google Fonts.
-- Si le projet a une règle de sécurité CSP (liste des sites autorisés), y ajouter `cdn.jsdelivr.net`, `cdnjs.cloudflare.com`, `fonts.googleapis.com` et `fonts.gstatic.com`.
+- Rien n'est chargé depuis un autre site : three.js 0.147.0 (3D), JSZip 3.10.1 (archive .zip) et la police Archivo sont dans `vendor/`.
+- Seul le lien « Voir des photos réelles » ouvre un autre site (Google Images), au clic.
+- Licences et origine des fichiers : voir « Crédits des ressources » dans le README du dépôt.

@@ -625,7 +625,7 @@ class _CartePannes extends StatelessWidget {
 }
 
 /// Les trois modèles fabriqués sur la même ligne. Changer de modèle change les composants
-/// aux postes 1 et 2 (docs/usine_fictive.md) : information, pas de sélecteur pour l'instant.
+/// aux postes 1, 2 et 4 (docs/usine_fictive.md) : information, pas de sélecteur pour l'instant.
 class _GammeCapteurs extends StatelessWidget {
   const _GammeCapteurs();
 
@@ -654,7 +654,7 @@ class _GammeCapteurs extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Changer de modèle demande de changer les composants aux postes 1 (approvisionnement) et 2 (brasage) : ces arrêts sont de type « changement de série ».',
+          'Changer de modèle demande de changer les composants aux postes 1 (approvisionnement), 2 (brasage) et 4 (vissage) : ces arrêts sont de type « changement de série ».',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

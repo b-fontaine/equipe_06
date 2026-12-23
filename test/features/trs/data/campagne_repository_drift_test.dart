@@ -85,6 +85,28 @@ void main() {
       }
     });
 
+    test('changement de série aux postes 1, 2 et 4 (issue #21)', () {
+      Iterable<Arret> changements(FicheQuart f) =>
+          f.arrets.where((a) => a.categorie == CategorieArret.changementSerie);
+      expect(
+        {
+          for (final f in campagne.fiches)
+            if (changements(f).isNotEmpty) f.posteId,
+        },
+        {1, 2, 4},
+      );
+      // Un par quart au poste 4, sauf le tout premier de la campagne.
+      final poste4 = campagne.fiches.where((f) => f.posteId == 4).toList();
+      expect(changements(poste4.first), isEmpty);
+      for (final f in poste4.skip(1)) {
+        final a = changements(f).single;
+        expect(
+          a.finUtc.difference(a.debutUtc).inMinutes,
+          inInclusiveRange(10, 20),
+        );
+      }
+    });
+
     test('quarts de référence de PROJET.md', () {
       final matin = trs(fiche(campagne, 1, matin6));
       expect(matin.disponibilite, 938);

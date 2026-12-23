@@ -98,6 +98,25 @@ class CampagneRepositoryDrift implements CampagneRepository {
     );
   });
 
+  @override
+  Future<void> reinitialiser() => _base.transaction(() async {
+    // Des lignes qui citent les autres vers les lignes citées (clés étrangères).
+    for (final table in <TableInfo<Table, dynamic>>[
+      _base.arrets,
+      _base.declarationsProduction,
+      _base.quarts,
+      _base.tempsCycleMachines,
+      _base.composantsModele,
+      _base.machines,
+      _base.modeles,
+      _base.postes,
+      _base.ordresFabrication,
+    ]) {
+      await _base.delete(table).go();
+    }
+    await chargerJeuDemonstration(_base);
+  });
+
   /// Ligne de production de la campagne (ligne 4).
   static const _ligne = 4;
 
