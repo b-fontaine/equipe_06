@@ -533,7 +533,10 @@ class _ChoixPosteOperateur extends StatelessWidget {
               ],
               onChanged: (id) {
                 sl<ChoisirPoste>()(id);
-                context.read<CampagneCubit>().choisirPoste(id!);
+                context.read<CampagneCubit>().choisirPoste(
+                  id!,
+                  parOperateur: true,
+                );
               },
             ),
           ),

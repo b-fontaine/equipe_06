@@ -29,6 +29,7 @@ final class CampagnePret extends CampagneState {
     required this.jour,
     required this.posteId,
     this.debutUtc,
+    this.posteOperateur,
   });
 
   final Campagne campagne;
@@ -40,6 +41,16 @@ final class CampagnePret extends CampagneState {
   /// Début du quart choisi ; nul = le premier du jour.
   final DateTime? debutUtc;
 
+  /// Poste que l'opérateur vient de choisir : sans lui, choisir le poste déjà affiché
+  /// donnerait un état égal au précédent, et l'écran ne se redessinerait pas.
+  final int? posteOperateur;
+
   @override
-  List<Object?> get props => [campagne, jour, posteId, debutUtc];
+  List<Object?> get props => [
+    campagne,
+    jour,
+    posteId,
+    debutUtc,
+    posteOperateur,
+  ];
 }
