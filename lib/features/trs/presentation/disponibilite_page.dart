@@ -30,12 +30,12 @@ class DisponibilitePage extends StatelessWidget {
                 Text('Temps requis : ${requis.inMinutes} min'),
                 Text('Temps de marche : ${marche.inMinutes} min'),
                 Text('Disponibilité : ${_pourcentage(dixiemes)}'),
-                Text('Performance : ${_pourcentage(trs?.performance)}'),
-                if (trs?.performancePlafonnee ?? false)
+                Text('Performance : ${_pourcentage(trs.performance)}'),
+                if (trs.performancePlafonnee)
                   const Text('Performance plafonnée à 100 %'),
-                Text('Qualité : ${_pourcentage(trs?.qualite)}'),
+                Text('Qualité : ${_pourcentage(trs.qualite)}'),
                 Text(
-                  'TRS : ${_pourcentage(trs?.trs)}',
+                  'TRS : ${_pourcentage(trs.trs)}',
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ],
