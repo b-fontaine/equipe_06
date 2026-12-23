@@ -156,4 +156,4 @@ Ajoutés avec cette trame :
 
 ## Ce qui a été vérifié
 
-Le 22/12/2026, les étapes 1 à 8 ont été jouées sur le site publié : import, trois arrêts, panne portée à 150 min et Pareto. Les chiffres des tableaux et du cas 2 ont été calculés avec le code de l'application. Le 23/12/2026, les étapes 3 à 9 passent aussi dans un test automatique de l'écran. L'étape 9 demande la version corrigée du site : la rejouer après la publication. Pas essayé à l'écran : le cas 2, les tests de la partie C et le secours. Aucune durée n'a été chronométrée.
+Le 22/12/2026, les étapes 1 à 8 ont été jouées sur le site publié : import, trois arrêts, panne portée à 150 min et Pareto. Les chiffres des tableaux et du cas 2 ont été calculés avec le code de l'application. Le 23/12/2026, les étapes 3 à 9 passent aussi dans un test automatique de l'écran. L'étape 9 a été rejouée le même jour sur le site publié, à la date du 6 octobre : l'opérateur choisit le poste 2, sans bouton d'import. Le premier affichage du site a pris plus de 10 secondes : l'ouvrir avant de passer. Pas essayé à l'écran : le cas 2, les tests de la partie C et le secours. Aucune durée n'a été chronométrée.
