@@ -49,6 +49,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Photos des machines de la ligne 4, tirées des modèles de catalogue-machines-3d/.
+  # La base d'essai, que le responsable consulte.
+  assets:
+    - assets/machines/
+    - test/donnees/atelier/
   # Police Inter 4.1 (SIL Open Font License 1.1, voir assets/fonts/Inter-LICENSE.txt),
   # fournie en fichiers : aucun chargement externe (build web avec --no-web-resources-cdn).
   fonts:

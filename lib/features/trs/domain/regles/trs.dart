@@ -13,7 +13,9 @@ typedef Trs = ({
 
 /// Performance = temps idéal des pièces produites / temps de marche, plafonnée
 /// à 1. Qualité = pièces bonnes / pièces produites. TRS = D × P × Q, calculé
-/// sur les fractions exactes ; non calculable si l'un des trois ne l'est pas.
+/// sur les fractions exactes.
+/// Cas limites de l'énoncé : temps requis nul, rien n'est calculable ; sinon, temps de
+/// marche nul (P) ou aucune pièce produite (Q) valent 0, et le TRS aussi.
 Trs calculerTrs(Temps temps, List<Declaration> declarations) {
   var produites = 0;
   var bonnes = 0;
@@ -32,19 +34,22 @@ Trs calculerTrs(Temps temps, List<Declaration> declarations) {
   final n = BigInt.from(produites);
   final g = BigInt.from(bonnes);
 
+  int? ouZero(int? valeur) => temps.requis > Duration.zero ? valeur ?? 0 : null;
+
   return (
-    performance: enDixiemes(
-      idealRetenu,
-      BigInt.from(temps.marche.inMicroseconds),
+    performance: ouZero(
+      enDixiemes(idealRetenu, BigInt.from(temps.marche.inMicroseconds)),
     ),
     performancePlafonnee: plafonnee,
-    qualite: enDixiemes(g, n),
+    qualite: ouZero(enDixiemes(g, n)),
     // D × P × Q = (M/R) × (I/M) × (G/N) = (I × G) / (R × N).
-    trs: marcheCalculable
-        ? enDixiemes(
-            idealRetenu * g,
-            BigInt.from(temps.requis.inMicroseconds) * n,
-          )
-        : null,
+    trs: ouZero(
+      marcheCalculable
+          ? enDixiemes(
+              idealRetenu * g,
+              BigInt.from(temps.requis.inMicroseconds) * n,
+            )
+          : null,
+    ),
   );
 }

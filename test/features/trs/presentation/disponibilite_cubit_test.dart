@@ -26,6 +26,7 @@ void main() {
         requis: Duration(hours: 8),
         marche: Duration(hours: 8),
         dixiemes: 1000,
+        trs: (performance: 0, performancePlafonnee: false, qualite: 0, trs: 0),
       ),
     ],
   );

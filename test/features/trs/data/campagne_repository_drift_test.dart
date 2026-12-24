@@ -300,5 +300,78 @@ void main() {
         await expectLater(importer(contenu), throwsA(isA<SaisieRefusee>()));
       }
     });
+
+    test('200 Ko acceptés, un caractère de plus refusé', () async {
+      const entete =
+          'poste,quart_debut_utc,numero_of,pieces_produites,pieces_rebutees';
+      final limite = entete.padRight(
+        ImporterDeclarations.tailleMaxCaracteres,
+        '\n',
+      );
+      expect((await importer(limite)).importees, 0);
+      await expectLater(
+        importer('$limite\n'),
+        throwsA(
+          isA<SaisieRefusee>().having(
+            (e) => e.motif,
+            'motif',
+            contains('200 Ko'),
+          ),
+        ),
+      );
+    });
+
+    // Les chiffres annoncés dans docs/SCENARIO_DEMONSTRATION.md.
+    test(
+      'scénario de démonstration : la panne passe de 115 à 150 min',
+      () async {
+        await importer(
+          File('docs/exemples/declarations_nuit_24_octobre.csv')
+              .readAsStringSync(),
+        );
+        Future<FicheQuart> relire() async =>
+            fiche(await repository.lire(), 2, nuit24);
+        Future<void> saisir(
+          CategorieArret categorie,
+          int debutMin,
+          int dureeMin, {
+          int? id,
+        }) async {
+          final debut = nuit24.add(Duration(minutes: debutMin));
+          await EnregistrerArret(repository)(
+            await relire(),
+            Arret(
+              id: id,
+              categorie: categorie,
+              debutUtc: debut,
+              finUtc: debut.add(Duration(minutes: dureeMin)),
+            ),
+          );
+        }
+
+        // À Paris : 23:00, puis 04:00 et 05:00 après le passage à l'heure d'hiver.
+        await saisir(CategorieArret.panne, 60, 115);
+        await saisir(CategorieArret.pause, 420, 30);
+        await saisir(CategorieArret.changementSerie, 480, 20);
+        final avant = await relire();
+        expect(
+          (
+            trs(avant).disponibilite,
+            trs(avant).performance,
+            trs(avant).qualite,
+            trs(avant).trs,
+          ),
+          (735, 996, 925, 677),
+        );
+
+        await saisir(CategorieArret.panne, 60, 150, id: avant.arrets.first.id);
+        final apres = trs(await relire());
+        expect(
+          (apres.disponibilite, apres.performance, apres.trs),
+          (667, 1000, 617),
+        );
+        expect(apres.performancePlafonnee, isTrue);
+      },
+    );
   });
 }

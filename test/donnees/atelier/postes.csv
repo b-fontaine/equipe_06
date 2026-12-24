@@ -1,0 +1,7 @@
+code,nom,machine
+P1,Approvisionnement,Magasin robotisé de composants
+P2,Brasage,Îlot de brasage sélectif
+P3,Contrôle visuel,Station de vision
+P4,Vissage,Cobot de vissage
+P5,Étalonnage et test,Banc d'étalonnage automatique
+P6,Conditionnement,Étiqueteuse et conditionneuse

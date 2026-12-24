@@ -2,6 +2,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/presentation/verre.dart';
 import 'disponibilite_cubit.dart';
 import 'disponibilite_state.dart';
 
@@ -11,7 +12,11 @@ class DisponibilitePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('TRS du quart')),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: const Text('TRS du quart'),
+        flexibleSpace: const BarreVerre(),
+      ),
       body: BlocBuilder<DisponibiliteCubit, DisponibiliteState>(
         builder: (context, state) => switch (state) {
           DisponibiliteChargement() => const Center(
@@ -25,18 +30,38 @@ class DisponibilitePage extends StatelessWidget {
             :final trs,
           ) =>
             ListView(
-              padding: const .all(24),
+              padding:
+                  const EdgeInsets.all(24) +
+                  EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
               children: [
-                Text('Temps requis : ${requis.inMinutes} min'),
-                Text('Temps de marche : ${marche.inMinutes} min'),
-                Text('Disponibilité : ${_pourcentage(dixiemes)}'),
-                Text('Performance : ${_pourcentage(trs?.performance)}'),
-                if (trs?.performancePlafonnee ?? false)
-                  const Text('Performance plafonnée à 100 %'),
-                Text('Qualité : ${_pourcentage(trs?.qualite)}'),
-                Text(
-                  'TRS : ${_pourcentage(trs?.trs)}',
-                  style: Theme.of(context).textTheme.headlineSmall,
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: Card(
+                      child: Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 12,
+                          children: [
+                            Text('Temps requis : ${requis.inMinutes} min'),
+                            Text('Temps de marche : ${marche.inMinutes} min'),
+                            Text('Disponibilité : ${_pourcentage(dixiemes)}'),
+                            Text(
+                              'Performance : ${_pourcentage(trs.performance)}',
+                            ),
+                            if (trs.performancePlafonnee)
+                              const Text('Performance plafonnée à 100 %'),
+                            Text('Qualité : ${_pourcentage(trs.qualite)}'),
+                            Text(
+                              'TRS : ${_pourcentage(trs.trs)}',
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),

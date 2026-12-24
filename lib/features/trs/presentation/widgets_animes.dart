@@ -94,7 +94,7 @@ class AnneauAnime extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final piste = Theme.of(context).colorScheme.outlineVariant;
+    final piste = couleur.withValues(alpha: 0.18);
     return TweenAnimationBuilder<double>(
       key: ValueKey(dixiemes),
       tween: Tween(begin: 0, end: (dixiemes ?? 0) / 1000),
@@ -157,7 +157,7 @@ class BarreAnimee extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final piste = Theme.of(context).colorScheme.outlineVariant;
+    final piste = couleur.withValues(alpha: 0.18);
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: fraction.clamp(0, 1)),
       duration: _duree(context, 800),
@@ -169,7 +169,13 @@ class BarreAnimee extends StatelessWidget {
             Container(height: hauteur, color: piste),
             FractionallySizedBox(
               widthFactor: t,
-              child: Container(height: hauteur, color: couleur),
+              child: Container(
+                height: hauteur,
+                decoration: BoxDecoration(
+                  color: couleur,
+                  borderRadius: BorderRadius.circular(hauteur),
+                ),
+              ),
             ),
           ],
         ),
@@ -232,59 +238,22 @@ class FriseQuart extends StatelessWidget {
           tween: Tween(begin: 0, end: 1),
           duration: _duree(context, 1100),
           curve: Curves.easeOutCubic,
-          builder: (context, t, _) => ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              widthFactor: 1,
-              child: SizedBox(
-                height: 44,
-                child: Stack(
-                  children: [
-                    Row(
-                      children: [
-                        for (final p in plages)
-                          Expanded(
-                            flex: p.minutes,
-                            child: Tooltip(
-                              message:
-                                  '${libelleEtat(p.etat)} : ${p.minutes} min',
-                              child: Container(
-                                margin: const EdgeInsets.symmetric(
-                                  horizontal: 1,
-                                ),
-                                color: couleurEtat(context, p.etat),
-                                alignment: Alignment.center,
-                                child: p.minutes >= 40
-                                    ? Text(
-                                        '${p.minutes}',
-                                        style: const TextStyle(
-                                          color: Color(0xFFFFFFFF),
-                                          fontWeight: FontWeight.w600,
-                                          fontSize: 12,
-                                        ),
-                                      )
-                                    : null,
-                              ),
-                            ),
-                          ),
-                      ],
+          // Se découvre de gauche à droite.
+          builder: (context, t, frise) =>
+              ClipRect(clipper: _Rideau(t), child: frise),
+          child: SizedBox(
+            height: 48,
+            child: Row(
+              children: [
+                for (final p in plages)
+                  Expanded(
+                    flex: p.minutes,
+                    child: Tooltip(
+                      message: '${libelleEtat(p.etat)} : ${p.minutes} min',
+                      child: _Plage(p),
                     ),
-                    // Rideau qui se retire : révèle la frise de gauche à droite.
-                    Positioned.fill(
-                      child: FractionallySizedBox(
-                        alignment: Alignment.centerRight,
-                        widthFactor: 1 - t,
-                        child: ColoredBox(
-                          color:
-                              Theme.of(context).cardTheme.color ??
-                              Theme.of(context).colorScheme.surface,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+                  ),
+              ],
             ),
           ),
         ),
@@ -308,6 +277,54 @@ class FriseQuart extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+class _Rideau extends CustomClipper<Rect> {
+  const _Rideau(this.t);
+  final double t;
+
+  @override
+  Rect getClip(Size size) => Offset.zero & Size(size.width * t, size.height);
+
+  @override
+  bool shouldReclip(_Rideau old) => old.t != t;
+}
+
+class _Plage extends StatelessWidget {
+  const _Plage(this.plage);
+  final PlageDuQuart plage;
+
+  @override
+  Widget build(BuildContext context) {
+    final couleur = couleurEtat(context, plage.etat);
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 1),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            couleur,
+            couleur.withValues(alpha: couleur.a * 0.72),
+          ],
+        ),
+      ),
+      child: plage.minutes < 40
+          ? null
+          : Text(
+              '${plage.minutes}',
+              style: TextStyle(
+                color: couleur.computeLuminance() > 0.35
+                    ? const Color(0xFF0D111B)
+                    : const Color(0xFFFFFFFF),
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+              ),
+            ),
     );
   }
 }
@@ -401,10 +418,15 @@ class _ParetoPainter extends CustomPainter {
       canvas.drawRRect(
         RRect.fromRectAndCorners(
           Rect.fromLTWH(x, haut - h, largeurCase * 0.6, h),
-          topLeft: const Radius.circular(6),
-          topRight: const Radius.circular(6),
+          topLeft: const Radius.circular(12),
+          topRight: const Radius.circular(12),
         ),
-        Paint()..color = c.couleur,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [c.couleur, c.couleur.withValues(alpha: 0.45)],
+          ).createShader(Rect.fromLTWH(x, haut - h, largeurCase * 0.6, h)),
       );
       cumul += c.minutes;
       points.add(

@@ -1,4 +1,4 @@
-// Tests des règles 4 à 6 : performance, qualité, TRS et cas non calculables.
+// Tests des règles 4 à 6 : performance, qualité, TRS et cas limites.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:projet_fil_rouge/features/trs/domain/entities/declaration.dart';
 import 'package:projet_fil_rouge/features/trs/domain/entities/quart.dart';
@@ -66,24 +66,38 @@ void main() {
     }
   });
 
-  test('sans pièce produite : qualité et TRS non calculables', () {
-    final r = calculerTrs(temps, [declaration(0, 0)]);
+  // Règle 6 de l'énoncé : le TRS vaut 0 dans ces deux cas ; il n'est non calculable que
+  // si le temps requis est nul.
+  test('sans pièce produite : qualité et TRS à 0', () {
+    for (final declarations in [
+      <Declaration>[],
+      [declaration(0, 0)],
+    ]) {
+      final r = calculerTrs(temps, declarations);
 
-    expect(r.performance, 0);
-    expect(r.qualite, isNull);
-    expect(r.trs, isNull);
+      expect((r.performance, r.qualite, r.trs), (0, 0, 0));
+    }
   });
 
-  test('temps de marche nul : performance et TRS non calculables', () {
+  test('temps de marche nul : performance et TRS à 0', () {
     final r = calculerTrs(
       (requis: const Duration(minutes: 450), marche: Duration.zero),
       [declaration(10, 0)],
     );
 
-    expect(r.performance, isNull);
+    expect(r.performance, 0);
     expect(r.performancePlafonnee, isFalse);
     expect(r.qualite, 1000);
-    expect(r.trs, isNull);
+    expect(r.trs, 0);
+  });
+
+  test('temps requis nul : rien n’est calculable', () {
+    final r = calculerTrs(
+      (requis: Duration.zero, marche: Duration.zero),
+      [declaration(10, 0)],
+    );
+
+    expect((r.performance, r.qualite, r.trs), (null, null, null));
   });
 
   test('la nuit du changement d’heure d’octobre 2026 dure 540 minutes', () {

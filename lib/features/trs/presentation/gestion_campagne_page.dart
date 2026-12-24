@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/domain/roles/role.dart';
 import '../../../core/heure_de_paris.dart';
 import '../../../core/presentation/role_cubit.dart';
+import '../../../core/presentation/verre.dart';
 import '../domain/entities/campagne.dart';
 import '../domain/entities/declaration.dart';
 import 'campagne_cubit.dart';
@@ -19,12 +20,20 @@ class GestionCampagnePage extends StatelessWidget {
   Widget build(BuildContext context) {
     if (context.watch<RoleCubit>().state != Role.responsable) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Gestion des données')),
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          title: const Text('Gestion des données'),
+          flexibleSpace: const BarreVerre(),
+        ),
         body: const Center(child: Text('Réservé au responsable.')),
       );
     }
     return Scaffold(
-      appBar: AppBar(title: const Text('Gestion des données')),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: const Text('Gestion des données'),
+        flexibleSpace: const BarreVerre(),
+      ),
       body: BlocBuilder<CampagneCubit, CampagneState>(
         builder: (context, etat) => switch (etat) {
           CampagneChargement() => const Center(
@@ -32,7 +41,9 @@ class GestionCampagnePage extends StatelessWidget {
           ),
           CampagneErreur(:final message) => Center(child: Text(message)),
           CampagnePret(:final campagne, :final jour) => ListView(
-            padding: const .all(16),
+            padding:
+                const EdgeInsets.all(16) +
+                EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
             children: [
               _Section(
                 titre: 'Postes',
@@ -263,29 +274,37 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const .only(bottom: 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  titre,
-                  style: Theme.of(context).textTheme.titleMedium,
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 1100),
+        padding: const .only(bottom: 24),
+        child: Card(
+          child: Padding(
+            padding: const .all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        titre,
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ),
+                    if (action != null)
+                      FilledButton.icon(
+                        icon: const Icon(Icons.add),
+                        label: Text(action!),
+                        onPressed: surAction,
+                      ),
+                  ],
                 ),
-              ),
-              if (action != null)
-                FilledButton.icon(
-                  icon: const Icon(Icons.add),
-                  label: Text(action!),
-                  onPressed: surAction,
-                ),
-            ],
+                ...enfants,
+              ],
+            ),
           ),
-          ...enfants,
-        ],
+        ),
       ),
     );
   }

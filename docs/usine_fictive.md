@@ -83,9 +83,9 @@ Composants fictifs : aucune référence de fournisseur réel. Les quantités son
 
 ## Catalogue 3D des machines
 
-`web/catalogue-machines-3d/` contient 65 machines de production fictives (M-01 à M-65) : fiche technique, modèle 3D animé et fichier STEP. Il sert de bibliothèque de machines pour l'usine : `data.json` porte les fiches. Le TRS ne l'utilise pas dans ses calculs ; la table `machine` de la base ne change pas.
+`catalogue-machines-3d/` contient 65 machines de production fictives (M-01 à M-65) : fiche technique, modèle 3D animé et fichier STEP. Il sert de bibliothèque de machines pour l'usine : `data.json` porte les fiches. Le TRS ne l'utilise pas dans ses calculs ; la table `machine` de la base ne change pas.
 
-À régler avant publication : la page du catalogue charge three.js, JSZip et la police Archivo depuis Internet.
+Le catalogue n'est pas publié avec le site : seules les 6 machines ci-dessous le sont, copiées dans `web/ligne4-3d/`.
 
 Modèle le plus proche pour chaque poste (proposition, à valider par l'équipe) :
 
